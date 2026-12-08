@@ -65,7 +65,7 @@ Total Score = skor_dasar + Σ skor bin terpilih      (dibulatkan 4 desimal, tamp
 |---|---|---|
 | `kategori_penghasilan` | Non Fixed Income jika Jenis Pekerjaan Professional/Wiraswasta; selain itu Fixed Income | KPP |
 | `pendapatan_bersih` | `pendapatan_kotor − angsuran_eksisting` | semua |
-| `dir_persen`, `repayment_capacity` | DIR sesuai tabel; RPC = DIR × pendapatan bersih | KPP |
+| `dir_persen`, `repayment_capacity` | DIR sesuai tabel; RPC = DIR × pendapatan bersih | KPP Fixed Income |
 | `usia` | Selisih tahun penuh dari `tanggal_lahir` ke tanggal acuan, dibulatkan ke bawah (belum ulang tahun → belum bertambah) | semua |
 | `rasio_rpc` | `pendapatan_bersih / angsuran_usulan` | KARYA |
 | `sisa_masa_produktif` | `usia_mpp − usia` (tahun, boleh negatif) | KARYA |
@@ -158,7 +158,6 @@ Isian bersama di bagian E didefinisikan sekali dan nilainya tetap saat RM bergan
 | Jenis Pekerjaan, Tujuan/Jenis Obyek, Harga Properti, Rekening Simpanan BRI, Persentase Uang Muka | KPP |
 | Kategori Penghasilan *(Otomatis dari Jenis Pekerjaan; menentukan batas tenor, tidak ikut skor)* | KPP |
 | Sumber Utama | PURNA |
-| Debt to EBITDA *(Non Fixed Income saja)* | KPP |
 | Payroll BRI, Tanggal Mulai Bekerja, Lama Menetap | KARYA |
 
 **Batas tenor KPP** (`batas_tenor` di `input.json`): yang lebih dulu tercapai antara tenor maksimal dan (usia pensiun − usia sekarang).
@@ -169,13 +168,13 @@ Isian bersama di bagian E didefinisikan sekali dan nilainya tetap saat RM bergan
 | Non Fixed Income | Professional | 20 tahun | 70 |
 | Non Fixed Income | Wiraswasta | 20 tahun | 65 |
 
-**DIR & RPC KPP** (`dir` di `input.json`). Angsuran yang Diusulkan maupun Angsuran Sesuai Plafond tidak boleh melebihi RPC.
+**DIR & RPC: hanya KPP Fixed Income** (`dir` di `input.json`). Angsuran yang Diusulkan maupun Angsuran Sesuai Plafond tidak boleh melebihi RPC. Non Fixed Income tidak dihitung.
 
-| Fixed Income: pendapatan bersih | DIR | Non Fixed Income: Debt to EBITDA | DIR |
-|---|---|---|---|
-| < Rp 15 juta | 50% | < 2 kali | 60% |
-| Rp 15 – 25 juta | 55% | 2 – 3 kali | 55% |
-| > Rp 25 juta | 60% | > 3 kali | 50% |
+| Pendapatan bersih | DIR |
+|---|---|
+| < Rp 15 juta | 50% |
+| Rp 15 – 25 juta | 55% |
+| > Rp 25 juta | 60% |
 
 Validasi dilakukan di browser dan **diulang di server**:
 - Semua isian yang dipakai produk wajib diisi.

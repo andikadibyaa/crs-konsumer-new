@@ -37,8 +37,7 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - Turunan (`usia`, `rasio_rpc`, `sisa_masa_produktif`, `lama_bekerja`) dihitung di SERVER dengan tanggal acuan WIB; browser hanya pratinjau.
 - Batas tenor KPP (`batas_tenor` di `input.json`): min(tenor maks, usia pensiun - usia). FI 25 th/65; NFI Professional 20 th/70; NFI Wiraswasta 20 th/65. Kategori Penghasilan otomatis: NFI = Professional & Wiraswasta, selain itu FI.
 - `pendapatan_bersih` = pendapatan_kotor - angsuran_eksisting (otomatis, dipakai scoring).
-- DIR KPP: FI per pendapatan bersih <15 jt 50%, 15-25 jt 55%, >25 jt 60%; NFI per Debt to EBITDA <2x 60%, 2-3x 55%, >3x 50%. RPC = DIR x pendapatan bersih; angsuran di atas RPC ditolak ("melebihi RPC").
-- Menunggu konfirmasi: Debt to EBITDA diisi langsung oleh RM; DIR/RPC hanya KPP; cek RPC berlaku untuk kedua isian angsuran.
+- DIR & RPC hanya KPP Fixed Income: pendapatan bersih <15 jt 50%, 15-25 jt 55%, >25 jt 60%. RPC = DIR x pendapatan bersih; angsuran (diusulkan maupun sesuai plafond) di atas RPC ditolak ("melebihi RPC"). Non Fixed Income tidak dihitung.
 - `detail` log = `{ tanggal_acuan, input, turunan, skor: [{kode,label,nilai,bin,skor}] }`. Kolom tingkat atas tetap 22.
 - `MODEL_JSON` rusak → `/api/score` menolak (tanpa fallback dummy). Production (`VERCEL_ENV=production`) menolak model dummy / `versi_model` diawali `DUMMY`.
 - PDF berisi Data Pemrakarsa, Data Debitur (termasuk produk), Data Kredit (plafond, jangka waktu, suku bunga, angsuran), Hasil (Total Score, Risk Grade, Deskripsi, Putusan, Perhitungan ke-n), pernyataan RM, dan footer versi model + ID.

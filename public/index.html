@@ -168,24 +168,21 @@
     if (kerja && nfi) t.kategori_penghasilan = nfi.includes(kerja) ? 'Non Fixed Income' : 'Fixed Income';
     const d = CONFIG?.dir.produk.includes(selProduk.value) && CONFIG.dir.aturan[t.kategori_penghasilan];
     if (d && t.pendapatan_bersih > 0) {
-      const x = d.dasar === 'pendapatan_bersih' ? t.pendapatan_bersih : nilaiIsian(d.dasar);
-      if (x !== null && Number.isFinite(x)) {
-        t.dir_persen = d.persen[x < d.bawah ? 0 : x <= d.atas ? 1 : 2];
-        t.repayment_capacity = Math.floor((t.pendapatan_bersih * t.dir_persen) / 100);
-      }
+      t.dir_persen = d.persen[t.pendapatan_bersih < d.bawah ? 0 : t.pendapatan_bersih <= d.atas ? 1 : 2];
+      t.repayment_capacity = Math.floor((t.pendapatan_bersih * t.dir_persen) / 100);
     }
     return t;
   }
-  const syaratOk = (def) => !def.jika || Object.entries(def.jika).every(([k, v]) => v.includes(nilaiIsian(k)));
   function tampilRpc(t) {
     for (const id of ['angsuran_usulan', 'angsuran_sesuai_plafond']) {
       const el = $(`#rpc_${id}`), v = nilaiIsian(id);
       if (el) el.textContent = t.repayment_capacity !== undefined && v > t.repayment_capacity ? `Melebihi RPC (maksimal Rp ${fmtAngka(t.repayment_capacity, 0)})` : '';
     }
-    $$('#isian-produk [data-isian]').forEach((el) => {
-      if (!el._def.jika) return;
-      el.closest('.row').classList.toggle('hidden', !(el._def.produk.includes(selProduk.value) && syaratOk(el._def)));
-    });
+    // DIR & RPC hanya ditampilkan kalau bukan Non Fixed Income
+    for (const id of ['dir_persen', 'repayment_capacity']) {
+      const el = $(`[data-turunan="${id}"]`);
+      if (el) el.closest('.row').classList.toggle('hidden', !el._def.produk.includes(selProduk.value) || t.kategori_penghasilan === 'Non Fixed Income');
+    }
   }
   function tampilTurunan() {
     const t = hitungTurunan();
@@ -298,7 +295,6 @@
     const p = CONFIG.produk.find((x) => x.kode === selProduk.value);
     for (const id of p ? p.isian : []) {
       const el = $(`[data-isian="${id}"]`);
-      if (!syaratOk(el._def)) continue;
       let v = el.value.trim();
       if (el._def.tipe === 'rupiah') v = digits(v);
       else if (el._def.tipe === 'persen' || el._def.tipe === 'angka') v = v.replace(',', '.');
