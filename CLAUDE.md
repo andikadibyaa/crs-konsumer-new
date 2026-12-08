@@ -16,6 +16,7 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - Dependensi hanya `pdf-lib`. Jangan menambah dependensi tanpa alasan kuat.
 
 ## Struktur
+- Desain UI: profesional minimalis dengan aksen dinamis, mengikuti `template bri.pptx` (referensi, tidak di-commit): biru `#0657C3`, langit `#71C5E9`, toska `#19D3C5`; font Inter self-host (`public/fonts`). Logo/foto dari template belum dipakai.
 - `public/uker.json` – peta unit kerja/cabang/wilayah (publik), dibuat `npm run buat-uker` dari `map uker.csv` (tidak di-commit). Sumber memuat data lama+baru; unit dengan beberapa induk dipilih RM.
 - `model/input.json` – definisi form (TIDAK rahasia): isian, tipe, label, satuan, daftar pilihan dropdown (master), batas wajar, turunan, produk pemakai.
 - Model scoring (RAHASIA) – env `MODEL_JSON` di Vercel; kalau tidak ada, `model/parameter.json` (**DUMMY**, dibuat oleh `npm run buat-template`). Variabel punya `sumber` (id isian/turunan) dan tipe `pilihan` (bin `{pilihan:[...], skor}`, boleh gabung) atau `angka` (bin `min ≤ nilai < max`, `null` = tanpa batas). Ada `skor_dasar` dan tabel `grade`.

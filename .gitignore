@@ -9,3 +9,5 @@ node_modules/
 
 # Sumber data unit kerja (yang dipakai aplikasi: public/uker.json)
 map uker.csv
+# Referensi desain (jangan di-commit)
+template bri.pptx

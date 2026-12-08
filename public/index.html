@@ -3,50 +3,110 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0657C3">
+<link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin>
 <title>Credit Risk Scoring Produk Konsumer</title>
 <style>
+  /* Palet mengikuti template presentasi: biru utama, biru langit, aksen toska, bidang putih. */
+  @font-face{font-family:'Inter';src:url('/fonts/inter.woff2') format('woff2');font-weight:100 900;font-display:swap}
   :root{
-    --bg:#0d1117; --panel:#161d2b; --panel2:#0f1522; --line:#26324a; --text:#e6edf6; --muted:#8b98ad;
-    --accent:#5aa9ff; --btn:#0b5bd3; --btn2:#0a4fb8; --ok:#3fb26f; --bad:#f26464; --focus:#3d8bfd;
+    --biru:#0657C3; --biru-tua:#043E8C; --langit:#71C5E9; --toska:#19D3C5;
+    --bg:#F3F7FC; --panel:#FFFFFF; --isi:#F8FAFD; --line:#DCE5F1; --text:#10233F; --muted:#5B6B84;
+    --ok:#0B7A4B; --bad:#C0262D; --r:16px;
   }
   *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
-  .wrap{max-width:920px;margin:0 auto;padding:20px 16px 48px}
-  h1{color:var(--accent);font-size:22px;margin:4px 0 16px}
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
-  .card h2{font-size:15px;margin:0 0 12px}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px}
-  label.f{display:block;color:var(--muted);font-size:12.5px}
-  input,select{width:100%;margin-top:4px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:9px 10px;font:inherit;min-height:38px}
-  input:focus,select:focus{outline:2px solid var(--focus);outline-offset:-1px;border-color:transparent}
-  input::placeholder{color:#59657a}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 'Inter',system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .wrap{max-width:920px;margin:0 auto;padding:0 16px 48px}
+
+  /* Kepala halaman */
+  .hero{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--biru-tua),var(--biru) 55%,#0B6FE0);color:#fff;padding:34px 16px 74px}
+  .hero-isi{position:relative;z-index:1;max-width:888px;margin:0 auto}
+  .hero .label{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--langit);margin-bottom:8px}
+  h1{margin:0;font-size:28px;line-height:1.2;font-weight:700;letter-spacing:-.02em}
+  .hero p{margin:8px 0 0;color:#D6E8FF;max-width:520px}
+  .hiasan{position:absolute;border:7px solid var(--langit);border-radius:34px;opacity:.35;animation:apung 9s ease-in-out infinite}
+  .hiasan.a{width:190px;height:230px;right:6%;top:-70px;transform:rotate(12deg)}
+  .hiasan.b{width:120px;height:120px;right:22%;bottom:-62px;border-color:var(--toska);animation-delay:-3s;animation-duration:11s}
+  .hiasan.c{width:70px;height:70px;right:2%;bottom:18px;border-width:5px;border-radius:20px;animation-delay:-6s}
+  @keyframes apung{0%,100%{translate:0 0;rotate:0deg}50%{translate:-8px 12px;rotate:8deg}}
+
+  /* Progres pengisian */
+  .progres{position:sticky;top:8px;z-index:20;margin:-44px 0 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:10px 16px;box-shadow:0 8px 24px rgba(4,62,140,.12);display:flex;align-items:center;gap:14px}
+  .progres .jalur{flex:1;height:6px;background:#E6EEF8;border-radius:99px;overflow:hidden}
+  .progres .isi{height:100%;width:0;background:linear-gradient(90deg,var(--biru),var(--langit),var(--toska));border-radius:99px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
+  .progres span{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+
+  /* Kartu */
+  form{counter-reset:bagian}
+  .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,35,63,.04);transition:border-color .2s,box-shadow .2s}
+  .card:focus-within{border-color:var(--langit);box-shadow:0 10px 30px rgba(6,87,195,.10)}
+  .card::before{content:"";position:absolute;left:-1px;top:20px;width:4px;height:24px;border-radius:0 4px 4px 0;background:var(--biru);transition:height .25s,background .25s}
+  .card:focus-within::before{height:44px;background:linear-gradient(var(--biru),var(--toska))}
+  .card h2{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650;letter-spacing:-.01em;margin:0 0 16px}
+  .card h2::before{counter-increment:bagian;content:counter(bagian);display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:#E8F1FD;color:var(--biru);font-size:12px;font-weight:700;transition:background .25s,color .25s,transform .25s}
+  .card.lengkap h2::before{content:"\2713";background:var(--toska);color:#05302C;transform:scale(1.08)}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 14px}
+
+  /* Isian */
+  label.f{display:block;color:var(--muted);font-size:12.5px;font-weight:500}
+  input,select{width:100%;margin-top:5px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-weight:400;min-height:42px;transition:border-color .15s,box-shadow .15s}
+  input:hover,select:hover{border-color:#B8CBE6}
+  input:focus,select:focus{outline:0;border-color:var(--biru);box-shadow:0 0 0 3px rgba(113,197,233,.4)}
+  input::placeholder{color:#8493AA}
+  input[type=date]{color-scheme:light}
+  input[readonly]{background:#EEF5FF;border:1px dashed var(--langit);color:var(--biru-tua);font-weight:600}
+  input[readonly]:focus{box-shadow:none}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;padding:11px 0;border-top:1px solid #EAF0F8}
   .row:first-child{border-top:0}
   .row .lbl{font-weight:600;font-size:13px}
   .row .sub{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
   .row input,.row select{margin-top:0}
   .note{color:var(--muted);font-size:12.5px;margin:0 0 12px}
-  button{background:var(--btn);color:#fff;border:0;border-radius:6px;padding:11px 18px;font:600 14px/1 inherit;cursor:pointer;min-height:42px}
-  button:hover{background:var(--btn2)} button:disabled{opacity:.6;cursor:wait}
-  .errs{background:#3a1818;border:1px solid #6b2a2a;color:#ffd5d5;border-radius:8px;padding:10px 14px;margin:0 0 12px}
+  .tag{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--biru);background:#E8F1FD;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+  .hint{display:block;color:var(--biru);font-size:12px;font-weight:500;margin-top:4px;min-height:16px}
+  .hint:empty{display:none}
+
+  /* Tombol & hasil */
+  button{position:relative;overflow:hidden;width:100%;background:var(--biru);color:#fff;border:0;border-radius:12px;padding:14px 22px;font:600 14px/1 'Inter',system-ui,sans-serif;cursor:pointer;min-height:48px;transition:transform .15s,box-shadow .2s,background .2s}
+  button::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);translate:-100% 0;transition:translate .6s}
+  button:hover{background:var(--biru-tua);transform:translateY(-1px);box-shadow:0 10px 22px rgba(6,87,195,.3)}
+  button:hover::after{translate:100% 0}
+  button:active{transform:translateY(0)}
+  button:focus-visible{outline:3px solid var(--langit);outline-offset:2px}
+  button:disabled{opacity:.65;cursor:wait;transform:none}
+  .errs{background:#FDF0F0;border:1px solid #F3C4C6;color:#8E1C22;border-radius:12px;padding:12px 16px;margin:0 0 12px}
   .errs ul{margin:4px 0 0 18px;padding:0}
-  .res{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px}
-  .res dt{color:var(--muted)} .res dd{margin:0;font-weight:600}
+  .res{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;align-items:baseline;background:var(--isi);border:2px solid var(--langit);border-radius:var(--r);padding:18px 20px;margin:0 0 14px;animation:muncul .45s cubic-bezier(.2,.8,.2,1)}
+  .res dt{color:var(--muted)} .res dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+  .res dd.besar{font-size:30px;font-weight:700;color:var(--biru);letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+  @keyframes muncul{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
   .ok{color:var(--ok)} .bad{color:var(--bad)}
-  .hidden{display:none}
-  .hint{display:block;color:var(--accent);font-size:12px;margin-top:4px;min-height:16px}
-  input[readonly]{background:transparent;border-style:dashed;color:var(--accent);font-weight:600}
-  .tag{display:inline-block;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;font-weight:400}
-  input[type=date]{color-scheme:dark}
   .hint.bad{color:var(--bad);font-weight:600}
-  .muted{color:var(--muted);font-size:12px;margin-top:10px}
-  @media (max-width:720px){ .grid{grid-template-columns:1fr 1fr} }
-  @media (max-width:480px){ .grid{grid-template-columns:1fr} .row{grid-template-columns:1fr;gap:6px} h1{font-size:19px} }
+  .res dd.ok{color:var(--ok)} .res dd.bad{color:var(--bad)}
+  .hidden{display:none}
+  .muted{color:var(--muted);font-size:12px;margin:10px 0 0;text-align:center}
+
+  @media (max-width:720px){ .grid{grid-template-columns:1fr 1fr} .hiasan.b{display:none} }
+  @media (max-width:480px){ .grid{grid-template-columns:1fr} .row{grid-template-columns:1fr;gap:6px} h1{font-size:22px} .card{padding:16px} .hiasan.a{right:-60px} input,select{font-size:16px} }
+  @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} html{scroll-behavior:auto} }
 </style>
 </head>
 <body>
+<header class="hero">
+  <span class="hiasan a" aria-hidden="true"></span><span class="hiasan b" aria-hidden="true"></span><span class="hiasan c" aria-hidden="true"></span>
+  <div class="hero-isi">
+    <span class="label">Simulasi Prakarsa Kredit</span>
+    <h1>Credit Risk Scoring Produk Konsumer</h1>
+    <p>BRIguna Purna, Pra Purna, Karya, dan KPR Perumahan.</p>
+  </div>
+</header>
+
 <main class="wrap">
-  <h1>Credit Risk Scoring Produk Konsumer</h1>
+  <div class="progres" role="status">
+    <div class="jalur"><div class="isi" id="progres_bar"></div></div>
+    <span id="progres_teks">0 isian</span>
+  </div>
 
   <datalist id="dl_unit"></datalist><datalist id="dl_cabang"></datalist><datalist id="dl_wil"></datalist>
   <form id="form" novalidate>
@@ -285,7 +345,23 @@
     $('#params-note').classList.toggle('hidden', !!kode && !!ada);
     resEl.classList.add('hidden');
     tampilTurunan();
+    progres();
   }
+
+  // ---------- Progres pengisian & tanda centang per bagian ----------
+  function progres() {
+    const aktif = (akar) => $$('#produk,[data-grp],[data-isian]', akar).filter((el) => !el.closest('.row.hidden'));
+    const terisi = (el) => !!el.value.trim();
+    const semua = aktif(form), n = semua.filter(terisi).length;
+    $('#progres_bar').style.width = `${semua.length ? (n / semua.length) * 100 : 0}%`;
+    $('#progres_teks').textContent = `${n} dari ${semua.length} isian`;
+    $$('.card', form).forEach((card) => {
+      const isi = aktif(card);
+      card.classList.toggle('lengkap', isi.length > 0 && isi.every(terisi));
+    });
+  }
+  form.addEventListener('input', progres);
+  form.addEventListener('change', progres);
 
   function showErrors(list) {
     errsEl.innerHTML = '<strong>Periksa kembali isian:</strong><ul>' + list.map((e) => `<li>${esc(e)}</li>`).join('') + '</ul>';
@@ -347,12 +423,13 @@
       resEl.innerHTML = `
         <dt>ID</dt><dd>${esc(data.id_perhitungan)}</dd>
         <dt>Produk</dt><dd>${esc(h.produk)}</dd>
-        <dt>Total Score</dt><dd>${esc(h.total_score)}</dd>
+        <dt>Total Score</dt><dd class="besar">${esc(h.total_score)}</dd>
         <dt>Risk Grade</dt><dd>${esc(h.risk_grade)}</dd>
         <dt>Deskripsi Risiko</dt><dd>${esc(h.deskripsi_risiko)}</dd>
         <dt>Hasil Putusan</dt><dd class="${h.lanjut ? 'ok' : 'bad'}">${esc(h.hasil_putusan)}</dd>
         <dt>Perhitungan</dt><dd>ke-${esc(data.perhitungan_ke)}</dd>`;
       resEl.classList.remove('hidden');
+      resEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       downloadPdf(data.pdf_base64, data.nama_file);
     } catch (err) {
       showErrors(['Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.']);
