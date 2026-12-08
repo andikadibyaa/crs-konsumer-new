@@ -42,6 +42,8 @@ for (const p of model.produk) {
   }
 }
 
+console.log('  ("bin pertama/terakhir" = posisi di file, bukan skor terendah/tertinggi)');
+
 // Tulis versi minify di folder yang sama dengan file input (bukan di repo).
 const relRepo = path.relative(root, file);
 if (!relRepo.startsWith('..') && !path.isAbsolute(relRepo)) {

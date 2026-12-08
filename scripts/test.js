@@ -100,6 +100,15 @@ for (const p of publicConfig().produk) {
   if (r.ok) eq(r.hasil.skor.map((s) => s.kode), DUMMY.produk.find((x) => x.kode === p.kode).variabel.map((v) => v.kode), `${p.kode} urutan skor = urutan variabel`);
 }
 
+// Urutan dropdown / bin pilihan tidak berpengaruh: skor dicocokkan berdasarkan nama pilihan.
+const dibalik = structuredClone(DUMMY);
+for (const p of dibalik.produk) for (const v of p.variabel) if (v.tipe === 'pilihan') v.bins.reverse();
+eq(cekParameter(dibalik), [], 'bin pilihan boleh ditulis dalam urutan apa pun');
+for (const p of publicConfig().produk) {
+  const total = (model) => hitungSkor(p.kode, dasar, { tanggalAcuan: '2026-12-08', model }).hasil.total_score;
+  eq(total(dibalik), total(DUMMY), `${p.kode} total sama walau urutan bin pilihan dibalik`);
+}
+
 // ---------- 6. Log 22 kolom ----------
 console.log('Log');
 eq(KOLOM_LOG.length, 22, 'jumlah kolom log');

@@ -45,7 +45,7 @@ function buat(dummy) {
   return {
     _catatan: dummy
       ? 'MODEL DUMMY untuk development – skor dan batas bin KARANGAN. Dibuat otomatis oleh `npm run buat-template`; jangan diedit manual.'
-      : 'TEMPLATE MODEL RAHASIA. Salin ke folder DI LUAR repo (mis. parameter.asli.json), isi semua null/ISI_..., lalu cek dengan `npm run cek-model -- "<path>"`. Bin angka: min <= nilai < max, urut naik, bin pertama min=null, bin terakhir max=null; tambah/kurangi bin sesuai model. Bin pilihan: boleh menggabungkan beberapa pilihan, setiap pilihan master tepat satu kali. label bin opsional. Grade: urut naik dari skor terendah, min <= total < max.',
+      : 'TEMPLATE MODEL RAHASIA. Salin ke folder DI LUAR repo (mis. parameter.asli.json), isi semua null/ISI_..., lalu cek dengan `npm run cek-model -- "<path>"`. Bin angka: min <= nilai < max, urut naik, bin pertama min=null, bin terakhir max=null; tambah/kurangi bin sesuai model. Bin pilihan: boleh menggabungkan beberapa pilihan, setiap pilihan master tepat satu kali. URUTAN PILIHAN TIDAK MENUNJUKKAN TINGGI-RENDAHNYA SKOR: isi skor berdasarkan nama pilihan. label bin opsional. Grade: urut naik dari skor terendah, min <= total < max.',
     produk: INPUT.produk.map((pr) => {
       const p = {
         kode: pr.kode,

@@ -56,7 +56,7 @@ Total Score = skor_dasar + Σ skor bin terpilih      (dibulatkan 4 desimal, tamp
 
 - Skor tinggi berarti risiko rendah.
 - Ada dua tipe variabel scoring:
-  - `pilihan`: berasal dari dropdown. Satu bin boleh **menggabungkan beberapa pilihan**. Setiap pilihan di daftar master (`input.json`) harus tercakup **tepat satu kali**.
+  - `pilihan`: berasal dari dropdown. Satu bin boleh **menggabungkan beberapa pilihan**. Setiap pilihan di daftar master (`input.json`) harus tercakup **tepat satu kali**. Urutan pilihan **tidak** menunjukkan tinggi-rendahnya skor: skor dicocokkan berdasarkan nama pilihan.
   - `angka`: sistem mencari bin yang memenuhi **`min ≤ nilai < max`**. `null` berarti tanpa batas.
 - Setiap variabel punya `sumber`, yaitu id isian form atau id **variabel turunan**.
 - **Variabel turunan** selalu dihitung di **server** (nilai dari browser tidak dipercaya). Tanggal acuan = tanggal hari ini zona Asia/Jakarta, dan ikut disimpan di log.
