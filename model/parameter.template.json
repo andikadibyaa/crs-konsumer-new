@@ -1,0 +1,1089 @@
+{
+  "_catatan": "TEMPLATE MODEL RAHASIA. Salin ke folder DI LUAR repo (mis. parameter.asli.json), isi semua null/ISI_..., lalu cek dengan `npm run cek-model -- \"<path>\"`. Bin angka: min <= nilai < max, urut naik, bin pertama min=null, bin terakhir max=null; tambah/kurangi bin sesuai model. Bin pilihan: boleh menggabungkan beberapa pilihan, setiap pilihan master tepat satu kali. label bin opsional. Grade: urut naik dari skor terendah, min <= total < max.",
+  "produk": [
+    {
+      "kode": "PURNA",
+      "nama": "BRIguna Purna",
+      "versi_model": "ISI_VERSI_MODEL",
+      "tanggal_berlaku": "ISI_YYYY-MM-DD",
+      "aktif": true,
+      "skor_dasar": null,
+      "variabel": [
+        {
+          "kode": "STATUS_PERKAWINAN",
+          "label": "Status Perkawinan",
+          "sumber": "status_perkawinan",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "PLAFOND",
+          "label": "Plafond yang Diusulkan",
+          "sumber": "plafond",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "PENDAPATAN_BERSIH",
+          "label": "Pendapatan / Gaji Bersih per Bulan",
+          "sumber": "pendapatan_bersih",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "ANGSURAN_USULAN",
+          "label": "Angsuran yang Diusulkan",
+          "sumber": "angsuran_usulan",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "KEPEMILIKAN_TEMPAT_TINGGAL",
+          "label": "Kepemilikan Tempat Tinggal",
+          "sumber": "kepemilikan_tempat_tinggal",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "SUMBER_UTAMA",
+          "label": "Sumber Utama",
+          "sumber": "sumber_utama",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "JUMLAH_ANAK_TANGGUNGAN",
+          "label": "Jumlah Anak Tanggungan",
+          "sumber": "jumlah_anak_tanggungan",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "USIA",
+          "label": "Usia",
+          "sumber": "usia",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "PENDIDIKAN_TERAKHIR",
+          "label": "Pendidikan Terakhir",
+          "sumber": "pendidikan_terakhir",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        }
+      ],
+      "grade": [
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        },
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        },
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        },
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        },
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        }
+      ]
+    },
+    {
+      "kode": "PRAPURNA",
+      "nama": "BRIguna Pra Purna",
+      "versi_model": "ISI_VERSI_MODEL",
+      "tanggal_berlaku": "ISI_YYYY-MM-DD",
+      "aktif": true,
+      "skor_dasar": null,
+      "variabel": [
+        {
+          "kode": "PENDAPATAN_BERSIH",
+          "label": "Gaji Bersih",
+          "sumber": "pendapatan_bersih",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "ANGSURAN_USULAN",
+          "label": "Angsuran yang Diusulkan",
+          "sumber": "angsuran_usulan",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "ANGSURAN_SESUAI_PLAFOND",
+          "label": "Angsuran Sesuai Jumlah Plafond yang Diusulkan",
+          "sumber": "angsuran_sesuai_plafond",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "USIA",
+          "label": "Usia",
+          "sumber": "usia",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "USIA_MPP",
+          "label": "Usia Masa Persiapan Pensiun",
+          "sumber": "usia_mpp",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "STATUS_PERKAWINAN",
+          "label": "Status Perkawinan",
+          "sumber": "status_perkawinan",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "TENOR_BULAN",
+          "label": "Jangka Waktu",
+          "sumber": "tenor_bulan",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "KEPEMILIKAN_TEMPAT_TINGGAL",
+          "label": "Kepemilikan Tempat Tinggal",
+          "sumber": "kepemilikan_tempat_tinggal",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "PENGUASAAN_CASH_FLOW",
+          "label": "Penguasaan Cash Flow",
+          "sumber": "penguasaan_cash_flow",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "PENDIDIKAN_TERAKHIR",
+          "label": "Pendidikan Terakhir",
+          "sumber": "pendidikan_terakhir",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        }
+      ],
+      "grade": [
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        },
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        },
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        },
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        },
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        }
+      ]
+    },
+    {
+      "kode": "KARYA",
+      "nama": "BRIguna Karya",
+      "versi_model": "ISI_VERSI_MODEL",
+      "tanggal_berlaku": "ISI_YYYY-MM-DD",
+      "aktif": true,
+      "skor_dasar": null,
+      "variabel": [
+        {
+          "kode": "RASIO_RPC",
+          "label": "Ratio Repayment Capacity (RPC) terhadap Angsuran",
+          "sumber": "rasio_rpc",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "SISA_MASA_PRODUKTIF",
+          "label": "Sisa Masa Produktif",
+          "sumber": "sisa_masa_produktif",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "PAYROLL_BRI",
+          "label": "Payroll BRI",
+          "sumber": "payroll_bri",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "PLAFOND",
+          "label": "Plafond yang Diusulkan",
+          "sumber": "plafond",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "PENGUASAAN_CASH_FLOW",
+          "label": "Penguasaan Cash Flow",
+          "sumber": "penguasaan_cash_flow",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "LAMA_BEKERJA",
+          "label": "Lama Bekerja",
+          "sumber": "lama_bekerja",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "STATUS_PERKAWINAN",
+          "label": "Status Perkawinan",
+          "sumber": "status_perkawinan",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "PENDIDIKAN_TERAKHIR",
+          "label": "Pendidikan Terakhir",
+          "sumber": "pendidikan_terakhir",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "USIA",
+          "label": "Usia",
+          "sumber": "usia",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "KEPEMILIKAN_TEMPAT_TINGGAL",
+          "label": "Kepemilikan Tempat Tinggal",
+          "sumber": "kepemilikan_tempat_tinggal",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "LAMA_MENETAP",
+          "label": "Lama Menetap",
+          "sumber": "lama_menetap",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        }
+      ],
+      "grade": [
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        },
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        },
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        },
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        },
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        }
+      ]
+    },
+    {
+      "kode": "KPP",
+      "nama": "KPP (KPR Perumahan)",
+      "versi_model": "ISI_VERSI_MODEL",
+      "tanggal_berlaku": "ISI_YYYY-MM-DD",
+      "aktif": true,
+      "skor_dasar": null,
+      "variabel": [
+        {
+          "kode": "PENDIDIKAN_TERAKHIR",
+          "label": "Pendidikan Terakhir",
+          "sumber": "pendidikan_terakhir",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "STATUS_PERKAWINAN",
+          "label": "Status Perkawinan",
+          "sumber": "status_perkawinan",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "JENIS_PEKERJAAN",
+          "label": "Jenis Pekerjaan",
+          "sumber": "jenis_pekerjaan",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "PENDAPATAN_BERSIH",
+          "label": "Pendapatan / Gaji Bersih per Bulan",
+          "sumber": "pendapatan_bersih",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "TUJUAN_OBYEK",
+          "label": "Tujuan Penggunaan Kredit / Jenis Rumah / Jenis Obyek yang Dibiayai",
+          "sumber": "tujuan_obyek",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "HARGA_PROPERTI",
+          "label": "Harga Properti",
+          "sumber": "harga_properti",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "PLAFOND",
+          "label": "Plafond yang Diusulkan",
+          "sumber": "plafond",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "ANGSURAN_USULAN",
+          "label": "Angsuran yang Diusulkan",
+          "sumber": "angsuran_usulan",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "REKENING_SIMPANAN_BRI",
+          "label": "Status Kepemilikan Rekening Simpanan BRI",
+          "sumber": "rekening_simpanan_bri",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "ISI_PILIHAN"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "USIA",
+          "label": "Usia",
+          "sumber": "usia",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "PERSENTASE_UANG_MUKA",
+          "label": "Persentase Uang Muka",
+          "sumber": "persentase_uang_muka",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "JUMLAH_ANAK_TANGGUNGAN",
+          "label": "Jumlah Anak Tanggungan",
+          "sumber": "jumlah_anak_tanggungan",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        }
+      ],
+      "grade": [
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        },
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        },
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        },
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        },
+        {
+          "min": null,
+          "max": null,
+          "grade": "ISI_GRADE",
+          "deskripsi": "ISI_DESKRIPSI",
+          "putusan": "ISI_PUTUSAN",
+          "lanjut": null
+        }
+      ]
+    }
+  ]
+}

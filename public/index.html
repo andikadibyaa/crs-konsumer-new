@@ -34,6 +34,10 @@
   .res dt{color:var(--muted)} .res dd{margin:0;font-weight:600}
   .ok{color:var(--ok)} .bad{color:var(--bad)}
   .hidden{display:none}
+  .hint{display:block;color:var(--accent);font-size:12px;margin-top:4px;min-height:16px}
+  input[readonly]{background:transparent;border-style:dashed;color:var(--accent);font-weight:600}
+  .tag{display:inline-block;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;font-weight:400}
+  input[type=date]{color-scheme:dark}
   .muted{color:var(--muted);font-size:12px;margin-top:10px}
   @media (max-width:720px){ .grid{grid-template-columns:1fr 1fr} }
   @media (max-width:480px){ .grid{grid-template-columns:1fr} .row{grid-template-columns:1fr;gap:6px} h1{font-size:19px} }
@@ -65,20 +69,29 @@
 
     <section class="card">
       <h2>Data Debitur</h2>
-      <div class="grid">
+      <div class="grid" id="isian-debitur">
         <label class="f">Nama Debitur<input name="nama_debitur" data-grp="db"></label>
         <label class="f">NIK Debitur<input name="nik" data-grp="db" inputmode="numeric" maxlength="16" placeholder="Wajib NIK 16 Digit"></label>
         <label class="f">CIF<input name="cif" data-grp="db"></label>
         <label class="f">Nomor HP Debitur<input name="hp_debitur" data-grp="db" inputmode="tel" placeholder="08xxxxxxxxxx"></label>
         <label class="f">Kode Uker<input name="kode_uker" data-grp="db"></label>
-        <label class="f">Produk Pinjaman<select id="produk"></select></label>
-        <label class="f">Plafond Pinjaman (Rp)<input name="plafond" data-grp="db" data-rupiah inputmode="numeric" placeholder="Rp 0"></label>
       </div>
     </section>
 
     <section class="card">
-      <h2>Parameter Scoring</h2>
-      <div id="params"><p class="note">Memuat parameter…</p></div>
+      <h2>Data Kredit</h2>
+      <div class="grid" id="isian-kredit"><p class="note">Memuat isian…</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Produk Pinjaman</h2>
+      <label class="f">Produk Pinjaman<select id="produk"><option value="">Memuat…</option></select></label>
+    </section>
+
+    <section class="card">
+      <h2>Parameter Produk</h2>
+      <p class="note" id="params-note">Pilih produk pinjaman terlebih dahulu.</p>
+      <div id="isian-produk"></div>
     </section>
 
     <section class="card">
@@ -95,51 +108,135 @@
 <script>
 (() => {
   const $ = (s, el = document) => el.querySelector(s);
-  const form = $('#form'), selProduk = $('#produk'), params = $('#params');
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const form = $('#form'), selProduk = $('#produk');
   const btn = $('#btn'), errsEl = $('#errs'), resEl = $('#res');
   let CONFIG = null;
 
   const fmtRp = (d) => d ? 'Rp ' + Number(d).toLocaleString('id-ID') : '';
   const digits = (v) => String(v || '').replace(/\D/g, '');
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmtAngka = (n, maks = 2) => Number(n).toLocaleString('id-ID', { maximumFractionDigits: maks });
 
-  function bindRupiah(el) {
-    el.addEventListener('input', () => { el.value = fmtRp(digits(el.value)); });
+  function bindRupiah(el) { el.addEventListener('input', () => { el.value = fmtRp(digits(el.value)); }); }
+  function bindDigits(el) { el.addEventListener('input', () => { el.value = digits(el.value); }); }
+  function bindDesimal(el) {
+    el.addEventListener('input', () => {
+      let v = el.value.replace(/[^\d.,]/g, '');
+      const i = v.search(/[.,]/);
+      if (i >= 0) v = v.slice(0, i + 1) + v.slice(i + 1).replace(/[.,]/g, '');
+      el.value = v;
+    });
   }
-  document.querySelectorAll('[data-rupiah]').forEach(bindRupiah);
-  document.querySelectorAll('[inputmode="numeric"]:not([data-rupiah]),[inputmode="tel"]').forEach((el) =>
-    el.addEventListener('input', () => { el.value = digits(el.value); }));
+  $$('[inputmode="numeric"][data-grp],[inputmode="tel"][data-grp]').forEach(bindDigits);
 
   // Ingat data pemrakarsa di perangkat ini (opsional, aman jika storage tidak tersedia)
   const KEY = 'crs_pemrakarsa';
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
-    document.querySelectorAll('[data-grp="pm"]').forEach((el) => { if (saved[el.name]) el.value = saved[el.name]; });
+    $$('[data-grp="pm"]').forEach((el) => { if (saved[el.name]) el.value = saved[el.name]; });
   } catch {}
 
-  function renderParams() {
-    const p = CONFIG.produk.find((x) => x.kode === selProduk.value);
-    params.innerHTML = '';
-    p.variabel.forEach((v) => {
+  // ---------- Tanggal & turunan (PRATINJAU saja; nilai resmi dihitung ulang di server) ----------
+  const hariIniWIB = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const tglValid = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || '');
+  function usia(lahir, acuan) {
+    const [ay, am, ad] = lahir.split('-').map(Number), [by, bm, bd] = acuan.split('-').map(Number);
+    return by - ay - ((bm < am || (bm === am && bd < ad)) ? 1 : 0);
+  }
+  function nilaiIsian(id) {
+    const el = $(`[data-isian="${id}"]`);
+    if (!el) return null;
+    const def = el._def, v = el.value.trim();
+    if (!v) return null;
+    if (def.tipe === 'rupiah') return Number(digits(v));
+    if (def.tipe === 'bulat' || def.tipe === 'persen' || def.tipe === 'angka') return Number(v.replace(',', '.'));
+    return v;
+  }
+  function hitungTurunan() {
+    const t = {}, acuan = hariIniWIB();
+    const lahir = nilaiIsian('tanggal_lahir'), mulai = nilaiIsian('tanggal_mulai_bekerja');
+    const pend = nilaiIsian('pendapatan_bersih'), ang = nilaiIsian('angsuran_usulan'), mpp = nilaiIsian('usia_mpp');
+    if (tglValid(lahir) && lahir <= acuan) t.usia = usia(lahir, acuan);
+    if (pend !== null && ang > 0) t.rasio_rpc = pend / ang;
+    if (mpp !== null && t.usia !== undefined) t.sisa_masa_produktif = mpp - t.usia;
+    if (tglValid(mulai) && mulai <= acuan) t.lama_bekerja = Number(acuan.slice(0, 4)) - Number(mulai.slice(0, 4));
+    return t;
+  }
+  function tampilTurunan() {
+    const t = hitungTurunan();
+    const info = $('#usia_info');
+    if (info) info.textContent = t.usia !== undefined ? `Usia: ${t.usia} tahun` : '';
+    $$('[data-turunan]').forEach((el) => {
+      const id = el.dataset.turunan, v = t[id];
+      el.value = v === undefined || !Number.isFinite(v) ? '' : `${fmtAngka(v, id === 'rasio_rpc' ? 2 : 0)} ${el._def.satuan || ''}`.trim();
+    });
+  }
+
+  // ---------- Render isian dari input.json ----------
+  function kontrol(def) {
+    const attrs = `id="i_${esc(def.id)}" data-isian="${esc(def.id)}"`;
+    if (def.tipe === 'pilihan') return `<select ${attrs}><option value="">Pilih</option>${def.pilihan.map((o) => `<option>${esc(o)}</option>`).join('')}</select>`;
+    if (def.tipe === 'tanggal') return `<input ${attrs} type="date" max="${hariIniWIB()}">`;
+    if (def.tipe === 'rupiah') return `<input ${attrs} inputmode="numeric" placeholder="Rp 0">`;
+    if (def.tipe === 'bulat') return `<input ${attrs} inputmode="numeric" placeholder="0">`;
+    return `<input ${attrs} inputmode="decimal" placeholder="0">`;
+  }
+  const judul = (def) => esc(def.label) + (def.satuan ? ` (${esc(def.satuan)})` : '');
+
+  function render() {
+    const kred = $('#isian-kredit'), prod = $('#isian-produk'), deb = $('#isian-debitur');
+    kred.innerHTML = '';
+    for (const def of CONFIG.isian) {
+      if (def.bagian === 'produk') {
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.dataset.produk = (def.produk || []).join(' ');
+        const sub = [def.satuan, def.keterangan].filter(Boolean).map(esc).join(' · ');
+        row.innerHTML = `<label class="lbl" for="i_${esc(def.id)}">${esc(def.label)}${sub ? `<span class="sub">${sub}</span>` : ''}</label>${kontrol(def)}`;
+        prod.appendChild(row);
+      } else {
+        const lab = document.createElement('label');
+        lab.className = 'f';
+        lab.innerHTML = judul(def) + kontrol(def) + (def.id === 'tanggal_lahir' ? '<span class="hint" id="usia_info"></span>' : '')
+          + (def.keterangan ? `<span class="sub" style="display:block;font-size:11px">${esc(def.keterangan)}</span>` : '');
+        (def.bagian === 'debitur' ? deb : kred).appendChild(lab);
+      }
+      $(`[data-isian="${def.id}"]`)._def = def;
+    }
+    for (const def of CONFIG.turunan.filter((t) => t.tampil === 'produk')) {
       const row = document.createElement('div');
       row.className = 'row';
-      const id = 'v_' + v.kode;
-      const sub = v.keterangan ? `<span class="sub">${esc(v.keterangan)}</span>` : '';
-      let ctrl;
-      if (v.tipe === 'pilihan') {
-        ctrl = `<select id="${id}" data-var="${esc(v.kode)}"><option value="">Pilih</option>${v.pilihan.map((o) => `<option>${esc(o)}</option>`).join('')}</select>`;
-      } else if (v.format === 'rupiah') {
-        ctrl = `<input id="${id}" data-var="${esc(v.kode)}" data-num="rupiah" inputmode="numeric" placeholder="Rp 0">`;
-      } else {
-        ctrl = `<input id="${id}" data-var="${esc(v.kode)}" data-num="1" inputmode="decimal" placeholder="0">`;
-      }
-      row.innerHTML = `<label class="lbl" for="${id}">${esc(v.label)}${sub}</label>${ctrl}`;
-      params.appendChild(row);
+      row.dataset.produk = (def.produk || []).join(' ');
+      row.innerHTML = `<label class="lbl" for="t_${esc(def.id)}">${esc(def.label)}<span class="tag">Otomatis</span>`
+        + `<span class="sub">Dihitung otomatis dari isian lain</span></label><input id="t_${esc(def.id)}" data-turunan="${esc(def.id)}" readonly tabindex="-1" placeholder="–">`;
+      prod.appendChild(row);
+      $(`[data-turunan="${def.id}"]`)._def = def;
+    }
+    $$('[data-isian]').forEach((el) => {
+      const t = el._def.tipe;
+      if (t === 'rupiah') bindRupiah(el);
+      else if (t === 'bulat') bindDigits(el);
+      else if (t === 'persen' || t === 'angka') bindDesimal(el);
+      el.addEventListener(el.tagName === 'SELECT' || t === 'tanggal' ? 'change' : 'input', tampilTurunan);
+      if (t === 'tanggal') el.addEventListener('input', tampilTurunan);
     });
-    params.querySelectorAll('[data-num="rupiah"]').forEach(bindRupiah);
-    params.querySelectorAll('[data-num="1"]').forEach((el) =>
-      el.addEventListener('input', () => { el.value = el.value.replace(/[^\d.,]/g, ''); }));
+    gantiProduk();
+  }
+
+  // Nilai isian bersama tetap tersimpan saat ganti produk (baris hanya disembunyikan).
+  function gantiProduk() {
+    const kode = selProduk.value;
+    let ada = 0;
+    $$('#isian-produk .row').forEach((row) => {
+      const tampil = !!kode && (!row.dataset.produk || row.dataset.produk.split(' ').includes(kode));
+      row.classList.toggle('hidden', !tampil);
+      if (tampil) ada++;
+    });
+    $('#params-note').textContent = !kode ? 'Pilih produk pinjaman terlebih dahulu.' : (ada ? '' : 'Tidak ada parameter tambahan untuk produk ini.');
+    $('#params-note').classList.toggle('hidden', !!kode && !!ada);
     resEl.classList.add('hidden');
+    tampilTurunan();
   }
 
   function showErrors(list) {
@@ -149,16 +246,18 @@
   }
 
   function collect() {
-    const pm = {}, db = {}, par = {};
-    document.querySelectorAll('[data-grp="pm"]').forEach((el) => pm[el.name] = el.value.trim());
-    document.querySelectorAll('[data-grp="db"]').forEach((el) => db[el.name] = el.hasAttribute('data-rupiah') ? digits(el.value) : el.value.trim());
-    params.querySelectorAll('[data-var]').forEach((el) => {
+    const pm = {}, db = {}, isian = {};
+    $$('[data-grp="pm"]').forEach((el) => pm[el.name] = el.value.trim());
+    $$('[data-grp="db"]').forEach((el) => db[el.name] = el.value.trim());
+    const p = CONFIG.produk.find((x) => x.kode === selProduk.value);
+    for (const id of p ? p.isian : []) {
+      const el = $(`[data-isian="${id}"]`);
       let v = el.value.trim();
-      if (el.dataset.num === 'rupiah') v = digits(v);
-      else if (el.dataset.num) v = v.replace(',', '.');
-      par[el.dataset.var] = v;
-    });
-    return { pm, db, par };
+      if (el._def.tipe === 'rupiah') v = digits(v);
+      else if (el._def.tipe === 'persen' || el._def.tipe === 'angka') v = v.replace(',', '.');
+      isian[id] = v;
+    }
+    return { pm, db, isian };
   }
 
   function downloadPdf(b64, name) {
@@ -173,12 +272,15 @@
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     errsEl.classList.add('hidden');
-    const { pm, db, par } = collect();
+    if (!CONFIG) return showErrors(['Konfigurasi belum termuat. Muat ulang halaman.']);
+    const { pm, db, isian } = collect();
 
     const local = [];
     if (Object.values(pm).some((v) => !v) || Object.values(db).some((v) => !v)) local.push('Semua isian Data Pemrakarsa dan Data Debitur wajib diisi.');
     if (db.nik && db.nik.length !== 16) local.push('NIK Debitur harus 16 digit.');
-    if (Object.values(par).some((v) => v === '')) local.push('Semua parameter scoring wajib diisi.');
+    if (!selProduk.value) local.push('Produk Pinjaman wajib dipilih.');
+    const kosong = Object.entries(isian).filter(([, v]) => v === '').map(([id]) => $(`[data-isian="${id}"]`)._def.label);
+    if (kosong.length) local.push('Wajib diisi: ' + kosong.join(', ') + '.');
     if (CONFIG.butuh_kode_akses && !$('#kode_akses').value) local.push('Kode akses wajib diisi.');
     if (local.length) return showErrors(local);
 
@@ -186,7 +288,7 @@
     try {
       const r = await fetch('/api/score', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ kode_akses: $('#kode_akses').value, kode_produk: selProduk.value, pemrakarsa: pm, debitur: db, parameter: par }),
+        body: JSON.stringify({ kode_akses: $('#kode_akses').value, kode_produk: selProduk.value, pemrakarsa: pm, debitur: db, isian }),
       });
       const data = await r.json().catch(() => ({ ok: false, errors: ['Server tidak merespons dengan benar.'] }));
       if (!data.ok) return showErrors(data.errors || ['Terjadi kesalahan.']);
@@ -195,6 +297,7 @@
       const h = data.hasil;
       resEl.innerHTML = `
         <dt>ID</dt><dd>${esc(data.id_perhitungan)}</dd>
+        <dt>Produk</dt><dd>${esc(h.produk)}</dd>
         <dt>Total Score</dt><dd>${esc(h.total_score)}</dd>
         <dt>Risk Grade</dt><dd>${esc(h.risk_grade)}</dd>
         <dt>Deskripsi Risiko</dt><dd>${esc(h.deskripsi_risiko)}</dd>
@@ -212,10 +315,10 @@
   fetch('/api/config').then((r) => r.json()).then((cfg) => {
     CONFIG = cfg;
     if (cfg.butuh_kode_akses) $('#aksesCard').classList.remove('hidden');
-    selProduk.innerHTML = cfg.produk.map((p) => `<option value="${esc(p.kode)}">${esc(p.nama)}</option>`).join('');
-    selProduk.addEventListener('change', renderParams);
-    renderParams();
-  }).catch(() => { params.innerHTML = '<p class="note bad">Gagal memuat parameter. Muat ulang halaman.</p>'; });
+    selProduk.innerHTML = '<option value="">Pilih produk</option>' + cfg.produk.map((p) => `<option value="${esc(p.kode)}">${esc(p.nama)}</option>`).join('');
+    selProduk.addEventListener('change', gantiProduk);
+    render();
+  }).catch(() => { $('#isian-kredit').innerHTML = '<p class="note bad">Gagal memuat isian. Muat ulang halaman.</p>'; });
 })();
 </script>
 </body>

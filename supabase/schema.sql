@@ -11,7 +11,7 @@ create table if not exists public.crs_log (
   perhitungan_ke   int not null,
   total_score      numeric(14,4),
   risk_grade       text, deskripsi_risiko text, hasil_putusan text, versi_model text,
-  detail           jsonb   -- bin & skor per variabel
+  detail           jsonb   -- { tanggal_acuan, input, turunan, skor: [{kode,label,nilai,bin,skor}] }
 );
 create index if not exists crs_log_counter_idx on public.crs_log (pn_rm, nik, kode_produk);
 
@@ -46,6 +46,7 @@ select id_perhitungan, (created_at at time zone 'Asia/Jakarta') as waktu_wib, ko
        nama_rm, pn_rm, hp_rm, unit_kerja, kantor_cabang, kantor_wilayah,
        nama_debitur, nik, cif, hp_debitur, kode_uker, plafond, perhitungan_ke,
        total_score, risk_grade, deskripsi_risiko, hasil_putusan, versi_model,
-       (select string_agg((d->>'kode') || '=' || (d->>'bin') || ' [' || (d->>'skor') || ']', '; ')
-          from jsonb_array_elements(detail) d) as rincian_parameter
+       (select string_agg((d->>'kode') || '=' || (d->>'nilai') || ' → ' || (d->>'bin') || ' [' || (d->>'skor') || ']', '; ')
+          from jsonb_array_elements(coalesce(detail->'skor', '[]'::jsonb)) d) as rincian_parameter,
+       detail->>'tanggal_acuan' as tanggal_acuan
 from public.crs_log order by id desc;

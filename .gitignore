@@ -2,3 +2,7 @@ node_modules/
 .env*
 !.env.example
 .vercel/
+
+# Model asli (RAHASIA) & hasil minify - jangan pernah di-commit
+*.asli.json
+*.min.txt

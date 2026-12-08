@@ -1,19 +1,156 @@
-// Tes cepat: cek konsistensi parameter + simulasi perhitungan tiap produk.  npm test
-import { cekParameter, hitungSkor, publicConfig } from '../lib/model.js';
+// Tes cepat:  npm test
+// Cek model dummy, kebocoran skor ke config publik, variabel turunan, validasi, pengaman MODEL_JSON/production,
+// 22 kolom log Power Automate, dan alur /api/score sampai PDF.
+import { readFileSync } from 'node:fs';
+import {
+  INPUT, cekParameter, hitungSkor, publicConfig, hitungUsia, prosesIsian, muatModel, resetModel,
+} from '../lib/model.js';
+import { KOLOM_LOG, barisPowerAutomate } from '../lib/storage.js';
 
-const masalah = cekParameter();
-console.log(masalah.length ? 'MASALAH PARAMETER:\n - ' + masalah.join('\n - ') : '✓ Parameter konsisten');
+let gagal = 0;
+const ok = (kondisi, pesan) => { if (kondisi) console.log('  ✓ ' + pesan); else { console.error('  ✗ ' + pesan); gagal++; } };
+const eq = (a, b, pesan) => { const sama = JSON.stringify(a) === JSON.stringify(b); ok(sama, sama ? pesan : `${pesan} (dapat ${JSON.stringify(a)}, harus ${JSON.stringify(b)})`); };
+const baca = (f) => JSON.parse(readFileSync(new URL(`../model/${f}`, import.meta.url), 'utf8'));
 
-const cfg = publicConfig();
-if (JSON.stringify(cfg).includes('"skor"')) { console.error('✗ Skor bocor ke config publik!'); process.exitCode = 1; }
-else console.log('✓ Config publik tidak memuat skor');
+// ---------- 1. Model dummy & template ----------
+console.log('Model');
+delete process.env.MODEL_JSON; resetModel();
+const DUMMY = baca('parameter.json');
+const masalahDummy = cekParameter(DUMMY);
+ok(!masalahDummy.length, 'parameter.json (dummy) konsisten' + (masalahDummy.length ? ':\n     - ' + masalahDummy.join('\n     - ') : ''));
+ok(DUMMY.produk.every((p) => /^DUMMY/.test(p.versi_model)), 'versi_model dummy diawali "DUMMY"');
+const masalahTpl = cekParameter(baca('parameter.template.json'), { ketat: true });
+ok(masalahTpl.length > 0 && masalahTpl.every((m) => m.includes('belum diisi')), 'template hanya bermasalah "belum diisi" (struktur & sumber valid)');
+const belumPilihan = INPUT.isian.filter((i) => i.tipe === 'pilihan' && i.pilihan.some((x) => /^ISI_/.test(x))).map((i) => i.id);
+if (belumPilihan.length) console.log(`  ⚠ Dropdown belum diisi di input.json: ${belumPilihan.join(', ')}`);
 
-for (const p of cfg.produk) {
-  for (const pilih of ['first', 'last']) {
-    const input = {};
-    for (const v of p.variabel) input[v.kode] = v.tipe === 'pilihan' ? v.pilihan[pilih === 'first' ? 0 : v.pilihan.length - 1] : (pilih === 'first' ? 1 : 99999999);
-    const r = hitungSkor(p.kode, input);
-    console.log(r.ok ? `  ${p.kode.padEnd(9)} ${pilih.padEnd(5)} → ${r.hasil.total_score.toFixed(4)}  grade ${r.hasil.risk_grade}  ${r.hasil.hasil_putusan}` : `✗ ${p.kode}: ${r.errors}`);
-  }
+// cekParameter menolak kesalahan umum
+const rusak = structuredClone(DUMMY);
+const karya = rusak.produk.find((p) => p.kode === 'KARYA');
+const lb = karya.variabel.find((v) => v.kode === 'LAMA_BEKERJA');
+lb.bins[1].skor = null;
+lb.bins[2].min = lb.bins[1].max + 1;
+karya.variabel.find((v) => v.tipe === 'pilihan').bins.push({ pilihan: ['ISI_PILIHAN'], skor: 1 });
+karya.variabel.push({ kode: 'X', label: 'X', sumber: 'tidak_ada', tipe: 'angka', bins: [] });
+karya.grade[2].min = karya.grade[1].max - 1;
+karya.grade[0].lanjut = null;
+const m = cekParameter(rusak);
+for (const [cari, ket] of [
+  ['KARYA.LAMA_BEKERJA bin ke-2: skor belum diisi', 'skor null'],
+  ['KARYA.LAMA_BEKERJA bin ke-3: ada celah', 'bin angka bercelah'],
+  ['tercakup di lebih dari satu bin', 'pilihan ganda'],
+  ['KARYA.X: sumber "tidak_ada" tidak ada', 'sumber tidak dikenal'],
+  ['KARYA grade ke-3: tumpang tindih', 'grade tumpang tindih'],
+  ['KARYA grade ke-1: lanjut belum diisi', 'lanjut null'],
+]) ok(m.some((x) => x.includes(cari)), `cekParameter menolak ${ket}`);
+
+// ---------- 2. Config publik ----------
+console.log('Config publik');
+const cfg = JSON.stringify(publicConfig());
+ok(!/"(skor|skor_dasar|bins|grade|deskripsi|putusan|lanjut|variabel)"/.test(cfg), 'tidak memuat skor/bin/cut-off/grade');
+ok(publicConfig().produk.length === 4, 'empat produk tampil');
+
+// ---------- 3. Turunan ----------
+console.log('Turunan');
+eq(hitungUsia('1990-12-08', '2026-12-08'), 36, 'usia tepat di hari ulang tahun');
+eq(hitungUsia('1990-12-09', '2026-12-08'), 35, 'usia sehari sebelum ulang tahun');
+eq(hitungUsia('1990-12-07', '2026-12-08'), 36, 'usia sehari setelah ulang tahun');
+eq(hitungUsia('2000-02-29', '2026-02-28'), 25, 'usia lahir 29 Feb, belum 1 Mar');
+eq(hitungUsia('2000-02-29', '2026-03-01'), 26, 'usia lahir 29 Feb, sudah 1 Mar');
+
+const dasar = {
+  tanggal_lahir: '1985-12-09', status_perkawinan: 'ISI_PILIHAN', pendidikan_terakhir: 'ISI_PILIHAN',
+  plafond: '150000000', tenor_bulan: '60', suku_bunga: '9,5', angsuran_usulan: '3000000', pendapatan_bersih: '10000000',
+  kepemilikan_tempat_tinggal: 'ISI_PILIHAN', jumlah_anak_tanggungan: '2', penguasaan_cash_flow: 'ISI_PILIHAN', usia_mpp: '56',
+  jenis_pekerjaan: 'ISI_PILIHAN', tujuan_obyek: 'ISI_PILIHAN', harga_properti: '500000000', rekening_simpanan_bri: 'ISI_PILIHAN',
+  persentase_uang_muka: '20', sumber_utama: 'ISI_PILIHAN', angsuran_sesuai_plafond: '3200000', payroll_bri: 'ISI_PILIHAN',
+  tanggal_mulai_bekerja: '2025-12-31', lama_menetap: '4,5',
+};
+const k = prosesIsian('KARYA', dasar, '2026-12-08');
+eq(k.errors, [], 'isian KARYA valid');
+eq(k.turunan, { usia: 40, rasio_rpc: 3.3333, sisa_masa_produktif: 16, lama_bekerja: 1 }, 'turunan KARYA (usia belum ulang tahun, lama bekerja lintas tahun)');
+eq(prosesIsian('KARYA', dasar, '2026-12-09').turunan.usia, 41, 'usia bertambah tepat di hari ulang tahun');
+eq(prosesIsian('KARYA', { ...dasar, tanggal_mulai_bekerja: '2026-01-01' }, '2026-12-08').turunan.lama_bekerja, 0, 'lama bekerja tahun yang sama = 0');
+eq(prosesIsian('KARYA', { ...dasar, usia_mpp: '45', tanggal_lahir: '1970-01-01' }, '2026-12-08').turunan.sisa_masa_produktif, -11, 'sisa masa produktif boleh negatif');
+eq(Object.keys(prosesIsian('KPP', dasar, '2026-12-08').turunan), ['usia'], 'KPP hanya punya turunan usia');
+eq(prosesIsian('KARYA', dasar, '2026-12-08').nilai.suku_bunga, 9.5, 'suku bunga desimal dengan koma');
+
+// ---------- 4. Validasi ----------
+console.log('Validasi');
+const salah = (ubah, cari, ket, produk = 'KARYA') =>
+  ok(prosesIsian(produk, { ...dasar, ...ubah }, '2026-12-08').errors.some((e) => e.includes(cari)), ket);
+salah({ tanggal_lahir: '2026-12-09' }, 'tidak boleh di masa depan', 'tanggal lahir di masa depan ditolak');
+salah({ tanggal_mulai_bekerja: '2027-01-01' }, 'tidak boleh di masa depan', 'tanggal mulai bekerja di masa depan ditolak');
+salah({ tanggal_mulai_bekerja: '1980-01-01' }, 'harus setelah Tanggal Lahir', 'mulai bekerja sebelum lahir ditolak');
+salah({ angsuran_usulan: '0' }, 'Angsuran yang Diusulkan minimal', 'angsuran 0 ditolak');
+salah({ tanggal_lahir: '2026-02-30' }, 'tanggal tidak valid', 'tanggal tidak ada (30 Feb) ditolak');
+salah({ persentase_uang_muka: '101' }, 'maksimal', 'uang muka > 100% ditolak', 'KPP');
+salah({ status_perkawinan: 'Ngawur' }, 'pilihan tidak valid', 'pilihan di luar master ditolak');
+salah({ tenor_bulan: '12,5' }, 'bilangan bulat', 'tenor desimal ditolak');
+salah({ plafond: '' }, 'wajib diisi', 'plafond kosong ditolak');
+salah({ tanggal_lahir: '2015-01-01' }, 'di bawah batas minimal', 'usia di bawah batas ditolak');
+ok(!prosesIsian('PURNA', { ...dasar, payroll_bri: '' }, '2026-12-08').errors.length, 'isian produk lain tidak wajib');
+
+// ---------- 5. Skor tiap produk ----------
+console.log('Skor (dummy)');
+for (const p of publicConfig().produk) {
+  const r = hitungSkor(p.kode, dasar, { tanggalAcuan: '2026-12-08' });
+  ok(r.ok, `${p.kode.padEnd(9)} → ${r.ok ? `${r.hasil.total_score.toFixed(4)}  grade ${r.hasil.risk_grade}  ${r.hasil.hasil_putusan}` : r.errors}`);
+  if (r.ok) eq(r.hasil.skor.map((s) => s.kode), DUMMY.produk.find((x) => x.kode === p.kode).variabel.map((v) => v.kode), `${p.kode} urutan skor = urutan variabel`);
 }
-if (masalah.length) process.exitCode = 1;
+
+// ---------- 6. Log 22 kolom ----------
+console.log('Log');
+eq(KOLOM_LOG.length, 22, 'jumlah kolom log');
+const baris = barisPowerAutomate({ id_perhitungan: 'X', detail: { a: 1 }, ekstra: 'tidak dikirim' });
+eq(Object.keys(baris), KOLOM_LOG, 'Power Automate menerima tepat 22 kolom, urutan sama');
+eq(baris.detail, '{"a":1}', 'detail dikirim sebagai teks JSON');
+
+// ---------- 7. Pengaman MODEL_JSON & production lewat /api/score ----------
+console.log('API');
+const { default: score } = await import('../api/score.js');
+const panggil = async (body) => {
+  const res = { statusCode: 0, headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = JSON.parse(b); } };
+  await score({ method: 'POST', body }, res);
+  return res;
+};
+const body = (kode_produk) => ({
+  kode_produk, isian: dasar,
+  pemrakarsa: { nama_rm: 'Uji', pn_rm: '123456', hp_rm: '081234567890', unit_kerja: 'U', kantor_cabang: 'C', kantor_wilayah: 'W' },
+  debitur: { nama_debitur: 'Debitur Uji', nik: '3171000000000001', cif: 'C1', hp_debitur: '081234567891', kode_uker: '0001' },
+});
+const errLama = console.error; const logErr = []; console.error = (...a) => logErr.push(a.join(' '));
+try {
+  for (const p of ['PURNA', 'PRAPURNA', 'KARYA', 'KPP']) {
+    const r = await panggil(body(p));
+    ok(r.statusCode === 200 && r.body.pdf_base64?.startsWith('JVBER'), `${p}: /api/score menghasilkan PDF`);
+    ok(!/"skor"|"bins"/.test(JSON.stringify({ ...r.body, pdf_base64: '' })), `${p}: respons tidak memuat skor`);
+  }
+
+  process.env.MODEL_JSON = '{ rusak'; resetModel();
+  let r = await panggil(body('KARYA'));
+  ok(r.statusCode === 503 && r.body.errors[0] === 'Konfigurasi model bermasalah, hubungi pengelola.', 'MODEL_JSON tidak valid → ditolak, tanpa fallback ke dummy');
+
+  process.env.MODEL_JSON = readFileSync(new URL('../model/parameter.template.json', import.meta.url), 'utf8'); resetModel();
+  r = await panggil(body('KARYA'));
+  ok(r.statusCode === 503, 'MODEL_JSON gagal pengecekan (template kosong) → ditolak');
+  ok(!logErr.join('\n').includes('3171000000000001') && !logErr.join('\n').includes('Debitur Uji'), 'log error server tanpa data debitur');
+
+  delete process.env.MODEL_JSON; resetModel();
+  process.env.VERCEL_ENV = 'production';
+  r = await panggil(body('KARYA'));
+  ok(r.statusCode === 503, 'production + model dummy → ditolak');
+
+  process.env.MODEL_JSON = JSON.stringify(DUMMY); resetModel();
+  const mm = muatModel();
+  if (belumPilihan.length) ok(!mm.ok && mm.errors.every((e) => e.startsWith('input.json')), 'MODEL_JSON ditolak selama dropdown input.json belum diisi (hanya karena itu)');
+  else ok(mm.ok && mm.sumber === 'env', 'MODEL_JSON valid dimuat dari env');
+  r = await panggil(body('KARYA'));
+  ok(r.statusCode === 503, 'production + MODEL_JSON dengan versi_model "DUMMY…" → ditolak');
+} finally {
+  console.error = errLama;
+  delete process.env.MODEL_JSON; delete process.env.VERCEL_ENV; resetModel();
+}
+
+console.log(gagal ? `\n✗ ${gagal} tes gagal` : '\n✓ Semua tes lolos');
+if (gagal) process.exitCode = 1;
