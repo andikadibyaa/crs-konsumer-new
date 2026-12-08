@@ -63,6 +63,7 @@ Total Score = skor_dasar + Σ skor bin terpilih      (dibulatkan 4 desimal, tamp
 
 | Turunan | Rumus | Produk |
 |---|---|---|
+| `kategori_penghasilan` | Non Fixed Income jika Jenis Pekerjaan Professional/Wiraswasta; selain itu Fixed Income | KPP |
 | `usia` | Selisih tahun penuh dari `tanggal_lahir` ke tanggal acuan, dibulatkan ke bawah (belum ulang tahun → belum bertambah) | semua |
 | `rasio_rpc` | `pendapatan_bersih / angsuran_usulan` | KARYA |
 | `sisa_masa_produktif` | `usia_mpp − usia` (tahun, boleh negatif) | KARYA |
@@ -153,7 +154,7 @@ Isian bersama di bagian E didefinisikan sekali dan nilainya tetap saat RM bergan
 | Penguasaan Cash Flow | PRAPURNA, KARYA |
 | Usia Masa Persiapan Pensiun | PRAPURNA, KARYA |
 | Jenis Pekerjaan, Tujuan/Jenis Obyek, Harga Properti, Rekening Simpanan BRI, Persentase Uang Muka | KPP |
-| Kategori Penghasilan *(menentukan batas tenor, tidak ikut skor)* | KPP |
+| Kategori Penghasilan *(Otomatis dari Jenis Pekerjaan; menentukan batas tenor, tidak ikut skor)* | KPP |
 | Sumber Utama | PURNA |
 | Angsuran Sesuai Jumlah Plafond yang Diusulkan | PRAPURNA |
 | Payroll BRI, Tanggal Mulai Bekerja, Lama Menetap | KARYA |
@@ -162,10 +163,9 @@ Isian bersama di bagian E didefinisikan sekali dan nilainya tetap saat RM bergan
 
 | Kategori Penghasilan | Jenis Pekerjaan | Tenor maks | Usia pensiun |
 |---|---|---|---|
-| Fixed Income | semua | 25 tahun | 65 |
+| Fixed Income | semua selain Professional & Wiraswasta | 25 tahun | 65 |
 | Non Fixed Income | Professional | 20 tahun | 70 |
 | Non Fixed Income | Wiraswasta | 20 tahun | 65 |
-| Non Fixed Income | lainnya | belum diatur (ditolak) | |
 
 Validasi dilakukan di browser dan **diulang di server**:
 - Semua isian yang dipakai produk wajib diisi.

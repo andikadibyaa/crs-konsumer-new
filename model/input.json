@@ -33,7 +33,6 @@
     { "id": "penguasaan_cash_flow", "bagian": "produk", "label": "Penguasaan Cash Flow", "tipe": "pilihan", "pilihan": ["Pembayaran Sendiri", "Melalui Bendahara", "Autodebet BRI"], "produk": ["PRAPURNA", "KARYA"] },
     { "id": "usia_mpp", "bagian": "produk", "label": "Usia Masa Persiapan Pensiun", "tipe": "bulat", "satuan": "tahun", "min": 45, "max": 65, "produk": ["PRAPURNA", "KARYA"] },
 
-    { "id": "kategori_penghasilan", "bagian": "produk", "label": "Kategori Penghasilan", "tipe": "pilihan", "pilihan": ["Fixed Income", "Non Fixed Income"], "produk": ["KPP"] },
     { "id": "jenis_pekerjaan", "bagian": "produk", "label": "Jenis Pekerjaan", "tipe": "pilihan", "pilihan": ["KPR Perorangan Wiraswasta", "KPR Perorangan Professional", "KPR Perorangan Karyawan Swasta", "KPR Perorangan Pegawai BRI", "KPR Perorangan PNS/BUMN"], "produk": ["KPP"] },
     { "id": "tujuan_obyek", "bagian": "produk", "label": "Tujuan Penggunaan Kredit / Jenis Rumah / Jenis Obyek yang Dibiayai", "tipe": "pilihan", "pilihan": ["KPR Pre Approval", "Pembangunan", "Pembelian Apartemen Baru", "Pembelian Apartemen Second", "Pembelian Kantor", "Pembelian Kavling", "Pembelian Kavling/Tanah", "Pembelian Rumah Baru", "Pembelian Rumah Kantor", "Pembelian Rumah Second", "Pembelian Rumah Toko", "Putusan Cabang", "Refinancing Apartemen", "Refinancing Rumah", "Refinancing Rumah Toko", "Renovasi Rumah", "Take Over Murni", "Take Over Top Up", "Top Up", "VIP"], "produk": ["KPP"] },
     { "id": "harga_properti", "bagian": "produk", "label": "Harga Properti", "tipe": "rupiah", "min": 1, "max": 50000000000, "produk": ["KPP"] },
@@ -49,7 +48,7 @@
     { "id": "lama_menetap", "bagian": "produk", "label": "Lama Menetap", "tipe": "angka", "satuan": "tahun", "min": 0, "max": 80, "produk": ["KARYA"] }
   ],
   "batas_tenor": {
-    "_catatan": "Tenor maksimal = yang lebih kecil antara tenor_maks_tahun dan (usia_pensiun - usia), dalam tahun. Aturan pertama yang cocok dipakai. Kombinasi tanpa aturan ditolak.",
+    "_catatan": "Tenor maksimal = yang lebih kecil antara tenor_maks_tahun dan (usia_pensiun - usia), dalam tahun. Aturan pertama yang cocok dipakai.",
     "produk": ["KPP"],
     "aturan": [
       { "jika": { "kategori_penghasilan": "Fixed Income" }, "tenor_maks_tahun": 25, "usia_pensiun": 65 },
@@ -58,6 +57,9 @@
     ]
   },
   "turunan": [
+    { "id": "kategori_penghasilan", "label": "Kategori Penghasilan", "sumber": ["jenis_pekerjaan"], "tampil": "produk", "setelah": "jenis_pekerjaan", "produk": ["KPP"],
+      "nfi": ["KPR Perorangan Professional", "KPR Perorangan Wiraswasta"],
+      "rumus": "Non Fixed Income jika jenis_pekerjaan ada di daftar nfi; selain itu Fixed Income" },
     { "id": "usia", "label": "Usia", "satuan": "tahun", "sumber": ["tanggal_lahir"], "tampil": "debitur", "min": 18, "max": 80,
       "rumus": "Selisih tahun penuh dari tanggal_lahir ke tanggal acuan (WIB), dibulatkan ke bawah." },
     { "id": "rasio_rpc", "label": "Ratio Repayment Capacity (RPC) terhadap Angsuran", "satuan": "kali", "sumber": ["pendapatan_bersih", "angsuran_usulan"], "tampil": "produk", "produk": ["KARYA"],

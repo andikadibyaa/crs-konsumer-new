@@ -161,28 +161,30 @@
     if (pend !== null && ang > 0) t.rasio_rpc = pend / ang;
     if (mpp !== null && t.usia !== undefined) t.sisa_masa_produktif = mpp - t.usia;
     if (tglValid(mulai) && mulai <= acuan) t.lama_bekerja = Number(acuan.slice(0, 4)) - Number(mulai.slice(0, 4));
+    const kerja = nilaiIsian('jenis_pekerjaan');
+    const nfi = CONFIG?.turunan.find((x) => x.id === 'kategori_penghasilan')?.nfi;
+    if (kerja && nfi) t.kategori_penghasilan = nfi.includes(kerja) ? 'Non Fixed Income' : 'Fixed Income';
     return t;
   }
   function tampilTurunan() {
     const t = hitungTurunan();
     const info = $('#usia_info');
     if (info) info.textContent = t.usia !== undefined ? `Usia: ${t.usia} tahun` : '';
-    tampilBatasTenor(t.usia);
+    tampilBatasTenor(t);
     $$('[data-turunan]').forEach((el) => {
       const id = el.dataset.turunan, v = t[id];
-      el.value = v === undefined || !Number.isFinite(v) ? '' : `${fmtAngka(v, id === 'rasio_rpc' ? 2 : 0)} ${el._def.satuan || ''}`.trim();
+      el.value = typeof v === 'string' ? v : v === undefined || !Number.isFinite(v) ? '' : `${fmtAngka(v, id === 'rasio_rpc' ? 2 : 0)} ${el._def.satuan || ''}`.trim();
     });
   }
 
   // Pratinjau batas tenor (server tetap memvalidasi ulang).
-  function tampilBatasTenor(umur) {
+  function tampilBatasTenor(t) {
     const el = $('#tenor_info'), bt = CONFIG?.batas_tenor;
     if (!el) return;
     el.textContent = '';
-    if (!bt?.produk.includes(selProduk.value) || umur === undefined) return;
-    const a = bt.aturan.find((r) => Object.entries(r.jika).every(([k, v]) => nilaiIsian(k) === v));
-    if (a) el.textContent = `Maksimal ${Math.max(0, Math.min(a.tenor_maks_tahun, a.usia_pensiun - umur) * 12)} bulan`;
-    else if (nilaiIsian('kategori_penghasilan') && nilaiIsian('jenis_pekerjaan')) el.textContent = 'Batas tenor kombinasi ini belum diatur';
+    if (!bt?.produk.includes(selProduk.value) || t.usia === undefined) return;
+    const a = bt.aturan.find((r) => Object.entries(r.jika).every(([k, v]) => (t[k] ?? nilaiIsian(k)) === v));
+    if (a) el.textContent = `Maksimal ${Math.max(0, Math.min(a.tenor_maks_tahun, a.usia_pensiun - t.usia) * 12)} bulan`;
   }
 
   // ---------- Render isian dari input.json ----------
@@ -223,7 +225,8 @@
       row.dataset.produk = (def.produk || []).join(' ');
       row.innerHTML = `<label class="lbl" for="t_${esc(def.id)}">${esc(def.label)}<span class="tag">Otomatis</span>`
         + `<span class="sub">Dihitung otomatis dari isian lain</span></label><input id="t_${esc(def.id)}" data-turunan="${esc(def.id)}" readonly tabindex="-1" placeholder="–">`;
-      prod.appendChild(row);
+      const acuan = def.setelah && $(`#i_${def.setelah}`)?.closest('.row');
+      if (acuan) acuan.after(row); else prod.appendChild(row);
       $(`[data-turunan="${def.id}"]`)._def = def;
     }
     $$('[data-isian]').forEach((el) => {

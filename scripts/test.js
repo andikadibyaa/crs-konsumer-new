@@ -60,7 +60,6 @@ eq(hitungUsia('2000-02-29', '2026-03-01'), 26, 'usia lahir 29 Feb, sudah 1 Mar')
 
 const opsi = (id) => INPUT.isian.find((i) => i.id === id).pilihan[0];
 const dasar = {
-  kategori_penghasilan: 'Fixed Income',
   segmen_profesi: opsi('segmen_profesi'), status_karyawan: opsi('status_karyawan'),
   tanggal_lahir: '1985-12-09', status_perkawinan: opsi('status_perkawinan'), pendidikan_terakhir: opsi('pendidikan_terakhir'),
   plafond: '150000000', tenor_bulan: '60', suku_bunga: '9,5', angsuran_usulan: '3000000', pendapatan_bersih: '10000000',
@@ -75,7 +74,7 @@ eq(k.turunan, { usia: 40, rasio_rpc: 3.3333, sisa_masa_produktif: 16, lama_beker
 eq(prosesIsian('KARYA', dasar, '2026-12-09').turunan.usia, 41, 'usia bertambah tepat di hari ulang tahun');
 eq(prosesIsian('KARYA', { ...dasar, tanggal_mulai_bekerja: '2026-01-01' }, '2026-12-08').turunan.lama_bekerja, 0, 'lama bekerja tahun yang sama = 0');
 eq(prosesIsian('KARYA', { ...dasar, usia_mpp: '45', tanggal_lahir: '1970-01-01' }, '2026-12-08').turunan.sisa_masa_produktif, -11, 'sisa masa produktif boleh negatif');
-eq(Object.keys(prosesIsian('KPP', dasar, '2026-12-08').turunan), ['usia'], 'KPP hanya punya turunan usia');
+eq(Object.keys(prosesIsian('KPP', dasar, '2026-12-08').turunan), ['usia', 'kategori_penghasilan'], 'turunan KPP: usia dan kategori penghasilan');
 eq(prosesIsian('KARYA', dasar, '2026-12-08').nilai.suku_bunga, 9.5, 'suku bunga desimal dengan koma');
 
 // ---------- 4. Validasi ----------
@@ -95,7 +94,7 @@ salah({ tanggal_lahir: '2015-01-01' }, 'di bawah batas minimal', 'usia di bawah 
 ok(!prosesIsian('PURNA', { ...dasar, payroll_bri: '' }, '2026-12-08').errors.length, 'isian produk lain tidak wajib');
 
 // Batas tenor KPP: mana yang lebih dulu antara tenor maks dan (usia pensiun - usia)
-const tenor = (kat, kerja, lahir, bulan) => prosesIsian('KPP', { ...dasar, kategori_penghasilan: kat, jenis_pekerjaan: `KPR Perorangan ${kerja}`, tanggal_lahir: lahir, tenor_bulan: String(bulan) }, '2026-12-08').errors;
+const tenor = (kat, kerja, lahir, bulan) => prosesIsian('KPP', { ...dasar, jenis_pekerjaan: `KPR Perorangan ${kerja}`, tanggal_lahir: lahir, tenor_bulan: String(bulan) }, '2026-12-08').errors;
 for (const [kat, kerja, lahir, maks, ket] of [
   ['Fixed Income', 'PNS/BUMN', '1996-01-01', 300, 'FI usia 30: 25 tahun'],
   ['Fixed Income', 'PNS/BUMN', '1976-01-01', 180, 'FI usia 50: sampai 65'],
@@ -105,7 +104,10 @@ for (const [kat, kerja, lahir, maks, ket] of [
   ['Non Fixed Income', 'Wiraswasta', '1966-01-01', 60, 'NFI wiraswasta usia 60: sampai 65'],
 ]) ok(!tenor(kat, kerja, lahir, maks).length && tenor(kat, kerja, lahir, maks + 1).some((e) => e.includes('Jangka Waktu maksimal')), ket);
 ok(tenor('Fixed Income', 'PNS/BUMN', '1960-01-01', 12).some((e) => e.includes('usia pensiun')), 'sudah mencapai usia pensiun ditolak');
-ok(tenor('Non Fixed Income', 'Pegawai BRI', '1996-01-01', 12).some((e) => e.includes('belum diatur')), 'NFI pekerjaan lain ditolak (belum diatur)');
+for (const kerja of INPUT.isian.find((i) => i.id === 'jenis_pekerjaan').pilihan) {
+  const harus = /Professional|Wiraswasta/.test(kerja) ? 'Non Fixed Income' : 'Fixed Income';
+  eq(prosesIsian('KPP', { ...dasar, jenis_pekerjaan: kerja, kategori_penghasilan: 'diabaikan' }, '2026-12-08').turunan.kategori_penghasilan, harus, `${kerja} = ${harus}`);
+}
 ok(!prosesIsian('KARYA', { ...dasar, tenor_bulan: '360' }, '2026-12-08').errors.length, 'batas tenor KPP tidak berlaku di produk lain');
 
 // ---------- 5. Skor tiap produk ----------
