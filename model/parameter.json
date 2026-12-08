@@ -4,34 +4,66 @@
     {
       "kode": "PURNA",
       "nama": "BRIguna Purna",
-      "versi_model": "DUMMY-v0.3",
+      "versi_model": "DUMMY-v0.4",
       "tanggal_berlaku": "2026-12-08",
       "aktif": true,
       "skor_dasar": 20,
       "variabel": [
         {
-          "kode": "STATUS_PERKAWINAN",
-          "label": "Status Perkawinan",
-          "sumber": "status_perkawinan",
+          "kode": "JUMLAH_ANAK_TANGGUNGAN",
+          "label": "Jumlah Anak Tanggungan",
+          "sumber": "jumlah_anak_tanggungan",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": 1,
+              "skor": 8.21
+            },
+            {
+              "label": "",
+              "min": 1,
+              "max": 3,
+              "skor": 4.35
+            },
+            {
+              "label": "",
+              "min": 3,
+              "max": null,
+              "skor": 7.96
+            }
+          ]
+        },
+        {
+          "kode": "KEPEMILIKAN_TEMPAT_TINGGAL",
+          "label": "Kepemilikan Tempat Tinggal",
+          "sumber": "kepemilikan_tempat_tinggal",
           "tipe": "pilihan",
           "bins": [
             {
               "pilihan": [
-                "Janda/Duda"
+                "Milik Sendiri"
               ],
-              "skor": 8.21
+              "skor": 11.95
             },
             {
               "pilihan": [
-                "Belum Kawin"
+                "Orang Tua/Mertua"
               ],
-              "skor": 4.35
+              "skor": 8.47
             },
             {
               "pilihan": [
-                "Kawin"
+                "Rumah Dinas"
               ],
-              "skor": 7.96
+              "skor": 8.4
+            },
+            {
+              "pilihan": [
+                "Sewa/Kontrak"
+              ],
+              "skor": 2.9
             }
           ]
         },
@@ -45,479 +77,57 @@
               "label": "",
               "min": null,
               "max": 50000000,
-              "skor": 11.95
+              "skor": 10.71
             },
             {
               "label": "",
               "min": 50000000,
               "max": 150000000,
-              "skor": 8.47
+              "skor": 8.78
             },
             {
               "label": "",
               "min": 150000000,
               "max": 300000000,
-              "skor": 8.4
-            },
-            {
-              "label": "",
-              "min": 300000000,
-              "max": null,
-              "skor": 2.9
-            }
-          ]
-        },
-        {
-          "kode": "PENDAPATAN_BERSIH",
-          "label": "Gaji Bersih",
-          "sumber": "pendapatan_bersih",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 3000000,
-              "skor": 10.71
-            },
-            {
-              "label": "",
-              "min": 3000000,
-              "max": 6000000,
-              "skor": 8.78
-            },
-            {
-              "label": "",
-              "min": 6000000,
-              "max": 10000000,
               "skor": 10.1
             },
             {
               "label": "",
-              "min": 10000000,
+              "min": 300000000,
               "max": null,
               "skor": 9.13
             }
           ]
         },
         {
-          "kode": "ANGSURAN_USULAN",
-          "label": "Angsuran Sesuai Plafond yang Diusulkan",
-          "sumber": "angsuran_usulan",
+          "kode": "RASIO_RPC",
+          "label": "Ratio Repayment Capacity (RPC) terhadap Angsuran",
+          "sumber": "rasio_rpc",
           "tipe": "angka",
           "bins": [
             {
               "label": "",
               "min": null,
-              "max": 1000000,
+              "max": 1.5,
               "skor": 4.72
             },
             {
               "label": "",
-              "min": 1000000,
-              "max": 3000000,
+              "min": 1.5,
+              "max": 2,
               "skor": 9.73
             },
             {
               "label": "",
-              "min": 3000000,
-              "max": 5000000,
-              "skor": 3.11
-            },
-            {
-              "label": "",
-              "min": 5000000,
-              "max": null,
-              "skor": 7.38
-            }
-          ]
-        },
-        {
-          "kode": "KEPEMILIKAN_TEMPAT_TINGGAL",
-          "label": "Kepemilikan Tempat Tinggal",
-          "sumber": "kepemilikan_tempat_tinggal",
-          "tipe": "pilihan",
-          "bins": [
-            {
-              "pilihan": [
-                "Milik Sendiri"
-              ],
-              "skor": 3.57
-            },
-            {
-              "pilihan": [
-                "Orang Tua/Mertua"
-              ],
-              "skor": 3.3
-            },
-            {
-              "pilihan": [
-                "Rumah Dinas"
-              ],
-              "skor": 9.66
-            },
-            {
-              "pilihan": [
-                "Sewa/Kontrak"
-              ],
-              "skor": 10.58
-            }
-          ]
-        },
-        {
-          "kode": "SUMBER_UTAMA",
-          "label": "Sumber Utama",
-          "sumber": "sumber_utama",
-          "tipe": "pilihan",
-          "bins": [
-            {
-              "pilihan": [
-                "Gaji"
-              ],
-              "skor": 10.28
-            },
-            {
-              "pilihan": [
-                "Hasil Usaha"
-              ],
-              "skor": 2.22
-            },
-            {
-              "pilihan": [
-                "Lain-lain"
-              ],
-              "skor": 6.17
-            }
-          ]
-        },
-        {
-          "kode": "JUMLAH_ANAK_TANGGUNGAN",
-          "label": "Jumlah Anak Tanggungan",
-          "sumber": "jumlah_anak_tanggungan",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 1,
-              "skor": 9.04
-            },
-            {
-              "label": "",
-              "min": 1,
+              "min": 2,
               "max": 3,
-              "skor": 5.03
+              "skor": 3.11
             },
             {
               "label": "",
               "min": 3,
               "max": null,
-              "skor": 4.07
-            }
-          ]
-        },
-        {
-          "kode": "USIA",
-          "label": "Usia",
-          "sumber": "usia",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 30,
-              "skor": 5.05
-            },
-            {
-              "label": "",
-              "min": 30,
-              "max": 45,
-              "skor": 11.11
-            },
-            {
-              "label": "",
-              "min": 45,
-              "max": 56,
-              "skor": 10.58
-            },
-            {
-              "label": "",
-              "min": 56,
-              "max": null,
-              "skor": 5.61
-            }
-          ]
-        },
-        {
-          "kode": "PENDIDIKAN_TERAKHIR",
-          "label": "Pendidikan Terakhir",
-          "sumber": "pendidikan_terakhir",
-          "tipe": "pilihan",
-          "bins": [
-            {
-              "pilihan": [
-                "SDTT"
-              ],
-              "skor": 5.72
-            },
-            {
-              "pilihan": [
-                "SD"
-              ],
-              "skor": 10.02
-            },
-            {
-              "pilihan": [
-                "SMP"
-              ],
-              "skor": 2.9
-            },
-            {
-              "pilihan": [
-                "SMA"
-              ],
-              "skor": 2.74
-            },
-            {
-              "pilihan": [
-                "Diploma 1"
-              ],
-              "skor": 4.5
-            },
-            {
-              "pilihan": [
-                "Diploma 2"
-              ],
-              "skor": 5.15
-            },
-            {
-              "pilihan": [
-                "Diploma 3"
-              ],
-              "skor": 6.55
-            },
-            {
-              "pilihan": [
-                "S1"
-              ],
-              "skor": 11.7
-            },
-            {
-              "pilihan": [
-                "S2"
-              ],
-              "skor": 6.14
-            },
-            {
-              "pilihan": [
-                "S3"
-              ],
-              "skor": 9.29
-            }
-          ]
-        }
-      ],
-      "grade": [
-        {
-          "min": null,
-          "max": 68,
-          "grade": "8",
-          "deskripsi": "Risiko sangat tinggi",
-          "putusan": "Tidak Dapat Diproses",
-          "lanjut": false
-        },
-        {
-          "min": 68,
-          "max": 79,
-          "grade": "7",
-          "deskripsi": "Risiko tinggi",
-          "putusan": "Tidak Dapat Diproses",
-          "lanjut": false
-        },
-        {
-          "min": 79,
-          "max": 91,
-          "grade": "6",
-          "deskripsi": "Risiko marginal",
-          "putusan": "Dapat Diproses Lebih Lanjut",
-          "lanjut": true
-        },
-        {
-          "min": 91,
-          "max": 102,
-          "grade": "5",
-          "deskripsi": "Risiko sedang",
-          "putusan": "Dapat Diproses Lebih Lanjut",
-          "lanjut": true
-        },
-        {
-          "min": 102,
-          "max": null,
-          "grade": "4",
-          "deskripsi": "Risiko rendah",
-          "putusan": "Dapat Diproses Lebih Lanjut",
-          "lanjut": true
-        }
-      ]
-    },
-    {
-      "kode": "PRAPURNA",
-      "nama": "BRIguna Pra Purna",
-      "versi_model": "DUMMY-v0.3",
-      "tanggal_berlaku": "2026-12-08",
-      "aktif": true,
-      "skor_dasar": 20,
-      "variabel": [
-        {
-          "kode": "PENDAPATAN_BERSIH",
-          "label": "Gaji Bersih",
-          "sumber": "pendapatan_bersih",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 3000000,
-              "skor": 3.48
-            },
-            {
-              "label": "",
-              "min": 3000000,
-              "max": 6000000,
-              "skor": 5.8
-            },
-            {
-              "label": "",
-              "min": 6000000,
-              "max": 10000000,
-              "skor": 10.61
-            },
-            {
-              "label": "",
-              "min": 10000000,
-              "max": null,
-              "skor": 10.01
-            }
-          ]
-        },
-        {
-          "kode": "ANGSURAN_USULAN",
-          "label": "Angsuran Sesuai Plafond yang Diusulkan",
-          "sumber": "angsuran_usulan",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 1000000,
-              "skor": 4.39
-            },
-            {
-              "label": "",
-              "min": 1000000,
-              "max": 3000000,
-              "skor": 6.89
-            },
-            {
-              "label": "",
-              "min": 3000000,
-              "max": 5000000,
-              "skor": 10.31
-            },
-            {
-              "label": "",
-              "min": 5000000,
-              "max": null,
-              "skor": 8.7
-            }
-          ]
-        },
-        {
-          "kode": "ANGSURAN_SESUAI_PLAFOND",
-          "label": "Angsuran Sesuai Plafond yang Diusulkan",
-          "sumber": "angsuran_sesuai_plafond",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 1000000,
-              "skor": 2.22
-            },
-            {
-              "label": "",
-              "min": 1000000,
-              "max": 3000000,
-              "skor": 7.48
-            },
-            {
-              "label": "",
-              "min": 3000000,
-              "max": 5000000,
-              "skor": 2.01
-            },
-            {
-              "label": "",
-              "min": 5000000,
-              "max": null,
-              "skor": 8.6
-            }
-          ]
-        },
-        {
-          "kode": "USIA",
-          "label": "Usia",
-          "sumber": "usia",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 30,
-              "skor": 5.4
-            },
-            {
-              "label": "",
-              "min": 30,
-              "max": 45,
-              "skor": 8.7
-            },
-            {
-              "label": "",
-              "min": 45,
-              "max": 56,
-              "skor": 3.8
-            },
-            {
-              "label": "",
-              "min": 56,
-              "max": null,
-              "skor": 5.2
-            }
-          ]
-        },
-        {
-          "kode": "USIA_MPP",
-          "label": "Usia Masa Persiapan Pensiun",
-          "sumber": "usia_mpp",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 55,
-              "skor": 5.4
-            },
-            {
-              "label": "",
-              "min": 55,
-              "max": 58,
-              "skor": 5.6
-            },
-            {
-              "label": "",
-              "min": 58,
-              "max": null,
-              "skor": 11.39
+              "skor": 7.38
             }
           ]
         },
@@ -531,177 +141,45 @@
               "pilihan": [
                 "Janda/Duda"
               ],
-              "skor": 5.74
+              "skor": 3.57
             },
             {
               "pilihan": [
                 "Belum Kawin"
               ],
-              "skor": 1.25
+              "skor": 3.3
             },
             {
               "pilihan": [
                 "Kawin"
               ],
-              "skor": 3.77
+              "skor": 9.66
             }
           ]
         },
         {
-          "kode": "TENOR_BULAN",
-          "label": "Jangka Waktu",
-          "sumber": "tenor_bulan",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 36,
-              "skor": 2.46
-            },
-            {
-              "label": "",
-              "min": 36,
-              "max": 84,
-              "skor": 8.34
-            },
-            {
-              "label": "",
-              "min": 84,
-              "max": 120,
-              "skor": 1.06
-            },
-            {
-              "label": "",
-              "min": 120,
-              "max": null,
-              "skor": 4.15
-            }
-          ]
-        },
-        {
-          "kode": "KEPEMILIKAN_TEMPAT_TINGGAL",
-          "label": "Kepemilikan Tempat Tinggal",
-          "sumber": "kepemilikan_tempat_tinggal",
+          "kode": "SUMBER_UTAMA",
+          "label": "Sumber Utama",
+          "sumber": "sumber_utama",
           "tipe": "pilihan",
           "bins": [
             {
               "pilihan": [
-                "Milik Sendiri"
+                "Gaji"
               ],
-              "skor": 4.09
+              "skor": 10.58
             },
             {
               "pilihan": [
-                "Orang Tua/Mertua"
+                "Hasil Usaha"
               ],
-              "skor": 5.6
+              "skor": 10.28
             },
             {
               "pilihan": [
-                "Rumah Dinas"
+                "Lain-lain"
               ],
-              "skor": 3.4
-            },
-            {
-              "pilihan": [
-                "Sewa/Kontrak"
-              ],
-              "skor": 9.84
-            }
-          ]
-        },
-        {
-          "kode": "PENGUASAAN_CASH_FLOW",
-          "label": "Penguasaan Cash Flow",
-          "sumber": "penguasaan_cash_flow",
-          "tipe": "pilihan",
-          "bins": [
-            {
-              "pilihan": [
-                "Pembayaran Sendiri"
-              ],
-              "skor": 6.27
-            },
-            {
-              "pilihan": [
-                "Melalui Bendahara"
-              ],
-              "skor": 6.92
-            },
-            {
-              "pilihan": [
-                "Autodebet BRI"
-              ],
-              "skor": 10.33
-            }
-          ]
-        },
-        {
-          "kode": "PENDIDIKAN_TERAKHIR",
-          "label": "Pendidikan Terakhir",
-          "sumber": "pendidikan_terakhir",
-          "tipe": "pilihan",
-          "bins": [
-            {
-              "pilihan": [
-                "SDTT"
-              ],
-              "skor": 7.75
-            },
-            {
-              "pilihan": [
-                "SD"
-              ],
-              "skor": 8.69
-            },
-            {
-              "pilihan": [
-                "SMP"
-              ],
-              "skor": 1.23
-            },
-            {
-              "pilihan": [
-                "SMA"
-              ],
-              "skor": 7.09
-            },
-            {
-              "pilihan": [
-                "Diploma 1"
-              ],
-              "skor": 5.94
-            },
-            {
-              "pilihan": [
-                "Diploma 2"
-              ],
-              "skor": 6.62
-            },
-            {
-              "pilihan": [
-                "Diploma 3"
-              ],
-              "skor": 8.3
-            },
-            {
-              "pilihan": [
-                "S1"
-              ],
-              "skor": 4.21
-            },
-            {
-              "pilihan": [
-                "S2"
-              ],
-              "skor": 6.37
-            },
-            {
-              "pilihan": [
-                "S3"
-              ],
-              "skor": 11.5
+              "skor": 2.22
             }
           ]
         }
@@ -709,38 +187,38 @@
       "grade": [
         {
           "min": null,
-          "max": 65,
+          "max": 52,
           "grade": "8",
           "deskripsi": "Risiko sangat tinggi",
           "putusan": "Tidak Dapat Diproses",
           "lanjut": false
         },
         {
-          "min": 65,
-          "max": 78,
+          "min": 52,
+          "max": 59,
           "grade": "7",
           "deskripsi": "Risiko tinggi",
           "putusan": "Tidak Dapat Diproses",
           "lanjut": false
         },
         {
-          "min": 78,
-          "max": 90,
+          "min": 59,
+          "max": 66,
           "grade": "6",
           "deskripsi": "Risiko marginal",
           "putusan": "Dapat Diproses Lebih Lanjut",
           "lanjut": true
         },
         {
-          "min": 90,
-          "max": 103,
+          "min": 66,
+          "max": 74,
           "grade": "5",
           "deskripsi": "Risiko sedang",
           "putusan": "Dapat Diproses Lebih Lanjut",
           "lanjut": true
         },
         {
-          "min": 103,
+          "min": 74,
           "max": null,
           "grade": "4",
           "deskripsi": "Risiko rendah",
@@ -750,9 +228,9 @@
       ]
     },
     {
-      "kode": "KARYA",
-      "nama": "BRIguna Karya",
-      "versi_model": "DUMMY-v0.3",
+      "kode": "PRAPURNA",
+      "nama": "BRIguna Pra Purna",
+      "versi_model": "DUMMY-v0.4",
       "tanggal_berlaku": "2026-12-08",
       "aktif": true,
       "skor_dasar": 20,
@@ -767,765 +245,25 @@
               "label": "",
               "min": null,
               "max": 1.5,
-              "skor": 3.22
+              "skor": 6.17
             },
             {
               "label": "",
               "min": 1.5,
               "max": 2,
-              "skor": 6.71
+              "skor": 9.04
             },
             {
               "label": "",
               "min": 2,
               "max": 3,
-              "skor": 10.97
+              "skor": 5.03
             },
             {
               "label": "",
               "min": 3,
               "max": null,
-              "skor": 7.71
-            }
-          ]
-        },
-        {
-          "kode": "SISA_MASA_PRODUKTIF",
-          "label": "Sisa Masa Produktif",
-          "sumber": "sisa_masa_produktif",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 5,
-              "skor": 1.16
-            },
-            {
-              "label": "",
-              "min": 5,
-              "max": 10,
-              "skor": 8.04
-            },
-            {
-              "label": "",
-              "min": 10,
-              "max": 20,
-              "skor": 8.14
-            },
-            {
-              "label": "",
-              "min": 20,
-              "max": null,
-              "skor": 5.39
-            }
-          ]
-        },
-        {
-          "kode": "PAYROLL_BRI",
-          "label": "Payroll BRI",
-          "sumber": "payroll_bri",
-          "tipe": "pilihan",
-          "bins": [
-            {
-              "pilihan": [
-                "Ya"
-              ],
-              "skor": 9.85
-            },
-            {
-              "pilihan": [
-                "Tidak"
-              ],
-              "skor": 8.54
-            }
-          ]
-        },
-        {
-          "kode": "PLAFOND",
-          "label": "Plafond yang Diusulkan",
-          "sumber": "plafond",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 50000000,
-              "skor": 4.11
-            },
-            {
-              "label": "",
-              "min": 50000000,
-              "max": 150000000,
-              "skor": 9.72
-            },
-            {
-              "label": "",
-              "min": 150000000,
-              "max": 300000000,
-              "skor": 11.95
-            },
-            {
-              "label": "",
-              "min": 300000000,
-              "max": null,
-              "skor": 6.42
-            }
-          ]
-        },
-        {
-          "kode": "PENGUASAAN_CASH_FLOW",
-          "label": "Penguasaan Cash Flow",
-          "sumber": "penguasaan_cash_flow",
-          "tipe": "pilihan",
-          "bins": [
-            {
-              "pilihan": [
-                "Pembayaran Sendiri"
-              ],
-              "skor": 3.09
-            },
-            {
-              "pilihan": [
-                "Melalui Bendahara"
-              ],
-              "skor": 7.26
-            },
-            {
-              "pilihan": [
-                "Autodebet BRI"
-              ],
-              "skor": 8.4
-            }
-          ]
-        },
-        {
-          "kode": "LAMA_BEKERJA",
-          "label": "Lama Bekerja",
-          "sumber": "lama_bekerja",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 2,
-              "skor": 10.49
-            },
-            {
-              "label": "",
-              "min": 2,
-              "max": 5,
-              "skor": 7.29
-            },
-            {
-              "label": "",
-              "min": 5,
-              "max": 10,
-              "skor": 8.62
-            },
-            {
-              "label": "",
-              "min": 10,
-              "max": null,
-              "skor": 1.95
-            }
-          ]
-        },
-        {
-          "kode": "STATUS_PERKAWINAN",
-          "label": "Status Perkawinan",
-          "sumber": "status_perkawinan",
-          "tipe": "pilihan",
-          "bins": [
-            {
-              "pilihan": [
-                "Janda/Duda"
-              ],
-              "skor": 11.28
-            },
-            {
-              "pilihan": [
-                "Belum Kawin"
-              ],
-              "skor": 1.96
-            },
-            {
-              "pilihan": [
-                "Kawin"
-              ],
-              "skor": 3.68
-            }
-          ]
-        },
-        {
-          "kode": "PENDIDIKAN_TERAKHIR",
-          "label": "Pendidikan Terakhir",
-          "sumber": "pendidikan_terakhir",
-          "tipe": "pilihan",
-          "bins": [
-            {
-              "pilihan": [
-                "SDTT"
-              ],
-              "skor": 5.99
-            },
-            {
-              "pilihan": [
-                "SD"
-              ],
-              "skor": 9.85
-            },
-            {
-              "pilihan": [
-                "SMP"
-              ],
-              "skor": 4.41
-            },
-            {
-              "pilihan": [
-                "SMA"
-              ],
-              "skor": 10.47
-            },
-            {
-              "pilihan": [
-                "Diploma 1"
-              ],
-              "skor": 3.58
-            },
-            {
-              "pilihan": [
-                "Diploma 2"
-              ],
-              "skor": 9.85
-            },
-            {
-              "pilihan": [
-                "Diploma 3"
-              ],
-              "skor": 5.5
-            },
-            {
-              "pilihan": [
-                "S1"
-              ],
-              "skor": 5.73
-            },
-            {
-              "pilihan": [
-                "S2"
-              ],
-              "skor": 1.1
-            },
-            {
-              "pilihan": [
-                "S3"
-              ],
-              "skor": 4.55
-            }
-          ]
-        },
-        {
-          "kode": "USIA",
-          "label": "Usia",
-          "sumber": "usia",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 30,
-              "skor": 8.79
-            },
-            {
-              "label": "",
-              "min": 30,
-              "max": 45,
-              "skor": 10.09
-            },
-            {
-              "label": "",
-              "min": 45,
-              "max": 56,
-              "skor": 9.74
-            },
-            {
-              "label": "",
-              "min": 56,
-              "max": null,
-              "skor": 11.97
-            }
-          ]
-        },
-        {
-          "kode": "KEPEMILIKAN_TEMPAT_TINGGAL",
-          "label": "Kepemilikan Tempat Tinggal",
-          "sumber": "kepemilikan_tempat_tinggal",
-          "tipe": "pilihan",
-          "bins": [
-            {
-              "pilihan": [
-                "Milik Sendiri"
-              ],
-              "skor": 7.51
-            },
-            {
-              "pilihan": [
-                "Orang Tua/Mertua"
-              ],
-              "skor": 10.46
-            },
-            {
-              "pilihan": [
-                "Rumah Dinas"
-              ],
-              "skor": 4.38
-            },
-            {
-              "pilihan": [
-                "Sewa/Kontrak"
-              ],
-              "skor": 1.06
-            }
-          ]
-        },
-        {
-          "kode": "LAMA_MENETAP",
-          "label": "Lama Menetap",
-          "sumber": "lama_menetap",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 2,
-              "skor": 3.8
-            },
-            {
-              "label": "",
-              "min": 2,
-              "max": 5,
-              "skor": 6.81
-            },
-            {
-              "label": "",
-              "min": 5,
-              "max": 10,
-              "skor": 8.12
-            },
-            {
-              "label": "",
-              "min": 10,
-              "max": null,
-              "skor": 8.54
-            }
-          ]
-        }
-      ],
-      "grade": [
-        {
-          "min": null,
-          "max": 74,
-          "grade": "8",
-          "deskripsi": "Risiko sangat tinggi",
-          "putusan": "Tidak Dapat Diproses",
-          "lanjut": false
-        },
-        {
-          "min": 74,
-          "max": 88,
-          "grade": "7",
-          "deskripsi": "Risiko tinggi",
-          "putusan": "Tidak Dapat Diproses",
-          "lanjut": false
-        },
-        {
-          "min": 88,
-          "max": 103,
-          "grade": "6",
-          "deskripsi": "Risiko marginal",
-          "putusan": "Dapat Diproses Lebih Lanjut",
-          "lanjut": true
-        },
-        {
-          "min": 103,
-          "max": 118,
-          "grade": "5",
-          "deskripsi": "Risiko sedang",
-          "putusan": "Dapat Diproses Lebih Lanjut",
-          "lanjut": true
-        },
-        {
-          "min": 118,
-          "max": null,
-          "grade": "4",
-          "deskripsi": "Risiko rendah",
-          "putusan": "Dapat Diproses Lebih Lanjut",
-          "lanjut": true
-        }
-      ]
-    },
-    {
-      "kode": "KPP",
-      "nama": "KPP (Kredit Pemilikan Properti)",
-      "versi_model": "DUMMY-v0.3",
-      "tanggal_berlaku": "2026-12-08",
-      "aktif": true,
-      "skor_dasar": 20,
-      "variabel": [
-        {
-          "kode": "PENDIDIKAN_TERAKHIR",
-          "label": "Pendidikan Terakhir",
-          "sumber": "pendidikan_terakhir",
-          "tipe": "pilihan",
-          "bins": [
-            {
-              "pilihan": [
-                "SDTT"
-              ],
-              "skor": 8.39
-            },
-            {
-              "pilihan": [
-                "SD"
-              ],
-              "skor": 6.37
-            },
-            {
-              "pilihan": [
-                "SMP"
-              ],
-              "skor": 8.21
-            },
-            {
-              "pilihan": [
-                "SMA"
-              ],
-              "skor": 11.1
-            },
-            {
-              "pilihan": [
-                "Diploma 1"
-              ],
-              "skor": 8.5
-            },
-            {
-              "pilihan": [
-                "Diploma 2"
-              ],
-              "skor": 2.43
-            },
-            {
-              "pilihan": [
-                "Diploma 3"
-              ],
-              "skor": 7.27
-            },
-            {
-              "pilihan": [
-                "S1"
-              ],
-              "skor": 3.34
-            },
-            {
-              "pilihan": [
-                "S2"
-              ],
-              "skor": 8.44
-            },
-            {
-              "pilihan": [
-                "S3"
-              ],
-              "skor": 5.87
-            }
-          ]
-        },
-        {
-          "kode": "STATUS_PERKAWINAN",
-          "label": "Status Perkawinan",
-          "sumber": "status_perkawinan",
-          "tipe": "pilihan",
-          "bins": [
-            {
-              "pilihan": [
-                "Janda/Duda"
-              ],
-              "skor": 4.53
-            },
-            {
-              "pilihan": [
-                "Belum Kawin"
-              ],
-              "skor": 8.54
-            },
-            {
-              "pilihan": [
-                "Kawin"
-              ],
-              "skor": 4.91
-            }
-          ]
-        },
-        {
-          "kode": "JENIS_PEKERJAAN",
-          "label": "Jenis Pekerjaan",
-          "sumber": "jenis_pekerjaan",
-          "tipe": "pilihan",
-          "bins": [
-            {
-              "pilihan": [
-                "KPR Perorangan Wiraswasta"
-              ],
-              "skor": 5.14
-            },
-            {
-              "pilihan": [
-                "KPR Perorangan Professional"
-              ],
-              "skor": 3.7
-            },
-            {
-              "pilihan": [
-                "KPR Perorangan Karyawan Swasta"
-              ],
-              "skor": 4.64
-            },
-            {
-              "pilihan": [
-                "KPR Perorangan Pegawai BRI"
-              ],
-              "skor": 2.31
-            },
-            {
-              "pilihan": [
-                "KPR Perorangan PNS/BUMN"
-              ],
-              "skor": 6.97
-            }
-          ]
-        },
-        {
-          "kode": "PENDAPATAN_BERSIH",
-          "label": "Gaji Bersih",
-          "sumber": "pendapatan_bersih",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 3000000,
-              "skor": 11.67
-            },
-            {
-              "label": "",
-              "min": 3000000,
-              "max": 6000000,
-              "skor": 8.71
-            },
-            {
-              "label": "",
-              "min": 6000000,
-              "max": 10000000,
-              "skor": 6.7
-            },
-            {
-              "label": "",
-              "min": 10000000,
-              "max": null,
-              "skor": 10.09
-            }
-          ]
-        },
-        {
-          "kode": "TUJUAN_OBYEK",
-          "label": "Tujuan Penggunaan Kredit / Jenis Rumah / Jenis Obyek yang Dibiayai",
-          "sumber": "tujuan_obyek",
-          "tipe": "pilihan",
-          "bins": [
-            {
-              "pilihan": [
-                "KPR Pre Approval"
-              ],
-              "skor": 9.8
-            },
-            {
-              "pilihan": [
-                "Pembangunan"
-              ],
-              "skor": 4.52
-            },
-            {
-              "pilihan": [
-                "Pembelian Apartemen Baru"
-              ],
-              "skor": 6.25
-            },
-            {
-              "pilihan": [
-                "Pembelian Apartemen Second"
-              ],
-              "skor": 6.27
-            },
-            {
-              "pilihan": [
-                "Pembelian Kantor"
-              ],
-              "skor": 2.49
-            },
-            {
-              "pilihan": [
-                "Pembelian Kavling"
-              ],
-              "skor": 10.76
-            },
-            {
-              "pilihan": [
-                "Pembelian Kavling/Tanah"
-              ],
-              "skor": 4.79
-            },
-            {
-              "pilihan": [
-                "Pembelian Rumah Baru"
-              ],
-              "skor": 1.09
-            },
-            {
-              "pilihan": [
-                "Pembelian Rumah Kantor"
-              ],
-              "skor": 7.7
-            },
-            {
-              "pilihan": [
-                "Pembelian Rumah Second"
-              ],
-              "skor": 5.29
-            },
-            {
-              "pilihan": [
-                "Pembelian Rumah Toko"
-              ],
-              "skor": 2.07
-            },
-            {
-              "pilihan": [
-                "Putusan Cabang"
-              ],
-              "skor": 2.44
-            },
-            {
-              "pilihan": [
-                "Refinancing Apartemen"
-              ],
-              "skor": 2.34
-            },
-            {
-              "pilihan": [
-                "Refinancing Rumah"
-              ],
-              "skor": 2.36
-            },
-            {
-              "pilihan": [
-                "Refinancing Rumah Toko"
-              ],
-              "skor": 9.47
-            },
-            {
-              "pilihan": [
-                "Renovasi Rumah"
-              ],
-              "skor": 8.81
-            },
-            {
-              "pilihan": [
-                "Take Over Murni"
-              ],
-              "skor": 8.73
-            },
-            {
-              "pilihan": [
-                "Take Over Top Up"
-              ],
-              "skor": 4.9
-            },
-            {
-              "pilihan": [
-                "Top Up"
-              ],
-              "skor": 3.41
-            },
-            {
-              "pilihan": [
-                "VIP"
-              ],
-              "skor": 6.18
-            }
-          ]
-        },
-        {
-          "kode": "HARGA_PROPERTI",
-          "label": "Harga Properti",
-          "sumber": "harga_properti",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 300000000,
-              "skor": 11.17
-            },
-            {
-              "label": "",
-              "min": 300000000,
-              "max": 750000000,
-              "skor": 4.45
-            },
-            {
-              "label": "",
-              "min": 750000000,
-              "max": 1500000000,
-              "skor": 2.05
-            },
-            {
-              "label": "",
-              "min": 1500000000,
-              "max": null,
-              "skor": 10.75
-            }
-          ]
-        },
-        {
-          "kode": "PLAFOND",
-          "label": "Plafond yang Diusulkan",
-          "sumber": "plafond",
-          "tipe": "angka",
-          "bins": [
-            {
-              "label": "",
-              "min": null,
-              "max": 50000000,
-              "skor": 4.91
-            },
-            {
-              "label": "",
-              "min": 50000000,
-              "max": 150000000,
-              "skor": 11.82
-            },
-            {
-              "label": "",
-              "min": 150000000,
-              "max": 300000000,
-              "skor": 3.48
-            },
-            {
-              "label": "",
-              "min": 300000000,
-              "max": null,
-              "skor": 3.74
+              "skor": 4.07
             }
           ]
         },
@@ -1539,45 +277,25 @@
               "label": "",
               "min": null,
               "max": 1000000,
-              "skor": 7.4
+              "skor": 5.05
             },
             {
               "label": "",
               "min": 1000000,
               "max": 3000000,
-              "skor": 11.71
+              "skor": 11.11
             },
             {
               "label": "",
               "min": 3000000,
               "max": 5000000,
-              "skor": 3.79
+              "skor": 10.58
             },
             {
               "label": "",
               "min": 5000000,
               "max": null,
-              "skor": 9.05
-            }
-          ]
-        },
-        {
-          "kode": "REKENING_SIMPANAN_BRI",
-          "label": "Status Kepemilikan Rekening Simpanan BRI",
-          "sumber": "rekening_simpanan_bri",
-          "tipe": "pilihan",
-          "bins": [
-            {
-              "pilihan": [
-                "Ya"
-              ],
-              "skor": 4.36
-            },
-            {
-              "pilihan": [
-                "Tidak"
-              ],
-              "skor": 10.01
+              "skor": 5.61
             }
           ]
         },
@@ -1591,83 +309,109 @@
               "label": "",
               "min": null,
               "max": 30,
-              "skor": 4.16
+              "skor": 5.72
             },
             {
               "label": "",
               "min": 30,
               "max": 45,
-              "skor": 6.77
+              "skor": 10.02
             },
             {
               "label": "",
               "min": 45,
               "max": 56,
-              "skor": 9
+              "skor": 2.9
             },
             {
               "label": "",
               "min": 56,
               "max": null,
-              "skor": 6.78
+              "skor": 2.74
             }
           ]
         },
         {
-          "kode": "PERSENTASE_UANG_MUKA",
-          "label": "Persentase Uang Muka",
-          "sumber": "persentase_uang_muka",
+          "kode": "USIA_MPP",
+          "label": "Usia Masa Persiapan Pensiun",
+          "sumber": "usia_mpp",
           "tipe": "angka",
           "bins": [
             {
               "label": "",
               "min": null,
-              "max": 10,
-              "skor": 8.65
+              "max": 55,
+              "skor": 4.5
             },
             {
               "label": "",
-              "min": 10,
-              "max": 20,
-              "skor": 8.52
+              "min": 55,
+              "max": 58,
+              "skor": 5.15
             },
             {
               "label": "",
-              "min": 20,
-              "max": 30,
-              "skor": 3.99
-            },
-            {
-              "label": "",
-              "min": 30,
+              "min": 58,
               "max": null,
-              "skor": 2.5
+              "skor": 6.55
             }
           ]
         },
         {
-          "kode": "JUMLAH_ANAK_TANGGUNGAN",
-          "label": "Jumlah Anak Tanggungan",
-          "sumber": "jumlah_anak_tanggungan",
+          "kode": "STATUS_PERKAWINAN",
+          "label": "Status Perkawinan",
+          "sumber": "status_perkawinan",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "Janda/Duda"
+              ],
+              "skor": 11.7
+            },
+            {
+              "pilihan": [
+                "Belum Kawin"
+              ],
+              "skor": 6.14
+            },
+            {
+              "pilihan": [
+                "Kawin"
+              ],
+              "skor": 9.29
+            }
+          ]
+        },
+        {
+          "kode": "TENOR_BULAN",
+          "label": "Jangka Waktu",
+          "sumber": "tenor_bulan",
           "tipe": "angka",
           "bins": [
             {
               "label": "",
               "min": null,
-              "max": 1,
-              "skor": 9.46
+              "max": 36,
+              "skor": 3.48
             },
             {
               "label": "",
-              "min": 1,
-              "max": 3,
-              "skor": 1.34
+              "min": 36,
+              "max": 84,
+              "skor": 5.8
             },
             {
               "label": "",
-              "min": 3,
+              "min": 84,
+              "max": 120,
+              "skor": 10.61
+            },
+            {
+              "label": "",
+              "min": 120,
               "max": null,
-              "skor": 2.43
+              "skor": 10.01
             }
           ]
         }
@@ -1675,38 +419,744 @@
       "grade": [
         {
           "min": null,
-          "max": 75,
+          "max": 53,
           "grade": "8",
           "deskripsi": "Risiko sangat tinggi",
           "putusan": "Tidak Dapat Diproses",
           "lanjut": false
         },
         {
-          "min": 75,
-          "max": 92,
+          "min": 53,
+          "max": 59,
           "grade": "7",
           "deskripsi": "Risiko tinggi",
           "putusan": "Tidak Dapat Diproses",
           "lanjut": false
         },
         {
-          "min": 92,
-          "max": 108,
+          "min": 59,
+          "max": 66,
           "grade": "6",
           "deskripsi": "Risiko marginal",
           "putusan": "Dapat Diproses Lebih Lanjut",
           "lanjut": true
         },
         {
-          "min": 108,
-          "max": 124,
+          "min": 66,
+          "max": 72,
           "grade": "5",
           "deskripsi": "Risiko sedang",
           "putusan": "Dapat Diproses Lebih Lanjut",
           "lanjut": true
         },
         {
-          "min": 124,
+          "min": 72,
+          "max": null,
+          "grade": "4",
+          "deskripsi": "Risiko rendah",
+          "putusan": "Dapat Diproses Lebih Lanjut",
+          "lanjut": true
+        }
+      ]
+    },
+    {
+      "kode": "KARYA",
+      "nama": "BRIguna Karya",
+      "versi_model": "DUMMY-v0.4",
+      "tanggal_berlaku": "2026-12-08",
+      "aktif": true,
+      "skor_dasar": 20,
+      "variabel": [
+        {
+          "kode": "RASIO_RPC",
+          "label": "Ratio Repayment Capacity (RPC) terhadap Angsuran",
+          "sumber": "rasio_rpc",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": 1.5,
+              "skor": 4.39
+            },
+            {
+              "label": "",
+              "min": 1.5,
+              "max": 2,
+              "skor": 6.89
+            },
+            {
+              "label": "",
+              "min": 2,
+              "max": 3,
+              "skor": 10.31
+            },
+            {
+              "label": "",
+              "min": 3,
+              "max": null,
+              "skor": 8.7
+            }
+          ]
+        },
+        {
+          "kode": "SISA_MASA_PRODUKTIF",
+          "label": "Sisa Masa Produktif",
+          "sumber": "sisa_masa_produktif",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": 5,
+              "skor": 2.22
+            },
+            {
+              "label": "",
+              "min": 5,
+              "max": 10,
+              "skor": 7.48
+            },
+            {
+              "label": "",
+              "min": 10,
+              "max": 20,
+              "skor": 2.01
+            },
+            {
+              "label": "",
+              "min": 20,
+              "max": null,
+              "skor": 8.6
+            }
+          ]
+        },
+        {
+          "kode": "PAYROLL_BRI",
+          "label": "Payroll BRI",
+          "sumber": "payroll_bri",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "Ya"
+              ],
+              "skor": 5.4
+            },
+            {
+              "pilihan": [
+                "Tidak"
+              ],
+              "skor": 8.7
+            }
+          ]
+        },
+        {
+          "kode": "PLAFOND",
+          "label": "Plafond yang Diusulkan",
+          "sumber": "plafond",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": 50000000,
+              "skor": 3.8
+            },
+            {
+              "label": "",
+              "min": 50000000,
+              "max": 150000000,
+              "skor": 5.2
+            },
+            {
+              "label": "",
+              "min": 150000000,
+              "max": 300000000,
+              "skor": 5.4
+            },
+            {
+              "label": "",
+              "min": 300000000,
+              "max": null,
+              "skor": 5.6
+            }
+          ]
+        },
+        {
+          "kode": "PENGUASAAN_CASH_FLOW",
+          "label": "Penguasaan Cash Flow",
+          "sumber": "penguasaan_cash_flow",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "Pembayaran Sendiri"
+              ],
+              "skor": 11.39
+            },
+            {
+              "pilihan": [
+                "Melalui Bendahara"
+              ],
+              "skor": 5.74
+            },
+            {
+              "pilihan": [
+                "Autodebet BRI"
+              ],
+              "skor": 1.25
+            }
+          ]
+        },
+        {
+          "kode": "LAMA_BEKERJA",
+          "label": "Lama Bekerja",
+          "sumber": "lama_bekerja",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": 2,
+              "skor": 3.77
+            },
+            {
+              "label": "",
+              "min": 2,
+              "max": 5,
+              "skor": 2.46
+            },
+            {
+              "label": "",
+              "min": 5,
+              "max": 10,
+              "skor": 8.34
+            },
+            {
+              "label": "",
+              "min": 10,
+              "max": null,
+              "skor": 1.06
+            }
+          ]
+        },
+        {
+          "kode": "STATUS_PERKAWINAN",
+          "label": "Status Perkawinan",
+          "sumber": "status_perkawinan",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "Janda/Duda"
+              ],
+              "skor": 4.15
+            },
+            {
+              "pilihan": [
+                "Belum Kawin"
+              ],
+              "skor": 4.09
+            },
+            {
+              "pilihan": [
+                "Kawin"
+              ],
+              "skor": 5.6
+            }
+          ]
+        },
+        {
+          "kode": "USIA",
+          "label": "Usia",
+          "sumber": "usia",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": 30,
+              "skor": 3.4
+            },
+            {
+              "label": "",
+              "min": 30,
+              "max": 45,
+              "skor": 9.84
+            },
+            {
+              "label": "",
+              "min": 45,
+              "max": 56,
+              "skor": 6.27
+            },
+            {
+              "label": "",
+              "min": 56,
+              "max": null,
+              "skor": 6.92
+            }
+          ]
+        },
+        {
+          "kode": "KEPEMILIKAN_TEMPAT_TINGGAL",
+          "label": "Kepemilikan Tempat Tinggal",
+          "sumber": "kepemilikan_tempat_tinggal",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "Milik Sendiri"
+              ],
+              "skor": 10.33
+            },
+            {
+              "pilihan": [
+                "Orang Tua/Mertua"
+              ],
+              "skor": 7.75
+            },
+            {
+              "pilihan": [
+                "Rumah Dinas"
+              ],
+              "skor": 8.69
+            },
+            {
+              "pilihan": [
+                "Sewa/Kontrak"
+              ],
+              "skor": 1.23
+            }
+          ]
+        }
+      ],
+      "grade": [
+        {
+          "min": null,
+          "max": 57,
+          "grade": "8",
+          "deskripsi": "Risiko sangat tinggi",
+          "putusan": "Tidak Dapat Diproses",
+          "lanjut": false
+        },
+        {
+          "min": 57,
+          "max": 67,
+          "grade": "7",
+          "deskripsi": "Risiko tinggi",
+          "putusan": "Tidak Dapat Diproses",
+          "lanjut": false
+        },
+        {
+          "min": 67,
+          "max": 78,
+          "grade": "6",
+          "deskripsi": "Risiko marginal",
+          "putusan": "Dapat Diproses Lebih Lanjut",
+          "lanjut": true
+        },
+        {
+          "min": 78,
+          "max": 88,
+          "grade": "5",
+          "deskripsi": "Risiko sedang",
+          "putusan": "Dapat Diproses Lebih Lanjut",
+          "lanjut": true
+        },
+        {
+          "min": 88,
+          "max": null,
+          "grade": "4",
+          "deskripsi": "Risiko rendah",
+          "putusan": "Dapat Diproses Lebih Lanjut",
+          "lanjut": true
+        }
+      ]
+    },
+    {
+      "kode": "KPP",
+      "nama": "KPP (Kredit Pemilikan Properti)",
+      "versi_model": "DUMMY-v0.4",
+      "tanggal_berlaku": "2026-12-08",
+      "aktif": true,
+      "skor_dasar": 20,
+      "variabel": [
+        {
+          "kode": "JENIS_PEKERJAAN",
+          "label": "Jenis Pekerjaan",
+          "sumber": "jenis_pekerjaan",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "KPR Perorangan Wiraswasta"
+              ],
+              "skor": 7.09
+            },
+            {
+              "pilihan": [
+                "KPR Perorangan Professional"
+              ],
+              "skor": 5.94
+            },
+            {
+              "pilihan": [
+                "KPR Perorangan Karyawan Swasta"
+              ],
+              "skor": 6.62
+            },
+            {
+              "pilihan": [
+                "KPR Perorangan Pegawai BRI"
+              ],
+              "skor": 8.3
+            },
+            {
+              "pilihan": [
+                "KPR Perorangan PNS/BUMN"
+              ],
+              "skor": 4.21
+            }
+          ]
+        },
+        {
+          "kode": "TUJUAN_OBYEK",
+          "label": "Tujuan Penggunaan Kredit / Jenis Rumah / Jenis Obyek yang Dibiayai",
+          "sumber": "tujuan_obyek",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "KPR Pre Approval"
+              ],
+              "skor": 6.37
+            },
+            {
+              "pilihan": [
+                "Pembangunan"
+              ],
+              "skor": 11.5
+            },
+            {
+              "pilihan": [
+                "Pembelian Apartemen Baru"
+              ],
+              "skor": 3.22
+            },
+            {
+              "pilihan": [
+                "Pembelian Apartemen Second"
+              ],
+              "skor": 6.71
+            },
+            {
+              "pilihan": [
+                "Pembelian Kantor"
+              ],
+              "skor": 10.97
+            },
+            {
+              "pilihan": [
+                "Pembelian Kavling"
+              ],
+              "skor": 7.71
+            },
+            {
+              "pilihan": [
+                "Pembelian Kavling/Tanah"
+              ],
+              "skor": 1.16
+            },
+            {
+              "pilihan": [
+                "Pembelian Rumah Baru"
+              ],
+              "skor": 8.04
+            },
+            {
+              "pilihan": [
+                "Pembelian Rumah Kantor"
+              ],
+              "skor": 8.14
+            },
+            {
+              "pilihan": [
+                "Pembelian Rumah Second"
+              ],
+              "skor": 5.39
+            },
+            {
+              "pilihan": [
+                "Pembelian Rumah Toko"
+              ],
+              "skor": 9.85
+            },
+            {
+              "pilihan": [
+                "Putusan Cabang"
+              ],
+              "skor": 8.54
+            },
+            {
+              "pilihan": [
+                "Refinancing Apartemen"
+              ],
+              "skor": 4.11
+            },
+            {
+              "pilihan": [
+                "Refinancing Rumah"
+              ],
+              "skor": 9.72
+            },
+            {
+              "pilihan": [
+                "Refinancing Rumah Toko"
+              ],
+              "skor": 11.95
+            },
+            {
+              "pilihan": [
+                "Renovasi Rumah"
+              ],
+              "skor": 6.42
+            },
+            {
+              "pilihan": [
+                "Take Over Murni"
+              ],
+              "skor": 3.09
+            },
+            {
+              "pilihan": [
+                "Take Over Top Up"
+              ],
+              "skor": 7.26
+            },
+            {
+              "pilihan": [
+                "Top Up"
+              ],
+              "skor": 8.4
+            },
+            {
+              "pilihan": [
+                "VIP"
+              ],
+              "skor": 10.49
+            }
+          ]
+        },
+        {
+          "kode": "RASIO_OBYEK_PLAFOND",
+          "label": "Rasio Harga Properti terhadap Plafond",
+          "sumber": "rasio_obyek_plafond",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": 100,
+              "skor": 7.29
+            },
+            {
+              "label": "",
+              "min": 100,
+              "max": 150,
+              "skor": 8.62
+            },
+            {
+              "label": "",
+              "min": 150,
+              "max": null,
+              "skor": 1.95
+            }
+          ]
+        },
+        {
+          "kode": "RASIO_RPC",
+          "label": "Ratio Repayment Capacity (RPC) terhadap Angsuran",
+          "sumber": "rasio_rpc",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": 1.5,
+              "skor": 11.28
+            },
+            {
+              "label": "",
+              "min": 1.5,
+              "max": 2,
+              "skor": 1.96
+            },
+            {
+              "label": "",
+              "min": 2,
+              "max": 3,
+              "skor": 3.68
+            },
+            {
+              "label": "",
+              "min": 3,
+              "max": null,
+              "skor": 5.99
+            }
+          ]
+        },
+        {
+          "kode": "REKENING_SIMPANAN_BRI",
+          "label": "Status Kepemilikan Rekening Simpanan BRI",
+          "sumber": "rekening_simpanan_bri",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "Ya"
+              ],
+              "skor": 9.85
+            },
+            {
+              "pilihan": [
+                "Tidak"
+              ],
+              "skor": 4.41
+            }
+          ]
+        },
+        {
+          "kode": "PENDIDIKAN_TERAKHIR",
+          "label": "Pendidikan Terakhir",
+          "sumber": "pendidikan_terakhir",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "SDTT"
+              ],
+              "skor": 10.47
+            },
+            {
+              "pilihan": [
+                "SD"
+              ],
+              "skor": 3.58
+            },
+            {
+              "pilihan": [
+                "SMP"
+              ],
+              "skor": 9.85
+            },
+            {
+              "pilihan": [
+                "SMA"
+              ],
+              "skor": 5.5
+            },
+            {
+              "pilihan": [
+                "Diploma 1"
+              ],
+              "skor": 5.73
+            },
+            {
+              "pilihan": [
+                "Diploma 2"
+              ],
+              "skor": 1.1
+            },
+            {
+              "pilihan": [
+                "Diploma 3"
+              ],
+              "skor": 4.55
+            },
+            {
+              "pilihan": [
+                "S1"
+              ],
+              "skor": 8.79
+            },
+            {
+              "pilihan": [
+                "S2"
+              ],
+              "skor": 10.09
+            },
+            {
+              "pilihan": [
+                "S3"
+              ],
+              "skor": 9.74
+            }
+          ]
+        },
+        {
+          "kode": "STATUS_PERKAWINAN",
+          "label": "Status Perkawinan",
+          "sumber": "status_perkawinan",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "Janda/Duda"
+              ],
+              "skor": 11.97
+            },
+            {
+              "pilihan": [
+                "Belum Kawin"
+              ],
+              "skor": 7.51
+            },
+            {
+              "pilihan": [
+                "Kawin"
+              ],
+              "skor": 10.46
+            }
+          ]
+        }
+      ],
+      "grade": [
+        {
+          "min": null,
+          "max": 52,
+          "grade": "8",
+          "deskripsi": "Risiko sangat tinggi",
+          "putusan": "Tidak Dapat Diproses",
+          "lanjut": false
+        },
+        {
+          "min": 52,
+          "max": 62,
+          "grade": "7",
+          "deskripsi": "Risiko tinggi",
+          "putusan": "Tidak Dapat Diproses",
+          "lanjut": false
+        },
+        {
+          "min": 62,
+          "max": 72,
+          "grade": "6",
+          "deskripsi": "Risiko marginal",
+          "putusan": "Dapat Diproses Lebih Lanjut",
+          "lanjut": true
+        },
+        {
+          "min": 72,
+          "max": 82,
+          "grade": "5",
+          "deskripsi": "Risiko sedang",
+          "putusan": "Dapat Diproses Lebih Lanjut",
+          "lanjut": true
+        },
+        {
+          "min": 82,
           "max": null,
           "grade": "4",
           "deskripsi": "Risiko rendah",

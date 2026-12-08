@@ -70,11 +70,11 @@ const dasar = {
 };
 const k = prosesIsian('KARYA', dasar, '2026-12-08');
 eq(k.errors, [], 'isian KARYA valid');
-eq(k.turunan, { usia: 40, pendapatan_bersih: 10000000, rasio_rpc: 3.3333, sisa_masa_produktif: 16, lama_bekerja: 1 }, 'turunan KARYA (usia belum ulang tahun, lama bekerja lintas tahun)');
+eq(k.turunan, { usia: 40, pendapatan_bersih: 10000000, rasio_rpc: 3.333333333, sisa_masa_produktif: 16, lama_bekerja: 1 }, 'turunan KARYA (usia belum ulang tahun, lama bekerja lintas tahun)');
 eq(prosesIsian('KARYA', dasar, '2026-12-09').turunan.usia, 41, 'usia bertambah tepat di hari ulang tahun');
 eq(prosesIsian('KARYA', { ...dasar, tanggal_mulai_bekerja: '2026-01-01' }, '2026-12-08').turunan.lama_bekerja, 0, 'lama bekerja tahun yang sama = 0');
 eq(prosesIsian('KARYA', { ...dasar, usia_mpp: '45', tanggal_lahir: '1970-01-01' }, '2026-12-08').turunan.sisa_masa_produktif, -11, 'sisa masa produktif boleh negatif');
-eq(Object.keys(prosesIsian('KPP', dasar, '2026-12-08').turunan), ['usia', 'pendapatan_bersih', 'kategori_penghasilan'], 'turunan KPP Non Fixed Income (tanpa DIR/RPC)');
+eq(Object.keys(prosesIsian('KPP', dasar, '2026-12-08').turunan), ['usia', 'pendapatan_bersih', 'rasio_rpc', 'rasio_obyek_plafond', 'kategori_penghasilan'], 'turunan KPP Non Fixed Income (tanpa DIR/RPC)');
 eq(prosesIsian('KARYA', dasar, '2026-12-08').nilai.suku_bunga, 9.5, 'suku bunga desimal dengan koma');
 
 // ---------- 4. Validasi ----------
@@ -121,7 +121,7 @@ const nf = kpp({ jenis_pekerjaan: 'KPR Perorangan Wiraswasta', angsuran_usulan: 
 ok(!nf.errors.length && nf.turunan.repayment_capacity === undefined, 'Non Fixed Income tidak dihitung/dibatasi RPC');
 ok(!prosesIsian('PURNA', { ...dasar, angsuran_usulan: '9000000' }, '2026-12-08').errors.length, 'cek RPC tidak berlaku di BRIguna');
 
-eq(prosesIsian('PRAPURNA', dasar, '2026-12-08').turunan.angsuran_sesuai_plafond, 3000000, 'PRAPURNA: angsuran sesuai plafond = angsuran yang diisi');
+eq(prosesIsian('KPP', { ...dasar, harga_properti: '300000000', plafond: '250000000' }, '2026-12-08').turunan.rasio_obyek_plafond, 120, 'rasio harga properti terhadap plafond');
 
 for (const p of ['PURNA', 'PRAPURNA', 'KARYA']) {
   const e = (ubah) => prosesIsian(p, { ...dasar, ...ubah }, '2026-12-08').errors;

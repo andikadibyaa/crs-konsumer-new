@@ -39,7 +39,7 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - Validasi: semua wajib; NIK 16 digit; PN 4–12 digit; HP `08` + 10–13 digit; batas `min`/`max` di `input.json`; tanggal tidak di masa depan; mulai bekerja setelah lahir; angsuran > 0.
 - Turunan (`usia`, `rasio_rpc`, `sisa_masa_produktif`, `lama_bekerja`) dihitung di SERVER dengan tanggal acuan WIB; browser hanya pratinjau.
 - Batas tenor KPP (`batas_tenor` di `input.json`): min(tenor maks, usia pensiun - usia). FI 25 th/65; NFI Professional 20 th/70; NFI Wiraswasta 20 th/65. Kategori Penghasilan otomatis: NFI = Professional & Wiraswasta, selain itu FI.
-- `pendapatan_bersih` ("Gaji Bersih") = pendapatan_kotor ("Gaji") - angsuran_eksisting (otomatis, dipakai scoring). Variabel PRAPURNA `angsuran_sesuai_plafond` = angsuran_usulan (dikonfirmasi pemilik; satu isian di form).
+- `pendapatan_bersih` ("Gaji Bersih") = pendapatan_kotor ("Gaji") - angsuran_eksisting (otomatis, dipakai scoring). Satu isian angsuran (`angsuran_usulan`). Daftar variabel skor per produk: `VARIABEL` di `scripts/buat-template.js` (mengikuti scorecard pemilik).
 - DIR & RPC hanya KPP Fixed Income: pendapatan bersih <15 jt 50%, 15-25 jt 55%, >25 jt 60%. RPC = DIR x pendapatan bersih; angsuran_usulan (label "Angsuran Sesuai Plafond yang Diusulkan") di atas RPC ditolak ("melebihi RPC"). Non Fixed Income tidak dihitung.
 - BRIguna (PURNA, PRAPURNA, KARYA): plafond maks Rp 1 miliar, tenor maks 180 bulan (`max_produk` di `input.json`).
 - `detail` log = `{ tanggal_acuan, input, turunan, skor: [{kode,label,nilai,bin,skor}] }`. Kolom tingkat atas tetap 22.

@@ -11,24 +11,22 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 // Daftar variabel scoring per produk (urutan = urutan di log `detail`). Struktur ini TIDAK rahasia.
 const VARIABEL = {
-  KPP: ['pendidikan_terakhir', 'status_perkawinan', 'jenis_pekerjaan', 'pendapatan_bersih', 'tujuan_obyek',
-    'harga_properti', 'plafond', 'angsuran_usulan', 'rekening_simpanan_bri', 'usia', 'persentase_uang_muka',
-    'jumlah_anak_tanggungan'],
-  PURNA: ['status_perkawinan', 'plafond', 'pendapatan_bersih', 'angsuran_usulan', 'kepemilikan_tempat_tinggal',
-    'sumber_utama', 'jumlah_anak_tanggungan', 'usia', 'pendidikan_terakhir'],
-  PRAPURNA: ['pendapatan_bersih', 'angsuran_usulan', 'angsuran_sesuai_plafond', 'usia', 'usia_mpp',
-    'status_perkawinan', 'tenor_bulan', 'kepemilikan_tempat_tinggal', 'penguasaan_cash_flow', 'pendidikan_terakhir'],
+  KPP: ['jenis_pekerjaan', 'tujuan_obyek', 'rasio_obyek_plafond', 'rasio_rpc', 'rekening_simpanan_bri',
+    'pendidikan_terakhir', 'status_perkawinan'],
+  PURNA: ['jumlah_anak_tanggungan', 'kepemilikan_tempat_tinggal', 'plafond', 'rasio_rpc', 'status_perkawinan',
+    'sumber_utama'],
+  PRAPURNA: ['rasio_rpc', 'angsuran_usulan', 'usia', 'usia_mpp', 'status_perkawinan', 'tenor_bulan'],
   KARYA: ['rasio_rpc', 'sisa_masa_produktif', 'payroll_bri', 'plafond', 'penguasaan_cash_flow', 'lama_bekerja',
-    'status_perkawinan', 'pendidikan_terakhir', 'usia', 'kepemilikan_tempat_tinggal', 'lama_menetap'],
+    'status_perkawinan', 'usia', 'kepemilikan_tempat_tinggal'],
 };
-const LABEL_KHUSUS = { PRAPURNA: { pendapatan_bersih: 'Gaji Bersih', tenor_bulan: 'Jangka Waktu' } };
+const LABEL_KHUSUS = {};
 
 // Batas bin KARANGAN untuk model dummy saja (bukan batas model asli).
 const POTONG_DUMMY = {
   pendapatan_bersih: [3e6, 6e6, 10e6], plafond: [50e6, 150e6, 300e6], angsuran_usulan: [1e6, 3e6, 5e6],
   harga_properti: [300e6, 750e6, 1500e6], angsuran_sesuai_plafond: [1e6, 3e6, 5e6], usia: [30, 45, 56],
   persentase_uang_muka: [10, 20, 30], jumlah_anak_tanggungan: [1, 3], usia_mpp: [55, 58], tenor_bulan: [36, 84, 120],
-  rasio_rpc: [1.5, 2, 3], sisa_masa_produktif: [5, 10, 20], lama_bekerja: [2, 5, 10], lama_menetap: [2, 5, 10],
+  rasio_rpc: [1.5, 2, 3], rasio_obyek_plafond: [100, 150], sisa_masa_produktif: [5, 10, 20], lama_bekerja: [2, 5, 10], lama_menetap: [2, 5, 10],
 };
 
 const isian = new Map(INPUT.isian.map((i) => [i.id, i]));
@@ -50,7 +48,7 @@ function buat(dummy) {
       const p = {
         kode: pr.kode,
         nama: pr.nama,
-        versi_model: dummy ? 'DUMMY-v0.3' : 'ISI_VERSI_MODEL',
+        versi_model: dummy ? 'DUMMY-v0.4' : 'ISI_VERSI_MODEL',
         tanggal_berlaku: dummy ? '2026-12-08' : 'ISI_YYYY-MM-DD',
         aktif: true,
         skor_dasar: dummy ? 20 : null,

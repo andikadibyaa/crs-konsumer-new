@@ -63,8 +63,8 @@
     }
   },
   "turunan": [
-    { "id": "angsuran_sesuai_plafond", "label": "Angsuran Sesuai Plafond yang Diusulkan", "tipe": "rupiah", "sumber": ["angsuran_usulan"], "tampil": "tidak", "produk": ["PRAPURNA"],
-      "rumus": "sama dengan angsuran_usulan (satu isian, dipakai dua variabel skor)" },
+    { "id": "rasio_obyek_plafond", "label": "Rasio Harga Properti terhadap Plafond", "satuan": "%", "sumber": ["harga_properti", "plafond"], "tampil": "tidak", "produk": ["KPP"],
+      "rumus": "harga_properti x 100 / plafond" },
     { "id": "pendapatan_bersih", "label": "Gaji Bersih", "tipe": "rupiah", "sumber": ["pendapatan_kotor", "angsuran_eksisting"], "tampil": "kredit",
       "rumus": "pendapatan_kotor - angsuran_eksisting" },
     { "id": "dir_persen", "label": "Debt to Income Ratio (DIR)", "satuan": "%", "sumber": ["jenis_pekerjaan", "pendapatan_bersih"], "tampil": "produk", "produk": ["KPP"],
@@ -76,7 +76,7 @@
       "rumus": "Non Fixed Income jika jenis_pekerjaan ada di daftar nfi; selain itu Fixed Income" },
     { "id": "usia", "label": "Usia", "satuan": "tahun", "sumber": ["tanggal_lahir"], "tampil": "debitur", "min": 18, "max": 80,
       "rumus": "Selisih tahun penuh dari tanggal_lahir ke tanggal acuan (WIB), dibulatkan ke bawah." },
-    { "id": "rasio_rpc", "label": "Ratio Repayment Capacity (RPC) terhadap Angsuran", "satuan": "kali", "sumber": ["pendapatan_bersih", "angsuran_usulan"], "tampil": "produk", "produk": ["KARYA"],
+    { "id": "rasio_rpc", "label": "Ratio Repayment Capacity (RPC) terhadap Angsuran", "satuan": "kali", "sumber": ["pendapatan_bersih", "angsuran_usulan"], "tampil": "produk", "tampil_produk": ["KARYA"],
       "rumus": "pendapatan_bersih / angsuran_usulan" },
     { "id": "sisa_masa_produktif", "label": "Sisa Masa Produktif", "satuan": "tahun", "sumber": ["usia_mpp", "tanggal_lahir"], "tampil": "produk", "produk": ["KARYA"],
       "rumus": "usia_mpp - usia (boleh negatif)" },
