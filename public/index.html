@@ -174,10 +174,8 @@
     return t;
   }
   function tampilRpc(t) {
-    for (const id of ['angsuran_usulan', 'angsuran_sesuai_plafond']) {
-      const el = $(`#rpc_${id}`), v = nilaiIsian(id);
-      if (el) el.textContent = t.repayment_capacity !== undefined && v > t.repayment_capacity ? `Melebihi RPC (maksimal Rp ${fmtAngka(t.repayment_capacity, 0)})` : '';
-    }
+    const warn = $('#rpc_angsuran_usulan');
+    if (warn) warn.textContent = t.repayment_capacity !== undefined && nilaiIsian('angsuran_usulan') > t.repayment_capacity ? `Melebihi RPC (maksimal Rp ${fmtAngka(t.repayment_capacity, 0)})` : '';
     // DIR & RPC hanya ditampilkan kalau bukan Non Fixed Income
     for (const id of ['dir_persen', 'repayment_capacity']) {
       const el = $(`[data-turunan="${id}"]`);
@@ -233,7 +231,7 @@
         lab.className = 'f';
         lab.innerHTML = judul(def) + kontrol(def) + (def.id === 'tanggal_lahir' ? '<span class="hint" id="usia_info"></span>' : '')
           + (def.id === 'tenor_bulan' ? '<span class="hint" id="tenor_info"></span>' : '')
-          + (def.id === 'angsuran_usulan' || def.id === 'angsuran_sesuai_plafond' ? `<span class="hint bad" id="rpc_${def.id}"></span>` : '')
+          + (def.id === 'angsuran_usulan' ? `<span class="hint bad" id="rpc_${def.id}"></span>` : '')
           + (def.keterangan ? `<span class="sub" style="display:block;font-size:11px">${esc(def.keterangan)}</span>` : '');
         (def.bagian === 'debitur' ? deb : kred).appendChild(lab);
       }

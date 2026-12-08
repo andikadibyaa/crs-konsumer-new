@@ -143,7 +143,7 @@ Sumber model: env `MODEL_JSON` kalau ada; kalau tidak, `model/parameter.json` (d
 | Produk Pinjaman *(paling atas)* | PURNA / PRAPURNA / KARYA / KPP |
 | A. Data Pemrakarsa | Nama RM, PN RM, Nomor HP RM, Nama Unit Kerja, Kantor Cabang, Kantor Wilayah *(diingat di perangkat RM)* |
 | B. Data Debitur | Nama, NIK, CIF, Nomor HP, Kode Uker, Tanggal Lahir (+ "Usia: n tahun" otomatis), Status Perkawinan, Pendidikan Terakhir |
-| C. Data Kredit | Plafond yang Diusulkan, Jangka Waktu (bulan), Suku Bunga (% per tahun, hanya dicatat), Angsuran yang Diusulkan, Angsuran Sesuai Jumlah Plafond yang Diusulkan, Pendapatan / Gaji Kotor per Bulan, Angsuran Eksisting, Pendapatan / Gaji Bersih *(Otomatis)* |
+| C. Data Kredit | Plafond yang Diusulkan, Jangka Waktu (bulan), Suku Bunga (% per tahun, hanya dicatat), Angsuran Sesuai Plafond yang Diusulkan, Gaji, Angsuran Eksisting, Gaji Bersih *(Otomatis = Gaji − Angsuran Eksisting)* |
 | D. Parameter Produk | Isian sesuai produk dari `input.json`, plus nilai turunan read-only "Otomatis" |
 
 Isian bersama di bagian E didefinisikan sekali dan nilainya tetap saat RM berganti produk:
@@ -158,6 +158,7 @@ Isian bersama di bagian E didefinisikan sekali dan nilainya tetap saat RM bergan
 | Jenis Pekerjaan, Tujuan/Jenis Obyek, Harga Properti, Rekening Simpanan BRI, Persentase Uang Muka | KPP |
 | Kategori Penghasilan *(Otomatis dari Jenis Pekerjaan; menentukan batas tenor, tidak ikut skor)* | KPP |
 | Sumber Utama | PURNA |
+| Angsuran Sesuai Jumlah Plafond yang Diusulkan | PRAPURNA |
 | Payroll BRI, Tanggal Mulai Bekerja, Lama Menetap | KARYA |
 
 **Batas tenor KPP** (`batas_tenor` di `input.json`): yang lebih dulu tercapai antara tenor maksimal dan (usia pensiun − usia sekarang).
@@ -168,7 +169,7 @@ Isian bersama di bagian E didefinisikan sekali dan nilainya tetap saat RM bergan
 | Non Fixed Income | Professional | 20 tahun | 70 |
 | Non Fixed Income | Wiraswasta | 20 tahun | 65 |
 
-**DIR & RPC: hanya KPP Fixed Income** (`dir` di `input.json`). Angsuran yang Diusulkan maupun Angsuran Sesuai Plafond tidak boleh melebihi RPC. Non Fixed Income tidak dihitung.
+**DIR & RPC: hanya KPP Fixed Income** (`dir` di `input.json`). Angsuran Sesuai Plafond yang Diusulkan tidak boleh melebihi RPC. Non Fixed Income tidak dihitung.
 
 | Pendapatan bersih | DIR |
 |---|---|
@@ -187,7 +188,7 @@ Validasi dilakukan di browser dan **diulang di server**:
 
 ## 6. Output PDF
 
-Isi PDF: header (judul, tanggal & jam WIB, ID), Data Pemrakarsa, Data Debitur, **Data Kredit** (Plafond, Jangka Waktu, Suku Bunga, Angsuran yang Diusulkan), Hasil Perhitungan CRS (Total Score, Risk Grade, Deskripsi Risiko, Hasil Putusan, Perhitungan ke-n), pernyataan RM, dan footer berisi versi model + ID.
+Isi PDF: header (judul, tanggal & jam WIB, ID), Data Pemrakarsa, Data Debitur, **Data Kredit** (Plafond, Jangka Waktu, Suku Bunga, Angsuran Sesuai Plafond yang Diusulkan), Hasil Perhitungan CRS (Total Score, Risk Grade, Deskripsi Risiko, Hasil Putusan, Perhitungan ke-n), pernyataan RM, dan footer berisi versi model + ID.
 
 Format ID: `CRS-<PRODUK>-<YYYYMMDD>-<urut>`. ID ini dipakai untuk mencocokkan PDF dengan log. Skor per variabel **tidak** dicetak.
 

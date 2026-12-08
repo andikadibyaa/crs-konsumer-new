@@ -21,10 +21,9 @@
 
     { "id": "plafond", "bagian": "kredit", "label": "Plafond yang Diusulkan", "tipe": "rupiah", "min": 1, "max": 20000000000 },
     { "id": "tenor_bulan", "bagian": "kredit", "label": "Jangka Waktu", "tipe": "bulat", "satuan": "bulan", "min": 1, "max": 360 },
-    { "id": "suku_bunga", "bagian": "kredit", "label": "Suku Bunga", "tipe": "persen", "satuan": "% per tahun", "min": 0, "max": 30, "keterangan": "Tidak dipakai scoring, hanya dicatat." },
-    { "id": "angsuran_usulan", "bagian": "kredit", "label": "Angsuran yang Diusulkan", "tipe": "rupiah", "min": 1, "max": 1000000000 },
-    { "id": "angsuran_sesuai_plafond", "bagian": "kredit", "label": "Angsuran Sesuai Jumlah Plafond yang Diusulkan", "tipe": "rupiah", "min": 1, "max": 1000000000 },
-    { "id": "pendapatan_kotor", "bagian": "kredit", "label": "Pendapatan / Gaji Kotor per Bulan", "tipe": "rupiah", "min": 1, "max": 1000000000 },
+    { "id": "suku_bunga", "bagian": "kredit", "label": "Suku Bunga", "tipe": "persen", "satuan": "% per tahun", "min": 0, "max": 30 },
+    { "id": "angsuran_usulan", "bagian": "kredit", "label": "Angsuran Sesuai Plafond yang Diusulkan", "tipe": "rupiah", "min": 1, "max": 1000000000 },
+    { "id": "pendapatan_kotor", "bagian": "kredit", "label": "Gaji", "tipe": "rupiah", "min": 1, "max": 1000000000 },
     { "id": "angsuran_eksisting", "bagian": "kredit", "label": "Angsuran Eksisting", "tipe": "rupiah", "min": 0, "max": 1000000000, "keterangan": "Isi 0 jika tidak ada." },
 
     { "id": "segmen_profesi", "bagian": "produk", "label": "Segmen Profesi BRIGUNA", "tipe": "pilihan", "pilihan": ["TNI", "POLRI", "Pegawai BRI Group", "Pegawai Swasta", "Pegawai BUMN", "Pegawai BUMS", "Pegawai ASN", "Pegawai Honorer", "Pegawai PPPK", "Pensiunan", "Lainnya"], "produk": ["PURNA", "PRAPURNA", "KARYA"] },
@@ -42,6 +41,8 @@
     { "id": "persentase_uang_muka", "bagian": "produk", "label": "Persentase Uang Muka", "tipe": "persen", "satuan": "%", "min": 0, "max": 100, "produk": ["KPP"] },
 
     { "id": "sumber_utama", "bagian": "produk", "label": "Sumber Utama", "tipe": "pilihan", "pilihan": ["Gaji", "Hasil Usaha", "Lain-lain"], "produk": ["PURNA"] },
+
+    { "id": "angsuran_sesuai_plafond", "bagian": "produk", "label": "Angsuran Sesuai Jumlah Plafond yang Diusulkan", "tipe": "rupiah", "min": 1, "max": 1000000000, "produk": ["PRAPURNA"] },
 
     { "id": "payroll_bri", "bagian": "produk", "label": "Payroll BRI", "tipe": "pilihan", "pilihan": ["Ya", "Tidak"], "produk": ["KARYA"] },
     { "id": "tanggal_mulai_bekerja", "bagian": "produk", "label": "Tanggal Mulai Bekerja", "tipe": "tanggal", "produk": ["KARYA"] },
@@ -64,7 +65,7 @@
     }
   },
   "turunan": [
-    { "id": "pendapatan_bersih", "label": "Pendapatan / Gaji Bersih per Bulan", "tipe": "rupiah", "sumber": ["pendapatan_kotor", "angsuran_eksisting"], "tampil": "kredit",
+    { "id": "pendapatan_bersih", "label": "Gaji Bersih", "tipe": "rupiah", "sumber": ["pendapatan_kotor", "angsuran_eksisting"], "tampil": "kredit",
       "rumus": "pendapatan_kotor - angsuran_eksisting" },
     { "id": "dir_persen", "label": "Debt to Income Ratio (DIR)", "satuan": "%", "sumber": ["jenis_pekerjaan", "pendapatan_bersih"], "tampil": "produk", "produk": ["KPP"],
       "rumus": "lihat bagian dir" },

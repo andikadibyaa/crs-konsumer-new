@@ -63,7 +63,7 @@
         },
         {
           "kode": "PENDAPATAN_BERSIH",
-          "label": "Pendapatan / Gaji Bersih per Bulan",
+          "label": "Gaji Bersih",
           "sumber": "pendapatan_bersih",
           "tipe": "angka",
           "bins": [
@@ -89,7 +89,7 @@
         },
         {
           "kode": "ANGSURAN_USULAN",
-          "label": "Angsuran yang Diusulkan",
+          "label": "Angsuran Sesuai Plafond yang Diusulkan",
           "sumber": "angsuran_usulan",
           "tipe": "angka",
           "bins": [
@@ -371,7 +371,7 @@
         },
         {
           "kode": "ANGSURAN_USULAN",
-          "label": "Angsuran yang Diusulkan",
+          "label": "Angsuran Sesuai Plafond yang Diusulkan",
           "sumber": "angsuran_usulan",
           "tipe": "angka",
           "bins": [
@@ -1217,7 +1217,7 @@
         },
         {
           "kode": "PENDAPATAN_BERSIH",
-          "label": "Pendapatan / Gaji Bersih per Bulan",
+          "label": "Gaji Bersih",
           "sumber": "pendapatan_bersih",
           "tipe": "angka",
           "bins": [
@@ -1423,7 +1423,7 @@
         },
         {
           "kode": "ANGSURAN_USULAN",
-          "label": "Angsuran yang Diusulkan",
+          "label": "Angsuran Sesuai Plafond yang Diusulkan",
           "sumber": "angsuran_usulan",
           "tipe": "angka",
           "bins": [

@@ -84,7 +84,7 @@ const salah = (ubah, cari, ket, produk = 'KARYA') =>
 salah({ tanggal_lahir: '2026-12-09' }, 'tidak boleh di masa depan', 'tanggal lahir di masa depan ditolak');
 salah({ tanggal_mulai_bekerja: '2027-01-01' }, 'tidak boleh di masa depan', 'tanggal mulai bekerja di masa depan ditolak');
 salah({ tanggal_mulai_bekerja: '1980-01-01' }, 'harus setelah Tanggal Lahir', 'mulai bekerja sebelum lahir ditolak');
-salah({ angsuran_usulan: '0' }, 'Angsuran yang Diusulkan minimal', 'angsuran 0 ditolak');
+salah({ angsuran_usulan: '0' }, 'Angsuran Sesuai Plafond yang Diusulkan minimal', 'angsuran 0 ditolak');
 salah({ tanggal_lahir: '2026-02-30' }, 'tanggal tidak valid', 'tanggal tidak ada (30 Feb) ditolak');
 salah({ persentase_uang_muka: '101' }, 'maksimal', 'uang muka > 100% ditolak', 'KPP');
 salah({ status_perkawinan: 'Ngawur' }, 'pilihan tidak valid', 'pilihan di luar master ditolak');
@@ -117,7 +117,6 @@ eq([fi(14999999), fi(15000000), fi(25000000), fi(25000001)], [50, 55, 55, 60], '
 eq(kpp({}).turunan.repayment_capacity, 5000000, 'RPC = 50% x (12 jt - 2 jt)');
 eq(kpp({ angsuran_usulan: '5000000' }).errors, [], 'angsuran sama dengan RPC diterima');
 ok(kpp({ angsuran_usulan: '5000001' }).errors.some((e) => e.includes('melebihi RPC')), 'angsuran diusulkan di atas RPC ditolak');
-ok(kpp({ angsuran_sesuai_plafond: '5000001' }).errors.some((e) => e.includes('melebihi RPC')), 'angsuran sesuai plafond di atas RPC ditolak');
 ok(kpp({ angsuran_eksisting: '12000000' }).errors.some((e) => e.includes('lebih kecil dari')), 'angsuran eksisting >= gaji kotor ditolak');
 const nf = kpp({ jenis_pekerjaan: 'KPR Perorangan Wiraswasta', angsuran_usulan: '9000000' });
 ok(!nf.errors.length && nf.turunan.repayment_capacity === undefined, 'Non Fixed Income tidak dihitung/dibatasi RPC');
