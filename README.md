@@ -2,7 +2,7 @@
 
 Aplikasi web darurat bagi **RM** untuk menginput prakarsa kredit dan menghitung **Credit Risk Scoring** saat BRISPOT tidak tersedia. Hasil perhitungan diunduh sebagai **PDF** dengan format yang sama seperti CRS Produk Mikro. Seluruh input dan hasil tersimpan terpusat.
 
-> **Status:** v0.1 – siap uji coba dengan **parameter dummy** (8 Desember 2026)
+> **Status:** v0.2 – form & model dipisah; model asli dipasang lewat env `MODEL_JSON` (8 Desember 2026)
 > **Pemilik model & parameter:** [isi nama/unit]
 
 ---
@@ -28,13 +28,14 @@ Setiap produk punya model, bin, skor, dan cut-off sendiri.
 
 ```
  RM (browser laptop / HP)
-   │  GET  /api/config   → label & pilihan saja (TANPA skor / cut-off)
+   │  GET  /api/config   → isi input.json saja (TANPA skor / bin / cut-off)
    │  POST /api/score    → validasi → scoring → simpan log → PDF
    ▼
  Vercel (public/index.html + Serverless Functions api/*.js)
    │                         │
-   │ model/parameter.json    │ lib/storage.js
-   │ (bin, skor, cut-off)    ├─ STORAGE=memory    → testing (hilang saat restart)
+   │ env MODEL_JSON (rahasia)│ lib/storage.js
+   │ atau parameter.json     ├─ STORAGE=memory    → testing (hilang saat restart)
+   │ (dummy)                 │
    │                         ├─ STORAGE=supabase  → Postgres, counter atomik
    │                         └─ POWER_AUTOMATE_URL (opsional) → Excel SharePoint
    ▼
@@ -54,9 +55,28 @@ Total Score = skor_dasar + Σ skor bin terpilih      (dibulatkan 4 desimal, tamp
 ```
 
 - Skor tinggi berarti risiko rendah.
-- Ada dua tipe variabel:
-  - `pilihan`: RM memilih bin dari dropdown.
-  - `angka`: RM mengetik nilai aslinya (usia, gaji, DSR, dll.), lalu sistem mencari bin yang memenuhi **`min ≤ nilai < max`**. `null` berarti tanpa batas.
+- Ada dua tipe variabel scoring:
+  - `pilihan`: berasal dari dropdown. Satu bin boleh **menggabungkan beberapa pilihan**. Setiap pilihan di daftar master (`input.json`) harus tercakup **tepat satu kali**.
+  - `angka`: sistem mencari bin yang memenuhi **`min ≤ nilai < max`**. `null` berarti tanpa batas.
+- Setiap variabel punya `sumber`, yaitu id isian form atau id **variabel turunan**.
+- **Variabel turunan** selalu dihitung di **server** (nilai dari browser tidak dipercaya). Tanggal acuan = tanggal hari ini zona Asia/Jakarta, dan ikut disimpan di log.
+
+| Turunan | Rumus | Produk |
+|---|---|---|
+| `usia` | Selisih tahun penuh dari `tanggal_lahir` ke tanggal acuan, dibulatkan ke bawah (belum ulang tahun → belum bertambah) | semua |
+| `rasio_rpc` | `pendapatan_bersih / angsuran_usulan` | KARYA |
+| `sisa_masa_produktif` | `usia_mpp − usia` (tahun, boleh negatif) | KARYA |
+| `lama_bekerja` | tahun(tanggal acuan) − tahun(`tanggal_mulai_bekerja`); bulan & hari diabaikan | KARYA |
+
+**Variabel scoring per produk** (urutan = urutan di log `detail.skor`):
+
+| Produk | Variabel |
+|---|---|
+| KPP (12) | pendidikan_terakhir, status_perkawinan, jenis_pekerjaan, pendapatan_bersih, tujuan_obyek, harga_properti, plafond, angsuran_usulan, rekening_simpanan_bri, usia, persentase_uang_muka, jumlah_anak_tanggungan |
+| PURNA (9) | status_perkawinan, plafond, pendapatan_bersih, angsuran_usulan, kepemilikan_tempat_tinggal, sumber_utama, jumlah_anak_tanggungan, usia, pendidikan_terakhir |
+| PRAPURNA (10) | pendapatan_bersih ("Gaji Bersih"), angsuran_usulan, angsuran_sesuai_plafond, usia, usia_mpp, status_perkawinan, tenor_bulan ("Jangka Waktu"), kepemilikan_tempat_tinggal, penguasaan_cash_flow, pendidikan_terakhir |
+| KARYA (11) | rasio_rpc, sisa_masa_produktif, payroll_bri, plafond, penguasaan_cash_flow, lama_bekerja, status_perkawinan, pendidikan_terakhir, usia, kepemilikan_tempat_tinggal, lama_menetap |
+
 - **Risk Grade** ditentukan dari tabel grade dengan aturan **`min ≤ Total Score < max`**.
 - **Perhitungan ke-n** dihitung per **PN RM + NIK + Produk**. Nilainya bertambah setiap RM yang sama menghitung ulang debitur yang sama. Semua percobaan tetap tersimpan.
 
@@ -64,37 +84,52 @@ Total Score = skor_dasar + Σ skor bin terpilih      (dibulatkan 4 desimal, tamp
 
 ## 4. Mengisi parameter model
 
-Semua parameter ada di **`model/parameter.json`**. File ini bisa diedit langsung di GitHub (ikon pensil → *Commit changes*), dan Vercel akan deploy ulang otomatis dalam ±1 menit. Anda tidak perlu VS Code.
+Definisi form dan model scoring **dipisah**:
 
-```jsonc
-{
-  "kode": "KARYA", "nama": "BRIguna Karya", "versi_model": "v1.0",
-  "tanggal_berlaku": "2026-12-08", "aktif": true, "skor_dasar": 5,
-  "variabel": [
-    { "kode": "JENIS_INSTANSI", "label": "Jenis instansi", "tipe": "pilihan", "bins": [
-      { "label": "Pemerintah", "skor": 17.4 },
-      { "label": "Swasta",     "skor": 4.9 } ]},
-    { "kode": "USIA", "label": "Usia", "keterangan": "tahun", "tipe": "angka", "bins": [
-      { "label": "< 25",    "min": null, "max": 25,   "skor": 4.1 },
-      { "label": "25 – 39", "min": 25,   "max": 40,   "skor": 10.35 },
-      { "label": ">= 40",   "min": 40,   "max": null, "skor": 9.1 } ]}
-  ],
-  "grade": [
-    { "min": null, "max": 48,   "grade": "7", "deskripsi": "Risiko di atas rata-rata", "putusan": "Tidak Dapat Diproses",        "lanjut": false },
-    { "min": 48,   "max": null, "grade": "6", "deskripsi": "Risiko marginal",          "putusan": "Dapat Diproses Lebih Lanjut", "lanjut": true }
-  ]
-}
-```
+| File | Isi | Rahasia? | Lokasi |
+|---|---|---|---|
+| `model/input.json` | Isian form, tipe, label, satuan, **daftar pilihan dropdown (master)**, batas wajar, turunan, produk pemakai | Tidak | Repo |
+| `model/parameter.template.json` | Kerangka model 4 produk; semua skor/min/max/skor_dasar/cut-off `null` | Tidak (kosong) | Repo |
+| `model/parameter.json` | Model **DUMMY** (skor karangan) untuk development | Tidak | Repo |
+| Model asli | Skor bin, batas bin, pengelompokan pilihan, skor_dasar, cut-off grade | **YA** | **Di luar repo** → env `MODEL_JSON` di Vercel |
 
-| Field | Keterangan |
-|---|---|
-| `format: "rupiah"` | Isian angka diformat `Rp 1.000.000` |
-| `keterangan` | Teks kecil di bawah label (satuan) |
-| `lanjut` | `true` = putusan hijau, `false` = merah di PDF |
+Sumber model: env `MODEL_JSON` kalau ada; kalau tidak, `model/parameter.json` (dummy).
 
-Setelah mengubah parameter, jalankan `npm test` (atau lihat log build Vercel). Tes ini mengecek bin yang bercelah atau tumpang tindih, kode variabel ganda, dan kebocoran skor.
+### Langkah
+1. **Isi daftar pilihan dropdown** di `model/input.json` (ganti `["ISI_PILIHAN"]`). Label pilihan tidak rahasia.
+2. Jalankan `npm run buat-template`. Template dan model dummy dibuat ulang sesuai daftar pilihan terbaru. Lalu `npm test`, commit, dan push ke `dev`.
+3. Salin `model/parameter.template.json` ke folder **di luar repo**, misalnya `C:\CRS-rahasia\parameter.asli.json`.
+4. Isi semua `null` dan `ISI_...`:
+   ```jsonc
+   { "kode": "KARYA", "nama": "BRIguna Karya", "versi_model": "v1.0", "tanggal_berlaku": "2026-12-10",
+     "aktif": true, "skor_dasar": 0,
+     "variabel": [
+       { "kode": "PAYROLL_BRI", "label": "Payroll BRI", "sumber": "payroll_bri", "tipe": "pilihan", "bins": [
+         { "pilihan": ["<pilihan 1>", "<pilihan 2>"], "skor": 0 },      // boleh gabung beberapa pilihan
+         { "pilihan": ["<pilihan 3>"], "skor": 0 } ]},
+       { "kode": "LAMA_BEKERJA", "label": "Lama Bekerja", "sumber": "lama_bekerja", "tipe": "angka", "bins": [
+         { "label": "", "min": null, "max": 0, "skor": 0 },              // bin pertama: min = null
+         { "label": "", "min": 0,    "max": 0, "skor": 0 },              // min = max bin sebelumnya
+         { "label": "", "min": 0,    "max": null, "skor": 0 } ]}         // bin terakhir: max = null
+     ],
+     "grade": [   // urut naik dari skor terendah
+       { "min": null, "max": 0, "grade": "", "deskripsi": "", "putusan": "", "lanjut": false },
+       { "min": 0,    "max": null, "grade": "", "deskripsi": "", "putusan": "", "lanjut": true } ] }
+   ```
+   - Jumlah bin angka boleh ditambah atau dikurangi. `label` bin opsional (hanya untuk log).
+   - Satuan nilai: rupiah dalam Rp penuh; persen dalam angka persen (20 = 20%); `rasio_rpc` dalam kali (2,5 = 2,5×); usia/tahun dalam tahun; tenor dalam bulan.
+   - `versi_model` **tidak boleh** diawali `DUMMY`, karena Production akan menolaknya.
+5. Cek & buat versi minify:
+   ```
+   npm run cek-model -- "C:\CRS-rahasia\parameter.asli.json"
+   ```
+   Skrip mencetak semua masalah beserta lokasinya (mis. `KARYA.LAMA_BEKERJA bin ke-2: skor belum diisi`). Kalau lolos, skrip mensimulasikan bin pertama & terakhir tiap produk (total + grade saja) lalu menulis `parameter.asli.min.txt` di folder yang sama, beserta ukurannya (peringatan jika > 60.000 byte).
+6. Pasang di Vercel: lihat bagian 8 "Memasang model asli".
 
-> Template Excel (`template/Parameter_Model_CRS.xlsx`) tetap bisa dipakai sebagai lembar kerja sebelum dipindahkan ke JSON.
+`cekParameter()` menolak: `null`/`ISI_...` yang belum diisi, skor bukan angka, `sumber` yang tidak ada di `input.json`, pilihan yang tidak tercakup atau tercakup ganda, bin angka/grade yang bercelah atau tumpang tindih, serta (mode ketat) dropdown `input.json` yang masih `ISI_PILIHAN`.
+
+> `.gitignore` mengabaikan `*.asli.json` dan `*.min.txt`. Tetap simpan file model asli **di luar** folder repo; `cek-model` menolak file yang berada di dalam repo.
+> Template Excel lama (`template/Parameter_Model_CRS.xlsx`) memakai variabel v0.1 dan **tidak lagi sesuai**.
 
 ---
 
@@ -102,23 +137,37 @@ Setelah mengubah parameter, jalankan `npm test` (atau lihat log build Vercel). T
 
 | Bagian | Isian |
 |---|---|
-| Data Pemrakarsa | Nama RM, PN RM, Nomor HP RM, Nama Unit Kerja, Kantor Cabang, Kantor Wilayah *(diingat di perangkat RM)* |
-| Data Debitur | Nama, NIK, CIF, Nomor HP, Kode Uker, Produk, Plafond |
-| Parameter Scoring | Dinamis dari `parameter.json` |
+| A. Data Pemrakarsa | Nama RM, PN RM, Nomor HP RM, Nama Unit Kerja, Kantor Cabang, Kantor Wilayah *(diingat di perangkat RM)* |
+| B. Data Debitur | Nama, NIK, CIF, Nomor HP, Kode Uker, Tanggal Lahir (+ "Usia: n tahun" otomatis), Status Perkawinan, Pendidikan Terakhir |
+| C. Data Kredit | Plafond yang Diusulkan, Jangka Waktu (bulan), Suku Bunga (% per tahun, hanya dicatat), Angsuran yang Diusulkan, Pendapatan / Gaji Bersih per Bulan |
+| D. Produk Pinjaman | PURNA / PRAPURNA / KARYA / KPP |
+| E. Parameter Produk | Isian sesuai produk dari `input.json`, plus nilai turunan read-only "Otomatis" |
 
-Validasi dilakukan di browser dan diulang di server:
-- Semua isian wajib diisi.
-- NIK harus 16 digit.
-- PN harus 4–12 digit.
-- Nomor HP diawali `08` dan terdiri dari 10–13 digit.
-- Plafond harus lebih dari 0.
-- Isian angka harus ≥ 0.
+Isian bersama di bagian E didefinisikan sekali dan nilainya tetap saat RM berganti produk:
+
+| Isian | Produk |
+|---|---|
+| Kepemilikan Tempat Tinggal | PURNA, PRAPURNA, KARYA |
+| Jumlah Anak Tanggungan | KPP, PURNA |
+| Penguasaan Cash Flow | PRAPURNA, KARYA |
+| Usia Masa Persiapan Pensiun | PRAPURNA, KARYA |
+| Jenis Pekerjaan, Tujuan/Jenis Obyek, Harga Properti, Rekening Simpanan BRI, Persentase Uang Muka | KPP |
+| Sumber Utama | PURNA |
+| Angsuran Sesuai Jumlah Plafond yang Diusulkan | PRAPURNA |
+| Payroll BRI, Tanggal Mulai Bekerja, Lama Menetap | KARYA |
+
+Validasi dilakukan di browser dan **diulang di server**:
+- Semua isian yang dipakai produk wajib diisi.
+- NIK 16 digit; PN 4–12 digit; HP diawali `08`, 10–13 digit.
+- Batas wajar tiap isian (`min`/`max` di `input.json`), misalnya plafond ≥ Rp 1, angsuran > 0, uang muka 0–100%, usia 18–80 tahun.
+- Tanggal tidak boleh di masa depan; Tanggal Mulai Bekerja harus setelah Tanggal Lahir.
+- Pilihan dropdown harus ada di daftar master.
 
 ---
 
 ## 6. Output PDF
 
-Isi PDF: header (judul, tanggal & jam WIB, ID), Data Pemrakarsa, Data Debitur, Hasil Perhitungan CRS (Total Score, Risk Grade, Deskripsi Risiko, Hasil Putusan, Perhitungan ke-n), pernyataan RM, dan footer berisi versi model + ID.
+Isi PDF: header (judul, tanggal & jam WIB, ID), Data Pemrakarsa, Data Debitur, **Data Kredit** (Plafond, Jangka Waktu, Suku Bunga, Angsuran yang Diusulkan), Hasil Perhitungan CRS (Total Score, Risk Grade, Deskripsi Risiko, Hasil Putusan, Perhitungan ke-n), pernyataan RM, dan footer berisi versi model + ID.
 
 Format ID: `CRS-<PRODUK>-<YYYYMMDD>-<urut>`. ID ini dipakai untuk mencocokkan PDF dengan log. Skor per variabel **tidak** dicetak.
 
@@ -132,15 +181,19 @@ crs-konsumer/
 │   ├── config.js          # GET  – daftar produk & isian (tanpa skor)
 │   └── score.js           # POST – validasi, scoring, simpan, PDF
 ├── lib/
-│   ├── model.js           # baca parameter, hitung skor, cek konsistensi
+│   ├── model.js           # muat model, validasi isian, turunan, skor, cekParameter
 │   ├── storage.js         # memory | supabase | + Power Automate
 │   ├── pdf.js             # pembuatan PDF (pdf-lib)
 │   └── http.js
-├── model/parameter.json   # ← PARAMETER MODEL (saat ini DUMMY)
+├── model/input.json       # definisi form (tidak rahasia)
+├── model/parameter.template.json  # kerangka model rahasia (kosong)
+├── model/parameter.json   # model DUMMY untuk development
 ├── public/index.html      # UI form (responsif laptop & HP)
 ├── supabase/schema.sql    # tabel log + fungsi counter atomik + view ekspor
 ├── scripts/dev-server.js  # server lokal: npm run dev
 ├── scripts/test.js        # npm test
+├── scripts/cek-model.js   # npm run cek-model -- "<file model di luar repo>"
+├── scripts/buat-template.js  # npm run buat-template
 ├── .env.example
 └── vercel.json
 ```
@@ -152,16 +205,29 @@ crs-konsumer/
 ### Lokal (opsional)
 ```bash
 npm install
-npm run dev        # http://localhost:3000  (STORAGE=memory)
+npm run dev        # http://localhost:3000  (STORAGE=memory, model dummy)
 npm test
 ```
 
 ### Vercel (± 5 menit)
 1. Upload folder ini ke repo GitHub **private**.
 2. Di Vercel, pilih **Add New → Project → Import** repo tersebut. Framework: *Other*. Build command dikosongkan.
-3. Deploy. Untuk tahap uji coba, tidak perlu environment variable (`STORAGE=memory`).
+3. Deploy. Untuk tahap uji coba di **Preview** (branch `dev`), tidak perlu environment variable: model dummy dan `STORAGE=memory` dipakai.
+
+> **Production menolak model dummy.** Jika `VERCEL_ENV=production` dan model yang dipakai adalah `parameter.json` (atau `versi_model` diawali `DUMMY`), `/api/score` menjawab "Konfigurasi model bermasalah, hubungi pengelola". Pasang `MODEL_JSON` **sebelum** merge ke `main`.
 
 > Mode `memory` **hanya untuk uji coba**. Di Vercel, data dan counter bisa ter-reset kapan saja karena server tidak bersifat permanen.
+
+### Memasang model asli (`MODEL_JSON`)
+1. Jalankan `npm run cek-model -- "<path>\parameter.asli.json"` sampai lolos (bagian 4).
+2. Buka `parameter.asli.min.txt`, pilih semua (Ctrl+A), lalu salin.
+3. Vercel → project → **Settings → Environment Variables → Add**: Key `MODEL_JSON`, Value = tempel, Environment: **Production** (centang juga **Preview** kalau ingin menguji model asli di branch `dev`). Simpan, sebaiknya sebagai *Sensitive*.
+4. **Deployments → … → Redeploy** deployment terbaru (env baru hanya berlaku setelah redeploy).
+5. Uji satu perhitungan. Footer PDF harus menampilkan `versi_model` asli. Jika muncul "Konfigurasi model bermasalah", buka **Logs** di Vercel: rinciannya tercatat di sana (tanpa data debitur).
+6. Hapus file `.min.txt` dari komputer setelah terpasang.
+7. Untuk mengganti model: ulangi langkah 1–4 dan naikkan `versi_model`.
+
+Jika `MODEL_JSON` ada tetapi bukan JSON valid atau gagal pengecekan, aplikasi **tidak** kembali ke dummy; `/api/score` menolak semua perhitungan sampai diperbaiki.
 
 ### Mengaktifkan database (Supabase)
 1. Buat project di supabase.com (pilih region **Singapore**).
@@ -172,7 +238,13 @@ npm test
 ### Opsional: realtime ke Excel SharePoint (Power Automate)
 1. Buat flow dengan trigger **When an HTTP request is received** (konektor Premium). Tambahkan kondisi header `x-crs-secret` = rahasia Anda, lalu action **Add a row into a table** ke Excel (data dalam format *Table*) di SharePoint.
 2. Isi `POWER_AUTOMATE_URL` dan `POWER_AUTOMATE_SECRET` di Vercel.
-3. Setiap baris dikirim dalam format datar: semua kolom log, ditambah `<KODE_VARIABEL>` (bin) dan `<KODE_VARIABEL>__skor`.
+3. Setiap baris dikirim sebagai JSON datar dengan **tepat 22 kolom** tabel `LogCRS` (lihat `KOLOM_LOG` di `lib/storage.js`). Semua data tambahan ada di kolom `detail` (teks JSON):
+   ```json
+   { "tanggal_acuan": "2026-12-08",
+     "input":   { "tanggal_lahir": "...", "plafond": 0, "...": "semua isian produk" },
+     "turunan": { "usia": 0, "...": "turunan produk" },
+     "skor":    [ { "kode": "USIA", "label": "Usia", "nilai": 0, "bin": "...", "skor": 0 } ] }
+   ```
 
 ### Kode akses (disarankan)
 Isi `KODE_AKSES` di Vercel. Form akan otomatis meminta kode ini, sehingga orang yang menemukan URL tanpa kode tidak bisa menghitung.
@@ -187,7 +259,7 @@ Aplikasi ini memproses **data pribadi** (nama, NIK, nomor HP) sehingga tunduk pa
 - Paket **Vercel Hobby (gratis) hanya untuk penggunaan pribadi non-komersial**. Untuk pemakaian operasional, gunakan paket Pro/Enterprise atau hosting yang disetujui IT.
 - Simpan `SUPABASE_SERVICE_ROLE_KEY` dan `POWER_AUTOMATE_URL` **hanya** di environment variable Vercel. Jangan menaruhnya di kode atau repo.
 - Tabel Supabase memakai RLS tanpa policy, sehingga hanya server yang bisa membaca dan menulis.
-- Repo GitHub harus **private** karena `parameter.json` berisi model.
+- Model asli **tidak** ada di repo; hanya di env `MODEL_JSON`. Repo tetap **private**.
 - Setelah masa darurat selesai, nonaktifkan deployment lalu arsipkan atau hapus data sesuai kebijakan retensi.
 
 ---
@@ -197,7 +269,7 @@ Aplikasi ini memproses **data pribadi** (nama, NIK, nomor HP) sehingga tunduk pa
 - Identitas RM diisi sendiri tanpa login, sehingga PN tidak diverifikasi ke sistem SDM.
 - Counter ke-n bisa diakali dengan memakai PN atau NIK yang berbeda. Hal ini bisa dideteksi dari log.
 - Mode `memory` tidak cocok untuk produksi.
-- Perubahan parameter membutuhkan commit ke GitHub (redeploy otomatis).
+- Perubahan model asli membutuhkan ubah env `MODEL_JSON` + Redeploy. Perubahan daftar pilihan dropdown membutuhkan commit `input.json` **dan** penyesuaian model asli.
 
 ---
 
@@ -206,3 +278,4 @@ Aplikasi ini memproses **data pribadi** (nama, NIK, nomor HP) sehingga tunduk pa
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | v0.1 | 8 Des 2026 | Build awal: 4 produk dengan parameter dummy, PDF, counter ke-n, storage memory/Supabase/Power Automate |
+| v0.2 | 8 Des 2026 | Form & model dipisah (`input.json` + `MODEL_JSON`); form A–E; Data Kredit; variabel turunan dihitung di server; bin pilihan bisa digabung; `cek-model`, `buat-template`; Production menolak model dummy/rusak; PDF tambah bagian Data Kredit; Power Automate tepat 22 kolom, data baru di `detail`; perbaikan `npm run dev` di Windows; model dummy `DUMMY-v0.2` |

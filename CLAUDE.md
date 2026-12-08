@@ -16,8 +16,12 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - Dependensi hanya `pdf-lib`. Jangan menambah dependensi tanpa alasan kuat.
 
 ## Struktur
-- `model/parameter.json` – parameter model (saat ini **DUMMY**). Variabel bertipe `pilihan` (dropdown) atau `angka` (bin `min ≤ nilai < max`, `null` = tanpa batas). Ada `skor_dasar` dan tabel `grade`.
-- `lib/model.js` – `publicConfig()` (TANPA skor), `hitungSkor()`, `cekParameter()`.
+- `model/input.json` – definisi form (TIDAK rahasia): isian, tipe, label, satuan, daftar pilihan dropdown (master), batas wajar, turunan, produk pemakai.
+- Model scoring (RAHASIA) – env `MODEL_JSON` di Vercel; kalau tidak ada, `model/parameter.json` (**DUMMY**, dibuat oleh `npm run buat-template`). Variabel punya `sumber` (id isian/turunan) dan tipe `pilihan` (bin `{pilihan:[...], skor}`, boleh gabung) atau `angka` (bin `min ≤ nilai < max`, `null` = tanpa batas). Ada `skor_dasar` dan tabel `grade`.
+- `model/parameter.template.json` – kerangka model rahasia (semua nilai `null`). Dibuat ulang oleh `npm run buat-template` setiap daftar pilihan berubah.
+- `lib/model.js` – `muatModel()`, `publicConfig()` (TANPA skor), `prosesIsian()` (validasi + turunan), `hitungSkor()`, `cekParameter()`.
+- `scripts/cek-model.js` – `npm run cek-model -- "<file di luar repo>"`: cek model asli, simulasi, tulis `.min.txt` untuk `MODEL_JSON`.
+- **Kamu tidak boleh menebak, mengisi, atau meminta** skor bin, batas bin, pengelompokan pilihan, skor_dasar, atau cut-off grade. Pemilik mengisinya sendiri di luar repo.
 - `lib/storage.js` – `STORAGE=memory|supabase`, plus mirror opsional ke Power Automate.
 - `lib/pdf.js` – PDF dibuat di server dengan pdf-lib (font Helvetica, A4).
 - `api/config.js` (GET), `api/score.js` (POST: validasi → skor → simpan → PDF base64).
@@ -29,8 +33,11 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - Grade: `min ≤ total < max`. Field: `grade`, `deskripsi`, `putusan`, `lanjut` (true = hijau, false = merah di PDF).
 - **Perhitungan ke-n** = jumlah perhitungan untuk kunci **PN RM + NIK + kode produk**. Semua percobaan disimpan, tidak ada yang ditimpa.
 - ID perhitungan: `CRS-<PRODUK>-<YYYYMMDD WIB>-<urut 6 digit>`, dicetak di PDF.
-- Validasi: semua wajib; NIK 16 digit; PN 4–12 digit; HP `08` + 10–13 digit; plafond > 0.
-- PDF berisi Data Pemrakarsa, Data Debitur (termasuk produk & plafond), Hasil (Total Score, Risk Grade, Deskripsi, Putusan, Perhitungan ke-n), pernyataan RM, dan footer versi model + ID.
+- Validasi: semua wajib; NIK 16 digit; PN 4–12 digit; HP `08` + 10–13 digit; batas `min`/`max` di `input.json`; tanggal tidak di masa depan; mulai bekerja setelah lahir; angsuran > 0.
+- Turunan (`usia`, `rasio_rpc`, `sisa_masa_produktif`, `lama_bekerja`) dihitung di SERVER dengan tanggal acuan WIB; browser hanya pratinjau.
+- `detail` log = `{ tanggal_acuan, input, turunan, skor: [{kode,label,nilai,bin,skor}] }`. Kolom tingkat atas tetap 22.
+- `MODEL_JSON` rusak → `/api/score` menolak (tanpa fallback dummy). Production (`VERCEL_ENV=production`) menolak model dummy / `versi_model` diawali `DUMMY`.
+- PDF berisi Data Pemrakarsa, Data Debitur (termasuk produk), Data Kredit (plafond, jangka waktu, suku bunga, angsuran), Hasil (Total Score, Risk Grade, Deskripsi, Putusan, Perhitungan ke-n), pernyataan RM, dan footer versi model + ID.
 
 ## Aturan keamanan (wajib)
 - **Skor bin, skor dasar, dan cut-off TIDAK BOLEH dikirim ke browser.** `npm test` mengecek hal ini.
@@ -50,7 +57,10 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - ✅ Flow tersimpan dan berjalan (run Succeeded), pemetaan 22 kolom sudah benar.
 - ⚠️ Excel belum terisi: Condition masih False. Dugaan: `POWER_AUTOMATE_SECRET` di Vercel tidak persis sama dengan nilai di Condition, atau belum Redeploy.
 - ⚠️ `STORAGE=memory`, sehingga counter ke-n dan nomor urut ID bisa ter-reset. Untuk counter yang akurat perlu Supabase (belum dipasang).
-- ⚠️ Parameter masih DUMMY; parameter asli akan diberikan pemilik model.
+- 🔧 v0.2 di branch `dev` (belum di-merge): form A–E, `input.json` + `MODEL_JSON`, turunan di server, `cek-model`.
+- ⚠️ Daftar pilihan 9 dropdown di `input.json` masih `ISI_PILIHAN`; menunggu pemilik. Setelah diisi: `npm run buat-template`.
+- ⚠️ Batas wajar isian di `input.json` masih usulan; menunggu konfirmasi pemilik.
+- ⚠️ Model asli belum dipasang (`MODEL_JSON` kosong). **Jangan merge `dev` ke `main` sebelum `MODEL_JSON` terpasang di Production**, karena Production akan menolak model dummy.
 - ⚠️ Vercel Hobby hanya untuk pemakaian non-komersial; IT/Kepatuhan belum dimintai persetujuan.
 
 ## Cara kerja yang diharapkan
