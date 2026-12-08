@@ -76,12 +76,12 @@ Total Score = skor_dasar + Σ skor bin terpilih      (dibulatkan 4 desimal, tamp
 
 | Produk | Variabel |
 |---|---|
-| KPP (10) | jenis_pekerjaan, tujuan_obyek, rasio_obyek_plafond, rasio_rpc, rekening_simpanan_bri, pendidikan_terakhir, status_perkawinan, usia\*, persentase_uang_muka\*, jumlah_anak_tanggungan\* |
-| PURNA (8) | jumlah_anak_tanggungan, kepemilikan_tempat_tinggal, plafond, rasio_rpc, status_perkawinan, sumber_utama, pendidikan_terakhir\*, usia\* |
-| PRAPURNA (9) | rasio_rpc, angsuran_usulan, usia, usia_mpp, status_perkawinan, tenor_bulan, pendidikan_terakhir\*, kepemilikan_tempat_tinggal\*, penguasaan_cash_flow\* |
-| KARYA (11) | rasio_rpc, sisa_masa_produktif, payroll_bri, plafond, penguasaan_cash_flow, lama_bekerja, status_perkawinan, usia, kepemilikan_tempat_tinggal, pendidikan_terakhir\*, lama_menetap\* |
+| KPP (10) | jenis_pekerjaan, tujuan_obyek, rasio_obyek_plafond, rasio_rpc, rekening_simpanan_bri, pendidikan_terakhir, status_perkawinan, usia*, persentase_uang_muka*, jumlah_anak_tanggungan* |
+| PURNA (8) | jumlah_anak_tanggungan, kepemilikan_tempat_tinggal, plafond, rasio_rpc, status_perkawinan, sumber_utama, pendidikan_terakhir*, usia* |
+| PRAPURNA (9) | rasio_rpc, angsuran_usulan, usia, usia_mpp, status_perkawinan, tenor_bulan, pendidikan_terakhir*, kepemilikan_tempat_tinggal*, penguasaan_cash_flow* |
+| KARYA (11) | rasio_rpc, sisa_masa_produktif, payroll_bri, plafond, penguasaan_cash_flow, lama_bekerja, status_perkawinan, usia, kepemilikan_tempat_tinggal, pendidikan_terakhir*, lama_menetap* |
 
-\* Skor 0 di scorecard saat ini (tercatat di log, tidak mengubah total). Isian lain di form yang tidak ada di daftar ini hanya dicatat di log.
+Isian lain di form yang tidak ada di daftar ini hanya dicatat di log.
 
 - **Risk Grade** ditentukan dari tabel grade dengan aturan **`min ≤ Total Score < max`**.
 - **Perhitungan ke-n** dihitung per **PN RM + NIK + Produk**. Nilainya bertambah setiap RM yang sama menghitung ulang debitur yang sama. Semua percobaan tetap tersimpan.
@@ -104,7 +104,7 @@ Sumber model: env `MODEL_JSON` kalau ada; kalau tidak, `model/parameter.json` (d
 ### Langkah
 1. **Isi daftar pilihan dropdown** di `model/input.json` (ganti `["ISI_PILIHAN"]`). Label pilihan tidak rahasia.
 2. Jalankan `npm run buat-template`. Template dan model dummy dibuat ulang sesuai daftar pilihan terbaru. Lalu `npm test`, commit, dan push ke `dev`.
-3. Salin `model/parameter.template.json` ke folder **di luar repo**, misalnya `C:\CRS-rahasia\parameter.asli.json`.
+3. Salin `model/parameter.template.json` ke folder **di luar repo**, misalnya `C:CRS-rahasiaparameter.asli.json`.
 4. Isi semua `null` dan `ISI_...`:
    ```jsonc
    { "kode": "KARYA", "nama": "BRIguna Karya", "versi_model": "v1.0", "tanggal_berlaku": "2026-12-10",
@@ -127,7 +127,7 @@ Sumber model: env `MODEL_JSON` kalau ada; kalau tidak, `model/parameter.json` (d
    - `versi_model` **tidak boleh** diawali `DUMMY`, karena Production akan menolaknya.
 5. Cek & buat versi minify:
    ```
-   npm run cek-model -- "C:\CRS-rahasia\parameter.asli.json"
+   npm run cek-model -- "C:CRS-rahasiaparameter.asli.json"
    ```
    Skrip mencetak semua masalah beserta lokasinya (mis. `KARYA.LAMA_BEKERJA bin ke-2: skor belum diisi`). Kalau lolos, skrip mensimulasikan bin pertama & terakhir tiap produk (total + grade saja) lalu menulis `parameter.asli.min.txt` di folder yang sama, beserta ukurannya (peringatan jika > 60.000 byte).
 6. Pasang di Vercel: lihat bagian 8 "Memasang model asli".
@@ -245,7 +245,7 @@ npm test
 > Mode `memory` **hanya untuk uji coba**. Di Vercel, data dan counter bisa ter-reset kapan saja karena server tidak bersifat permanen.
 
 ### Memasang model asli (`MODEL_JSON`)
-1. Jalankan `npm run cek-model -- "<path>\parameter.asli.json"` sampai lolos (bagian 4).
+1. Jalankan `npm run cek-model -- "<path>parameter.asli.json"` sampai lolos (bagian 4).
 2. Buka `parameter.asli.min.txt`, pilih semua (Ctrl+A), lalu salin.
 3. Vercel → project → **Settings → Environment Variables → Add**: Key `MODEL_JSON`, Value = tempel, Environment: **Production** (centang juga **Preview** kalau ingin menguji model asli di branch `dev`). Simpan, sebaiknya sebagai *Sensitive*.
 4. **Deployments → … → Redeploy** deployment terbaru (env baru hanya berlaku setelah redeploy).
