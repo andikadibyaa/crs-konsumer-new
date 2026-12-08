@@ -67,4 +67,4 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - Sebelum mengubah apa pun: baca file terkait, jalankan `npm test`.
 - Setelah mengubah: jalankan `npm test`, coba di `npm run dev`, dan cek PDF yang dihasilkan.
 - Setiap perubahan parameter model: naikkan `versi_model`. Setiap rilis: isi Changelog di README.
-- Commit kecil dan jelas, di branch `dev`. Jangan push langsung ke `main` tanpa diminta.
+- Commit kecil dan jelas, di branch `dev`. Setelah tiap perubahan selesai dan `npm test` lolos, **langsung push ke `dev`** tanpa bertanya (disetujui pemilik, 8 Des 2026) agar bisa dicek di alamat uji. Jangan push atau merge ke `main` tanpa diminta.
