@@ -1167,7 +1167,7 @@
     },
     {
       "kode": "KPP",
-      "nama": "KPP (KPR Perumahan)",
+      "nama": "KPP (Kredit Pemilikan Properti)",
       "versi_model": "DUMMY-v0.3",
       "tanggal_berlaku": "2026-12-08",
       "aktif": true,

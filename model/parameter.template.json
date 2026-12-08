@@ -1077,7 +1077,7 @@
     },
     {
       "kode": "KPP",
-      "nama": "KPP (KPR Perumahan)",
+      "nama": "KPP (Kredit Pemilikan Properti)",
       "versi_model": "ISI_VERSI_MODEL",
       "tanggal_berlaku": "ISI_YYYY-MM-DD",
       "aktif": true,

@@ -4,7 +4,7 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 
 ## Tentang proyek
 - Aplikasi web **darurat** untuk RM BRI menginput prakarsa kredit dan menghitung **Credit Risk Scoring (CRS)** saat BRISPOT tidak tersedia. Dipakai beberapa hari saja.
-- Produk: `PURNA` (BRIguna Purna), `PRAPURNA` (BRIguna Pra Purna), `KARYA` (BRIguna Karya), `KPP` (KPR Perumahan). Setiap produk punya model sendiri.
+- Produk: `PURNA` (BRIguna Purna), `PRAPURNA` (BRIguna Pra Purna), `KARYA` (BRIguna Karya), `KPP` (Kredit Pemilikan Properti). Setiap produk punya model sendiri.
 - Output: PDF yang meniru format "Credit Risk Scoring Produk Mikro" (Kupedes) milik bank. Semua input dan hasil harus tersimpan dan bisa diakses pemilik (log di Excel SharePoint).
 - Pengguna: RM di seluruh Indonesia, dari laptop maupun HP. Harus online.
 - Bahasa UI, pesan error, dan dokumentasi: **Bahasa Indonesia**.
@@ -17,6 +17,7 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 
 ## Struktur
 - Desain UI: profesional minimalis dengan aksen dinamis, mengikuti `template bri.pptx` (referensi, tidak di-commit): biru `#0657C3`, langit `#71C5E9`, toska `#19D3C5`; font Inter self-host (`public/fonts`). Logo/foto dari template belum dipakai.
+- UI: saran unit/cabang/wilayah hanya muncul setelah diketik; isian angka tidak bisa diketik di atas batas maksimal (termasuk RPC & tenor KPP). `scorecard*` = model asli, RAHASIA, di-ignore git.
 - `public/uker.json` – peta unit kerja/cabang/wilayah (publik), dibuat `npm run buat-uker` dari `map uker.csv` (tidak di-commit). Sumber memuat data lama+baru; unit dengan beberapa induk dipilih RM.
 - `model/input.json` – definisi form (TIDAK rahasia): isian, tipe, label, satuan, daftar pilihan dropdown (master), batas wajar, turunan, produk pemakai.
 - Model scoring (RAHASIA) – env `MODEL_JSON` di Vercel; kalau tidak ada, `model/parameter.json` (**DUMMY**, dibuat oleh `npm run buat-template`). Variabel punya `sumber` (id isian/turunan) dan tipe `pilihan` (bin `{pilihan:[...], skor}`, boleh gabung) atau `angka` (bin `min ≤ nilai < max`, `null` = tanpa batas). Ada `skor_dasar` dan tabel `grade`.

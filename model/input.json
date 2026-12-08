@@ -12,7 +12,7 @@
     { "kode": "PURNA", "nama": "BRIguna Purna" },
     { "kode": "PRAPURNA", "nama": "BRIguna Pra Purna" },
     { "kode": "KARYA", "nama": "BRIguna Karya" },
-    { "kode": "KPP", "nama": "KPP (KPR Perumahan)" }
+    { "kode": "KPP", "nama": "KPP (Kredit Pemilikan Properti)" }
   ],
   "isian": [
     { "id": "tanggal_lahir", "bagian": "debitur", "label": "Tanggal Lahir", "tipe": "tanggal" },

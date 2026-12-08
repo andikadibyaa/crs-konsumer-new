@@ -11,3 +11,5 @@ node_modules/
 map uker.csv
 # Referensi desain (jangan di-commit)
 template bri.pptx
+# Scorecard asli (RAHASIA) - jangan pernah di-commit
+scorecard*
