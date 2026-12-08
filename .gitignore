@@ -6,3 +6,6 @@ node_modules/
 # Model asli (RAHASIA) & hasil minify - jangan pernah di-commit
 *.asli.json
 *.min.txt
+
+# Sumber data unit kerja (yang dipakai aplikasi: public/uker.json)
+map uker.csv

@@ -48,6 +48,7 @@
 <main class="wrap">
   <h1>Credit Risk Scoring Produk Konsumer</h1>
 
+  <datalist id="dl_unit"></datalist><datalist id="dl_cabang"></datalist><datalist id="dl_wil"></datalist>
   <form id="form" novalidate>
     <section class="card hidden" id="aksesCard">
       <h2>Kode Akses</h2>
@@ -67,9 +68,9 @@
         <label class="f">Nama RM<input name="nama_rm" data-grp="pm" autocomplete="name"></label>
         <label class="f">PN RM<input name="pn_rm" data-grp="pm" inputmode="numeric"></label>
         <label class="f">Nomor HP RM<input name="hp_rm" data-grp="pm" inputmode="tel" placeholder="08xxxxxxxxxx"></label>
-        <label class="f">Nama Unit Kerja<input name="unit_kerja" data-grp="pm"></label>
-        <label class="f">Kantor Cabang<input name="kantor_cabang" data-grp="pm"></label>
-        <label class="f">Kantor Wilayah<input name="kantor_wilayah" data-grp="pm"></label>
+        <label class="f">Nama Unit Kerja<input name="unit_kerja" data-grp="pm" list="dl_unit" autocomplete="off" placeholder="Ketik kode atau nama unit"><span class="hint" id="unit_info"></span></label>
+        <label class="f">Kantor Cabang<input name="kantor_cabang" data-grp="pm" list="dl_cabang" autocomplete="off"></label>
+        <label class="f">Kantor Wilayah<input name="kantor_wilayah" data-grp="pm" list="dl_wil" autocomplete="off"></label>
       </div>
     </section>
 
@@ -80,7 +81,7 @@
         <label class="f">NIK Debitur<input name="nik" data-grp="db" inputmode="numeric" maxlength="16" placeholder="Wajib NIK 16 Digit"></label>
         <label class="f">CIF<input name="cif" data-grp="db"></label>
         <label class="f">Nomor HP Debitur<input name="hp_debitur" data-grp="db" inputmode="tel" placeholder="08xxxxxxxxxx"></label>
-        <label class="f">Kode Uker<input name="kode_uker" data-grp="db"></label>
+        <label class="f">Kode Uker<input name="kode_uker" data-grp="db"><span class="hint" id="kode_uker_info"></span></label>
       </div>
     </section>
 
@@ -353,6 +354,80 @@
       btn.disabled = false; btn.textContent = 'Unduh hasil (PDF)';
     }
   });
+
+  // ---------- Unit kerja ↔ kantor cabang ↔ kantor wilayah (public/uker.json) ----------
+  // Membantu pengisian saja; semua isian tetap boleh diketik manual.
+  (async () => {
+    let U;
+    try { U = await (await fetch('/uker.json')).json(); } catch { return; }
+    const inUnit = $('[name="unit_kerja"]'), inCab = $('[name="kantor_cabang"]'), inWil = $('[name="kantor_wilayah"]');
+    const inKode = $('[name="kode_uker"]');
+    const label = (kode, nama) => `${kode} -- ${nama}`;
+    const kodeDari = (v) => String(v).split(' -- ')[0].trim();
+    const cariUnit = (v) => { const k = /^\d{1,5}( -- |$)/.test(v.trim()) ? kodeDari(v).padStart(5, '0') : ''; return U.unit[k] ? k : ''; };
+    const cariCab = (v) => (U.cabang[kodeDari(v)] && v === label(kodeDari(v), U.cabang[kodeDari(v)]) ? kodeDari(v) : '');
+    const cariWil = (v) => (U.wilayah[kodeDari(v)] && v === label(kodeDari(v), U.wilayah[kodeDari(v)]) ? kodeDari(v) : '');
+    const opsi = (id, daftar) => { $(id).innerHTML = daftar.map((v) => `<option value="${esc(v)}"></option>`).join(''); };
+    const unik = (a) => [...new Set(a)].sort();
+    const semuaInduk = Object.values(U.unit).flatMap((u) => u[1]);
+
+    function daftarUnit() {
+      const q = inUnit.value.trim().toLowerCase(), c = cariCab(inCab.value);
+      if (q.length < 2 && !c) return opsi('#dl_unit', []);
+      const cocok = [];
+      for (const [k, [nama, induk]] of Object.entries(U.unit)) {
+        if (c && !induk.some((p) => p[0] === c)) continue;
+        if (!label(k, nama).toLowerCase().includes(q)) continue;
+        if (cocok.push(label(k, nama)) >= 50) break;
+      }
+      opsi('#dl_unit', cocok);
+    }
+    function daftarCabWil() {
+      const k = cariUnit(inUnit.value), c = cariCab(inCab.value), w = cariWil(inWil.value);
+      const induk = k ? U.unit[k][1] : semuaInduk;
+      opsi('#dl_cabang', unik(induk.filter((p) => k || !w || p[1] === w).map((p) => label(p[0], U.cabang[p[0]]))));
+      opsi('#dl_wil', unik(induk.filter((p) => !c || p[0] === c).map((p) => label(p[1], U.wilayah[p[1]]))));
+    }
+    function pilihUnit() {
+      const k = cariUnit(inUnit.value);
+      const info = $('#unit_info');
+      info.textContent = '';
+      if (!k) return;
+      const [nama, induk] = U.unit[k];
+      inUnit.value = label(k, nama);
+      const cab = unik(induk.map((p) => p[0])), wil = unik(induk.map((p) => p[1]));
+      inCab.value = cab.length === 1 ? label(cab[0], U.cabang[cab[0]]) : '';
+      inWil.value = wil.length === 1 ? label(wil[0], U.wilayah[wil[0]]) : '';
+      if (cab.length > 1) info.textContent = `Unit ini tercatat di ${cab.length} cabang. Pilih Kantor Cabang.`;
+      else if (wil.length > 1) info.textContent = 'Unit ini tercatat di beberapa wilayah. Pilih Kantor Wilayah.';
+      daftarCabWil();
+    }
+    function pilihCabang() {
+      const c = cariCab(inCab.value);
+      if (!c) return;
+      const k = cariUnit(inUnit.value);
+      const induk = (k ? U.unit[k][1] : semuaInduk).filter((p) => p[0] === c);
+      const wil = unik(induk.map((p) => p[1]));
+      if (wil.length === 1) inWil.value = label(wil[0], U.wilayah[wil[0]]);
+      else if (!wil.includes(cariWil(inWil.value))) inWil.value = '';
+    }
+    function infoKodeUker() {
+      const k = cariUnit(inKode.value);
+      $('#kode_uker_info').textContent = k ? U.unit[k][0] : '';
+    }
+
+    inUnit.addEventListener('input', () => {
+      // Pilihan dari daftar langsung diproses; ketikan biasa hanya memperbarui saran.
+      if (inUnit.value.includes(' -- ')) pilihUnit(); else { $('#unit_info').textContent = ''; daftarUnit(); }
+    });
+    inUnit.addEventListener('change', pilihUnit);
+    inUnit.addEventListener('focus', daftarUnit);
+    inCab.addEventListener('input', () => { pilihCabang(); daftarCabWil(); });
+    inWil.addEventListener('input', daftarCabWil);
+    inKode.addEventListener('input', infoKodeUker);
+    daftarCabWil();
+    infoKodeUker();
+  })();
 
   fetch('/api/config').then((r) => r.json()).then((cfg) => {
     CONFIG = cfg;

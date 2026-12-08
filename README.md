@@ -147,6 +147,8 @@ Sumber model: env `MODEL_JSON` kalau ada; kalau tidak, `model/parameter.json` (d
 | C. Data Kredit | Plafond yang Diusulkan, Jangka Waktu (bulan), Suku Bunga (% per tahun, hanya dicatat), Angsuran Sesuai Plafond yang Diusulkan, Gaji, Angsuran Eksisting, Gaji Bersih *(Otomatis = Gaji − Angsuran Eksisting)* |
 | D. Parameter Produk | Isian sesuai produk dari `input.json`, plus nilai turunan read-only "Otomatis" |
 
+**Unit kerja:** Nama Unit Kerja, Kantor Cabang, dan Kantor Wilayah saling terhubung lewat `public/uker.json` (ketik kode atau nama unit, cabang dan wilayah terisi). Isian tetap boleh diketik manual. Untuk memperbarui data: taruh `map uker.csv` (kolom `ket_kanca, ket_kanwil, ket_unit_kerja`) di folder proyek, jalankan `npm run buat-uker`, lalu commit `public/uker.json`.
+
 Isian bersama di bagian E didefinisikan sekali dan nilainya tetap saat RM berganti produk:
 
 | Isian | Produk |
@@ -299,4 +301,4 @@ Aplikasi ini memproses **data pribadi** (nama, NIK, nomor HP) sehingga tunduk pa
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | v0.1 | 8 Des 2026 | Build awal: 4 produk dengan parameter dummy, PDF, counter ke-n, storage memory/Supabase/Power Automate |
-| v0.2 | 8 Des 2026 | Form & model dipisah (`input.json` + `MODEL_JSON`); form A–E; Data Kredit; variabel turunan dihitung di server; bin pilihan bisa digabung; `cek-model`, `buat-template`; Production menolak model dummy/rusak; PDF tambah bagian Data Kredit; Power Automate tepat 22 kolom, data baru di `detail`; perbaikan `npm run dev` di Windows; daftar pilihan dropdown diisi; isian Segmen Profesi BRIGUNA & Status Karyawan (tidak diskor); pilihan produk dipindah ke paling atas; Kategori Penghasilan & batas tenor KPP; gaji kotor & angsuran eksisting (gaji bersih otomatis); DIR & RPC KPP; model dummy `DUMMY-v0.3` |
+| v0.2 | 8 Des 2026 | Form & model dipisah (`input.json` + `MODEL_JSON`); form A–E; Data Kredit; variabel turunan dihitung di server; bin pilihan bisa digabung; `cek-model`, `buat-template`; Production menolak model dummy/rusak; PDF tambah bagian Data Kredit; Power Automate tepat 22 kolom, data baru di `detail`; perbaikan `npm run dev` di Windows; daftar pilihan dropdown diisi; isian Segmen Profesi BRIGUNA & Status Karyawan (tidak diskor); pilihan produk dipindah ke paling atas; Kategori Penghasilan & batas tenor KPP; gaji kotor & angsuran eksisting (gaji bersih otomatis); isian unit kerja/cabang/wilayah saling terhubung; DIR & RPC KPP; model dummy `DUMMY-v0.3` |

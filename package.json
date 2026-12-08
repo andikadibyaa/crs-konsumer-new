@@ -8,7 +8,8 @@
     "dev": "node scripts/dev-server.js",
     "test": "node scripts/test.js",
     "cek-model": "node scripts/cek-model.js",
-    "buat-template": "node scripts/buat-template.js"
+    "buat-template": "node scripts/buat-template.js",
+    "buat-uker": "node scripts/buat-uker.js"
   },
   "engines": {
     "node": ">=18"

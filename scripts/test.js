@@ -148,6 +148,10 @@ const baris = barisPowerAutomate({ id_perhitungan: 'X', detail: { a: 1 }, ekstra
 eq(Object.keys(baris), KOLOM_LOG, 'Power Automate menerima tepat 22 kolom, urutan sama');
 eq(baris.detail, '{"a":1}', 'detail dikirim sebagai teks JSON');
 
+// ---------- Data unit kerja ----------
+const U = JSON.parse(readFileSync(new URL('../public/uker.json', import.meta.url), 'utf8'));
+ok(Object.values(U.unit).every(([nama, induk]) => nama && induk.length && induk.every(([c, w]) => U.cabang[c] && U.wilayah[w])), 'uker.json: setiap unit punya cabang & wilayah yang dikenal');
+
 // ---------- 7. Pengaman MODEL_JSON & production lewat /api/score ----------
 console.log('API');
 const { default: score } = await import('../api/score.js');

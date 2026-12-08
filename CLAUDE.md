@@ -16,6 +16,7 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - Dependensi hanya `pdf-lib`. Jangan menambah dependensi tanpa alasan kuat.
 
 ## Struktur
+- `public/uker.json` – peta unit kerja/cabang/wilayah (publik), dibuat `npm run buat-uker` dari `map uker.csv` (tidak di-commit). Sumber memuat data lama+baru; unit dengan beberapa induk dipilih RM.
 - `model/input.json` – definisi form (TIDAK rahasia): isian, tipe, label, satuan, daftar pilihan dropdown (master), batas wajar, turunan, produk pemakai.
 - Model scoring (RAHASIA) – env `MODEL_JSON` di Vercel; kalau tidak ada, `model/parameter.json` (**DUMMY**, dibuat oleh `npm run buat-template`). Variabel punya `sumber` (id isian/turunan) dan tipe `pilihan` (bin `{pilihan:[...], skor}`, boleh gabung) atau `angka` (bin `min ≤ nilai < max`, `null` = tanpa batas). Ada `skor_dasar` dan tabel `grade`.
 - `model/parameter.template.json` – kerangka model rahasia (semua nilai `null`). Dibuat ulang oleh `npm run buat-template` setiap daftar pilihan berubah.
@@ -56,7 +57,8 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - Code view flow di designer baru bersifat read-only. Perubahan flow dilakukan pemilik secara manual.
 
 ## Status saat ini (8 Des 2026)
-- ✅ Production di Vercel jalan; PDF berhasil diunduh; `KODE_AKSES` aktif.
+- ✅ Production di Vercel jalan; PDF berhasil diunduh.
+- Pemilik memutuskan `KODE_AKSES` dihapus (8 Des 2026) setelah diberi tahu risikonya; dilakukan pemilik di Vercel.
 - ✅ Flow tersimpan dan berjalan (run Succeeded), pemetaan 22 kolom sudah benar.
 - ⚠️ Excel belum terisi: Condition masih False. Dugaan: `POWER_AUTOMATE_SECRET` di Vercel tidak persis sama dengan nilai di Condition, atau belum Redeploy.
 - ⚠️ `STORAGE=memory`, sehingga counter ke-n dan nomor urut ID bisa ter-reset. Untuk counter yang akurat perlu Supabase (belum dipasang).
