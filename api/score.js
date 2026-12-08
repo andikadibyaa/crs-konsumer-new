@@ -19,7 +19,6 @@ function validasi(pm, db) {
   if (!/^\d{16}$/.test(s(db.nik))) e.push('NIK Debitur harus 16 digit angka.');
   wajib(db.cif, 'CIF');
   if (!/^08\d{8,11}$/.test(s(db.hp_debitur))) e.push('Nomor HP Debitur harus diawali 08 dan 10–13 digit.');
-  wajib(db.kode_uker, 'Kode Uker');
   for (const [k, v] of Object.entries({ ...pm, ...db })) if (s(v).length > 120) e.push(`Isian ${k} terlalu panjang.`);
   return e;
 }
@@ -55,7 +54,10 @@ export default async function handler(req, res) {
 
   const { hasil } = skor;
   const pemrakarsa = Object.fromEntries(['nama_rm', 'pn_rm', 'hp_rm', 'unit_kerja', 'kantor_cabang', 'kantor_wilayah'].map((k) => [k, s(pm[k])]));
-  const debitur = Object.fromEntries(['nama_debitur', 'nik', 'cif', 'hp_debitur', 'kode_uker'].map((k) => [k, s(db[k])]));
+  const debitur = Object.fromEntries(['nama_debitur', 'nik', 'cif', 'hp_debitur'].map((k) => [k, s(db[k])]));
+  // Kolom log kode_uker diisi dari kode di depan nama unit kerja pemrakarsa (kosong kalau diketik manual).
+  const kodeUnit = /^(\d{3,5})(?!\d)/.exec(pemrakarsa.unit_kerja);
+  debitur.kode_uker = kodeUnit ? kodeUnit[1].padStart(5, '0') : '';
 
   let saved;
   try {

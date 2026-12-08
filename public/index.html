@@ -230,7 +230,6 @@
         <label class="f">NIK Debitur<input name="nik" data-grp="db" inputmode="numeric" maxlength="16" placeholder="Wajib NIK 16 Digit"></label>
         <label class="f">CIF<input name="cif" data-grp="db"></label>
         <label class="f">Nomor HP Debitur<input name="hp_debitur" data-grp="db" inputmode="tel" placeholder="08xxxxxxxxxx"></label>
-        <label class="f">Kode Uker<input name="kode_uker" data-grp="db"><span class="hint" id="kode_uker_info"></span></label>
       </div>
     </section>
 
@@ -615,7 +614,7 @@
     let U;
     try { U = await (await fetch('/uker.json')).json(); } catch { return; }
     const inUnit = $('[name="unit_kerja"]'), inCab = $('[name="kantor_cabang"]'), inWil = $('[name="kantor_wilayah"]');
-    const inKode = $('[name="kode_uker"]'), info = $('#unit_info');
+    const info = $('#unit_info');
     const label = (kode, nama) => `${kode} -- ${nama}`;
     const kodeDari = (v) => String(v).split(' -- ')[0].trim();
     // Angka minimal 3 digit supaya ketikan setengah jadi tidak dianggap sebagai kode.
@@ -741,13 +740,10 @@
       if (wil.length === 1) inWil.value = label(wil[0], U.wilayah[wil[0]]);
       else if (!wil.includes(cariWil(inWil.value))) inWil.value = '';
     }
-    const infoKodeUker = () => { const k = cariUnit(inKode.value); $('#kode_uker_info').textContent = k ? U.unit[k][0] : ''; };
 
     inUnit.addEventListener('input', () => { if (memilih) pilihUnit(); else info.textContent = ''; });
     inUnit.addEventListener('change', () => { if (!memilih) pilihUnit(); });
     inCab.addEventListener('input', pilihCabang);
-    inKode.addEventListener('input', infoKodeUker);
-    infoKodeUker();
   })();
 
   fetch('/api/config').then((r) => r.json()).then((cfg) => {

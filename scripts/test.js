@@ -168,7 +168,7 @@ const panggil = async (body) => {
 const body = (kode_produk) => ({
   kode_produk, isian: dasar,
   pemrakarsa: { nama_rm: 'Uji', pn_rm: '123456', hp_rm: '081234567890', unit_kerja: 'U', kantor_cabang: 'C', kantor_wilayah: 'W' },
-  debitur: { nama_debitur: 'Debitur Uji', nik: '3171000000000001', cif: 'C1', hp_debitur: '081234567891', kode_uker: '0001' },
+  debitur: { nama_debitur: 'Debitur Uji', nik: '3171000000000001', cif: 'C1', hp_debitur: '081234567891' },
 });
 const errLama = console.error; const logErr = []; console.error = (...a) => logErr.push(a.join(' '));
 try {
