@@ -19,8 +19,8 @@
     { "id": "status_perkawinan", "bagian": "debitur", "label": "Status Perkawinan", "tipe": "pilihan", "pilihan": ["Janda/Duda", "Belum Kawin", "Kawin"] },
     { "id": "pendidikan_terakhir", "bagian": "debitur", "label": "Pendidikan Terakhir", "tipe": "pilihan", "pilihan": ["SDTT", "SD", "SMP", "SMA", "Diploma 1", "Diploma 2", "Diploma 3", "S1", "S2", "S3"] },
 
-    { "id": "plafond", "bagian": "kredit", "label": "Plafond yang Diusulkan", "tipe": "rupiah", "min": 1, "max": 20000000000 },
-    { "id": "tenor_bulan", "bagian": "kredit", "label": "Jangka Waktu", "tipe": "bulat", "satuan": "bulan", "min": 1, "max": 360 },
+    { "id": "plafond", "bagian": "kredit", "label": "Plafond yang Diusulkan", "tipe": "rupiah", "min": 1, "max": 20000000000, "max_produk": { "PURNA": 1000000000, "PRAPURNA": 1000000000, "KARYA": 1000000000 } },
+    { "id": "tenor_bulan", "bagian": "kredit", "label": "Jangka Waktu", "tipe": "bulat", "satuan": "bulan", "min": 1, "max": 360, "max_produk": { "PURNA": 180, "PRAPURNA": 180, "KARYA": 180 } },
     { "id": "suku_bunga", "bagian": "kredit", "label": "Suku Bunga", "tipe": "persen", "satuan": "% per tahun", "min": 0, "max": 30 },
     { "id": "angsuran_usulan", "bagian": "kredit", "label": "Angsuran Sesuai Plafond yang Diusulkan", "tipe": "rupiah", "min": 1, "max": 1000000000 },
     { "id": "pendapatan_kotor", "bagian": "kredit", "label": "Gaji", "tipe": "rupiah", "min": 1, "max": 1000000000 },

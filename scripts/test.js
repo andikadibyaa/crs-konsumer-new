@@ -108,7 +108,6 @@ for (const kerja of INPUT.isian.find((i) => i.id === 'jenis_pekerjaan').pilihan)
   const harus = /Professional|Wiraswasta/.test(kerja) ? 'Non Fixed Income' : 'Fixed Income';
   eq(prosesIsian('KPP', { ...dasar, jenis_pekerjaan: kerja, kategori_penghasilan: 'diabaikan' }, '2026-12-08').turunan.kategori_penghasilan, harus, `${kerja} = ${harus}`);
 }
-ok(!prosesIsian('KARYA', { ...dasar, tenor_bulan: '360' }, '2026-12-08').errors.length, 'batas tenor KPP tidak berlaku di produk lain');
 
 // DIR & Repayment Capacity (hanya KPP Fixed Income)
 const kpp = (ubah) => prosesIsian('KPP', { ...dasar, jenis_pekerjaan: 'KPR Perorangan PNS/BUMN', ...ubah }, '2026-12-08');
@@ -123,6 +122,12 @@ ok(!nf.errors.length && nf.turunan.repayment_capacity === undefined, 'Non Fixed 
 ok(!prosesIsian('PURNA', { ...dasar, angsuran_usulan: '9000000' }, '2026-12-08').errors.length, 'cek RPC tidak berlaku di BRIguna');
 
 eq(prosesIsian('PRAPURNA', dasar, '2026-12-08').turunan.angsuran_sesuai_plafond, 3000000, 'PRAPURNA: angsuran sesuai plafond = angsuran yang diisi');
+
+for (const p of ['PURNA', 'PRAPURNA', 'KARYA']) {
+  const e = (ubah) => prosesIsian(p, { ...dasar, ...ubah }, '2026-12-08').errors;
+  ok(!e({ plafond: '1000000000', tenor_bulan: '180' }).length && e({ plafond: '1000000001' }).length === 1 && e({ tenor_bulan: '181' }).length === 1, `${p}: plafond maks 1 miliar, tenor maks 180 bulan`);
+}
+eq(prosesIsian('KPP', { ...dasar, plafond: '2000000000', tenor_bulan: '240' }, '2026-12-08').errors, [], 'batas BRIguna tidak berlaku di KPP');
 
 // ---------- 5. Skor tiap produk ----------
 console.log('Skor (dummy)');

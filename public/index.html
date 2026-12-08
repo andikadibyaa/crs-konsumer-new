@@ -200,6 +200,11 @@
     const el = $('#tenor_info'), bt = CONFIG?.batas_tenor;
     if (!el) return;
     el.textContent = '';
+    const maksDari = (id) => $(`[data-isian="${id}"]`)?._def.max_produk?.[selProduk.value];
+    const maksPlafond = maksDari('plafond'), maksTenor = maksDari('tenor_bulan');
+    const info = $('#plafond_info');
+    if (info) info.textContent = maksPlafond ? `Maksimal Rp ${fmtAngka(maksPlafond, 0)}` : '';
+    if (maksTenor) el.textContent = `Maksimal ${maksTenor} bulan`;
     if (!bt?.produk.includes(selProduk.value) || t.usia === undefined) return;
     const a = bt.aturan.find((r) => Object.entries(r.jika).every(([k, v]) => (t[k] ?? nilaiIsian(k)) === v));
     if (a) el.textContent = `Maksimal ${Math.max(0, Math.min(a.tenor_maks_tahun, a.usia_pensiun - t.usia) * 12)} bulan`;
@@ -232,6 +237,7 @@
         lab.className = 'f';
         lab.innerHTML = judul(def) + kontrol(def) + (def.id === 'tanggal_lahir' ? '<span class="hint" id="usia_info"></span>' : '')
           + (def.id === 'tenor_bulan' ? '<span class="hint" id="tenor_info"></span>' : '')
+          + (def.id === 'plafond' ? '<span class="hint" id="plafond_info"></span>' : '')
           + (def.id === 'angsuran_usulan' ? `<span class="hint bad" id="rpc_${def.id}"></span>` : '')
           + (def.keterangan ? `<span class="sub" style="display:block;font-size:11px">${esc(def.keterangan)}</span>` : '');
         (def.bagian === 'debitur' ? deb : kred).appendChild(lab);

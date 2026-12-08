@@ -182,6 +182,7 @@ Isian bersama di bagian E didefinisikan sekali dan nilainya tetap saat RM bergan
 Validasi dilakukan di browser dan **diulang di server**:
 - Semua isian yang dipakai produk wajib diisi.
 - NIK 16 digit; PN 4–12 digit; HP diawali `08`, 10–13 digit.
+- BRIguna (Purna, Pra Purna, Karya): plafond maksimal Rp 1 miliar, jangka waktu maksimal 180 bulan.
 - Batas wajar tiap isian (`min`/`max` di `input.json`), misalnya plafond ≥ Rp 1, angsuran > 0, uang muka 0–100%, usia 18–80 tahun.
 - Tanggal tidak boleh di masa depan; Tanggal Mulai Bekerja harus setelah Tanggal Lahir.
 - Pilihan dropdown harus ada di daftar master.

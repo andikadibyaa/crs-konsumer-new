@@ -39,6 +39,7 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - Batas tenor KPP (`batas_tenor` di `input.json`): min(tenor maks, usia pensiun - usia). FI 25 th/65; NFI Professional 20 th/70; NFI Wiraswasta 20 th/65. Kategori Penghasilan otomatis: NFI = Professional & Wiraswasta, selain itu FI.
 - `pendapatan_bersih` ("Gaji Bersih") = pendapatan_kotor ("Gaji") - angsuran_eksisting (otomatis, dipakai scoring). Variabel PRAPURNA `angsuran_sesuai_plafond` = angsuran_usulan (dikonfirmasi pemilik; satu isian di form).
 - DIR & RPC hanya KPP Fixed Income: pendapatan bersih <15 jt 50%, 15-25 jt 55%, >25 jt 60%. RPC = DIR x pendapatan bersih; angsuran_usulan (label "Angsuran Sesuai Plafond yang Diusulkan") di atas RPC ditolak ("melebihi RPC"). Non Fixed Income tidak dihitung.
+- BRIguna (PURNA, PRAPURNA, KARYA): plafond maks Rp 1 miliar, tenor maks 180 bulan (`max_produk` di `input.json`).
 - `detail` log = `{ tanggal_acuan, input, turunan, skor: [{kode,label,nilai,bin,skor}] }`. Kolom tingkat atas tetap 22.
 - `MODEL_JSON` rusak → `/api/score` menolak (tanpa fallback dummy). Production (`VERCEL_ENV=production`) menolak model dummy / `versi_model` diawali `DUMMY`.
 - PDF berisi Data Pemrakarsa, Data Debitur (termasuk produk), Data Kredit (plafond, jangka waktu, suku bunga, angsuran), Hasil (Total Score, Risk Grade, Deskripsi, Putusan, Perhitungan ke-n), pernyataan RM, dan footer versi model + ID.
