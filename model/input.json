@@ -25,6 +25,9 @@
     { "id": "angsuran_usulan", "bagian": "kredit", "label": "Angsuran yang Diusulkan", "tipe": "rupiah", "min": 1, "max": 1000000000 },
     { "id": "pendapatan_bersih", "bagian": "kredit", "label": "Pendapatan / Gaji Bersih per Bulan", "tipe": "rupiah", "min": 1, "max": 1000000000 },
 
+    { "id": "segmen_profesi", "bagian": "produk", "label": "Segmen Profesi BRIGUNA", "tipe": "pilihan", "pilihan": ["TNI", "POLRI", "Pegawai BRI Group", "Pegawai Swasta", "Pegawai BUMN", "Pegawai BUMS", "Pegawai ASN", "Pegawai Honorer", "Pegawai PPPK", "Pensiunan", "Lainnya"], "produk": ["PURNA", "PRAPURNA", "KARYA"] },
+    { "id": "status_karyawan", "bagian": "produk", "label": "Status Karyawan", "tipe": "pilihan", "pilihan": ["Karyawan Tetap", "Karyawan Tidak Tetap"], "produk": ["PURNA", "PRAPURNA", "KARYA"] },
+
     { "id": "kepemilikan_tempat_tinggal", "bagian": "produk", "label": "Kepemilikan Tempat Tinggal", "tipe": "pilihan", "pilihan": ["Milik Sendiri", "Orang Tua/Mertua", "Rumah Dinas", "Sewa/Kontrak"], "produk": ["PURNA", "PRAPURNA", "KARYA"] },
     { "id": "jumlah_anak_tanggungan", "bagian": "produk", "label": "Jumlah Anak Tanggungan", "tipe": "bulat", "satuan": "orang", "min": 0, "max": 20, "produk": ["KPP", "PURNA"] },
     { "id": "penguasaan_cash_flow", "bagian": "produk", "label": "Penguasaan Cash Flow", "tipe": "pilihan", "pilihan": ["Pembayaran Sendiri", "Melalui Bendahara", "Autodebet BRI"], "produk": ["PRAPURNA", "KARYA"] },

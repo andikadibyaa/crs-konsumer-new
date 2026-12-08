@@ -60,6 +60,7 @@ eq(hitungUsia('2000-02-29', '2026-03-01'), 26, 'usia lahir 29 Feb, sudah 1 Mar')
 
 const opsi = (id) => INPUT.isian.find((i) => i.id === id).pilihan[0];
 const dasar = {
+  segmen_profesi: opsi('segmen_profesi'), status_karyawan: opsi('status_karyawan'),
   tanggal_lahir: '1985-12-09', status_perkawinan: opsi('status_perkawinan'), pendidikan_terakhir: opsi('pendidikan_terakhir'),
   plafond: '150000000', tenor_bulan: '60', suku_bunga: '9,5', angsuran_usulan: '3000000', pendapatan_bersih: '10000000',
   kepemilikan_tempat_tinggal: opsi('kepemilikan_tempat_tinggal'), jumlah_anak_tanggungan: '2', penguasaan_cash_flow: opsi('penguasaan_cash_flow'), usia_mpp: '56',
