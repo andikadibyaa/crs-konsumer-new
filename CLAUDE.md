@@ -68,7 +68,7 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - 🔧 v0.2 di branch `dev` (belum di-merge): form A–E, `input.json` + `MODEL_JSON`, turunan di server, `cek-model`.
 - ✅ Daftar pilihan 9 dropdown di `input.json` sudah diisi pemilik (dummy `DUMMY-v0.3`). Pengelompokan pilihan ke bin RAHASIA: hanya di model asli, jangan ditulis di repo.
 - ⚠️ Batas wajar isian di `input.json` masih usulan; menunggu konfirmasi pemilik.
-- ⚠️ Menunggu pemilik (9 Des): batas skor→rating KPP, Pra Purna, Karya (diisi di bagian akhir `scorecard.md`). Setelah itu jalankan `buat_model.py` di folder rahasia (di luar repo) lalu `npm run cek-model`. "BRIGUNA UMUM" = PRAPURNA.
+- ⚠️ Menunggu pemilik (9 Des): batas skor→rating KPP, Pra Purna, Karya (diisi di bagian akhir `scorecard.md`). Pemilik menjalankan `MULAI-PANTAU.bat` di folder rahasia (di luar repo); tiap `scorecard.md` disimpan, bagian grade dibaca otomatis, dicek dengan `cek-model`, lalu `parameter.asli.min.txt` ditulis ulang. Perubahan SKOR (bagian di atas "ISI DI SINI") tidak otomatis: `buat_model.py` dan sidik di `pantau.py` harus diperbarui. "BRIGUNA UMUM" = PRAPURNA.
 - ⚠️ Model asli belum dipasang (`MODEL_JSON` kosong). **Jangan merge `dev` ke `main` sebelum `MODEL_JSON` terpasang di Production**, karena Production akan menolak model dummy.
 - ⚠️ Vercel Hobby hanya untuk pemakaian non-komersial; IT/Kepatuhan belum dimintai persetujuan.
 
