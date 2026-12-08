@@ -66,6 +66,7 @@ Total Score = skor_dasar + Σ skor bin terpilih      (dibulatkan 4 desimal, tamp
 | `kategori_penghasilan` | Non Fixed Income jika Jenis Pekerjaan Professional/Wiraswasta; selain itu Fixed Income | KPP |
 | `pendapatan_bersih` | `pendapatan_kotor − angsuran_eksisting` | semua |
 | `dir_persen`, `repayment_capacity` | DIR sesuai tabel; RPC = DIR × pendapatan bersih | KPP Fixed Income |
+| `angsuran_sesuai_plafond` | sama dengan Angsuran Sesuai Plafond yang Diusulkan (tidak tampil di form) | PRAPURNA |
 | `usia` | Selisih tahun penuh dari `tanggal_lahir` ke tanggal acuan, dibulatkan ke bawah (belum ulang tahun → belum bertambah) | semua |
 | `rasio_rpc` | `pendapatan_bersih / angsuran_usulan` | KARYA |
 | `sisa_masa_produktif` | `usia_mpp − usia` (tahun, boleh negatif) | KARYA |
@@ -158,7 +159,6 @@ Isian bersama di bagian E didefinisikan sekali dan nilainya tetap saat RM bergan
 | Jenis Pekerjaan, Tujuan/Jenis Obyek, Harga Properti, Rekening Simpanan BRI, Persentase Uang Muka | KPP |
 | Kategori Penghasilan *(Otomatis dari Jenis Pekerjaan; menentukan batas tenor, tidak ikut skor)* | KPP |
 | Sumber Utama | PURNA |
-| Angsuran Sesuai Jumlah Plafond yang Diusulkan | PRAPURNA |
 | Payroll BRI, Tanggal Mulai Bekerja, Lama Menetap | KARYA |
 
 **Batas tenor KPP** (`batas_tenor` di `input.json`): yang lebih dulu tercapai antara tenor maksimal dan (usia pensiun − usia sekarang).

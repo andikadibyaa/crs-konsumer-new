@@ -65,7 +65,7 @@ const dasar = {
   plafond: '150000000', tenor_bulan: '60', suku_bunga: '9,5', angsuran_usulan: '3000000', pendapatan_kotor: '12000000', angsuran_eksisting: '2000000',
   kepemilikan_tempat_tinggal: opsi('kepemilikan_tempat_tinggal'), jumlah_anak_tanggungan: '2', penguasaan_cash_flow: opsi('penguasaan_cash_flow'), usia_mpp: '56',
   jenis_pekerjaan: opsi('jenis_pekerjaan'), tujuan_obyek: opsi('tujuan_obyek'), harga_properti: '500000000', rekening_simpanan_bri: opsi('rekening_simpanan_bri'),
-  persentase_uang_muka: '20', sumber_utama: opsi('sumber_utama'), angsuran_sesuai_plafond: '3200000', payroll_bri: opsi('payroll_bri'),
+  persentase_uang_muka: '20', sumber_utama: opsi('sumber_utama'), payroll_bri: opsi('payroll_bri'),
   tanggal_mulai_bekerja: '2025-12-31', lama_menetap: '4,5',
 };
 const k = prosesIsian('KARYA', dasar, '2026-12-08');
@@ -121,6 +121,8 @@ ok(kpp({ angsuran_eksisting: '12000000' }).errors.some((e) => e.includes('lebih 
 const nf = kpp({ jenis_pekerjaan: 'KPR Perorangan Wiraswasta', angsuran_usulan: '9000000' });
 ok(!nf.errors.length && nf.turunan.repayment_capacity === undefined, 'Non Fixed Income tidak dihitung/dibatasi RPC');
 ok(!prosesIsian('PURNA', { ...dasar, angsuran_usulan: '9000000' }, '2026-12-08').errors.length, 'cek RPC tidak berlaku di BRIguna');
+
+eq(prosesIsian('PRAPURNA', dasar, '2026-12-08').turunan.angsuran_sesuai_plafond, 3000000, 'PRAPURNA: angsuran sesuai plafond = angsuran yang diisi');
 
 // ---------- 5. Skor tiap produk ----------
 console.log('Skor (dummy)');

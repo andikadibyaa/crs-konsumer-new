@@ -397,7 +397,7 @@
         },
         {
           "kode": "ANGSURAN_SESUAI_PLAFOND",
-          "label": "Angsuran Sesuai Jumlah Plafond yang Diusulkan",
+          "label": "Angsuran Sesuai Plafond yang Diusulkan",
           "sumber": "angsuran_sesuai_plafond",
           "tipe": "angka",
           "bins": [
