@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit Risk Scoring Produk Konsumer</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161d2b; --panel2:#0f1522; --line:#26324a; --text:#e6edf6; --muted:#8b98ad;
+    --accent:#5aa9ff; --btn:#0b5bd3; --btn2:#0a4fb8; --ok:#3fb26f; --bad:#f26464; --focus:#3d8bfd;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--text);font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+  .wrap{max-width:920px;margin:0 auto;padding:20px 16px 48px}
+  h1{color:var(--accent);font-size:22px;margin:4px 0 16px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+  .card h2{font-size:15px;margin:0 0 12px}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 14px}
+  label.f{display:block;color:var(--muted);font-size:12.5px}
+  input,select{width:100%;margin-top:4px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:9px 10px;font:inherit;min-height:38px}
+  input:focus,select:focus{outline:2px solid var(--focus);outline-offset:-1px;border-color:transparent}
+  input::placeholder{color:#59657a}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+  .row:first-child{border-top:0}
+  .row .lbl{font-weight:600;font-size:13px}
+  .row .sub{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
+  .row input,.row select{margin-top:0}
+  .note{color:var(--muted);font-size:12.5px;margin:0 0 12px}
+  button{background:var(--btn);color:#fff;border:0;border-radius:6px;padding:11px 18px;font:600 14px/1 inherit;cursor:pointer;min-height:42px}
+  button:hover{background:var(--btn2)} button:disabled{opacity:.6;cursor:wait}
+  .errs{background:#3a1818;border:1px solid #6b2a2a;color:#ffd5d5;border-radius:8px;padding:10px 14px;margin:0 0 12px}
+  .errs ul{margin:4px 0 0 18px;padding:0}
+  .res{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px}
+  .res dt{color:var(--muted)} .res dd{margin:0;font-weight:600}
+  .ok{color:var(--ok)} .bad{color:var(--bad)}
+  .hidden{display:none}
+  .muted{color:var(--muted);font-size:12px;margin-top:10px}
+  @media (max-width:720px){ .grid{grid-template-columns:1fr 1fr} }
+  @media (max-width:480px){ .grid{grid-template-columns:1fr} .row{grid-template-columns:1fr;gap:6px} h1{font-size:19px} }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <h1>Credit Risk Scoring Produk Konsumer</h1>
+
+  <form id="form" novalidate>
+    <section class="card hidden" id="aksesCard">
+      <h2>Kode Akses</h2>
+      <label class="f">Kode akses dari pengelola aplikasi
+        <input id="kode_akses" type="password" autocomplete="off">
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>Data Pemrakarsa</h2>
+      <div class="grid">
+        <label class="f">Nama RM<input name="nama_rm" data-grp="pm" autocomplete="name"></label>
+        <label class="f">PN RM<input name="pn_rm" data-grp="pm" inputmode="numeric"></label>
+        <label class="f">Nomor HP RM<input name="hp_rm" data-grp="pm" inputmode="tel" placeholder="08xxxxxxxxxx"></label>
+        <label class="f">Nama Unit Kerja<input name="unit_kerja" data-grp="pm"></label>
+        <label class="f">Kantor Cabang<input name="kantor_cabang" data-grp="pm"></label>
+        <label class="f">Kantor Wilayah<input name="kantor_wilayah" data-grp="pm"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Data Debitur</h2>
+      <div class="grid">
+        <label class="f">Nama Debitur<input name="nama_debitur" data-grp="db"></label>
+        <label class="f">NIK Debitur<input name="nik" data-grp="db" inputmode="numeric" maxlength="16" placeholder="Wajib NIK 16 Digit"></label>
+        <label class="f">CIF<input name="cif" data-grp="db"></label>
+        <label class="f">Nomor HP Debitur<input name="hp_debitur" data-grp="db" inputmode="tel" placeholder="08xxxxxxxxxx"></label>
+        <label class="f">Kode Uker<input name="kode_uker" data-grp="db"></label>
+        <label class="f">Produk Pinjaman<select id="produk"></select></label>
+        <label class="f">Plafond Pinjaman (Rp)<input name="plafond" data-grp="db" data-rupiah inputmode="numeric" placeholder="Rp 0"></label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Parameter Scoring</h2>
+      <div id="params"><p class="note">Memuat parameter…</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Hasil simulasi</h2>
+      <div id="errs" class="errs hidden"></div>
+      <dl id="res" class="res hidden"></dl>
+      <p class="note">Semua isian wajib diisi. Lengkapi isian di atas, lalu unduh hasilnya dalam bentuk PDF.</p>
+      <button type="submit" id="btn">Unduh hasil (PDF)</button>
+      <p class="muted">Setiap klik dicatat sebagai satu perhitungan. Data pemrakarsa diingat di perangkat ini.</p>
+    </section>
+  </form>
+</main>
+
+<script>
+(() => {
+  const $ = (s, el = document) => el.querySelector(s);
+  const form = $('#form'), selProduk = $('#produk'), params = $('#params');
+  const btn = $('#btn'), errsEl = $('#errs'), resEl = $('#res');
+  let CONFIG = null;
+
+  const fmtRp = (d) => d ? 'Rp ' + Number(d).toLocaleString('id-ID') : '';
+  const digits = (v) => String(v || '').replace(/\D/g, '');
+  const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function bindRupiah(el) {
+    el.addEventListener('input', () => { el.value = fmtRp(digits(el.value)); });
+  }
+  document.querySelectorAll('[data-rupiah]').forEach(bindRupiah);
+  document.querySelectorAll('[inputmode="numeric"]:not([data-rupiah]),[inputmode="tel"]').forEach((el) =>
+    el.addEventListener('input', () => { el.value = digits(el.value); }));
+
+  // Ingat data pemrakarsa di perangkat ini (opsional, aman jika storage tidak tersedia)
+  const KEY = 'crs_pemrakarsa';
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    document.querySelectorAll('[data-grp="pm"]').forEach((el) => { if (saved[el.name]) el.value = saved[el.name]; });
+  } catch {}
+
+  function renderParams() {
+    const p = CONFIG.produk.find((x) => x.kode === selProduk.value);
+    params.innerHTML = '';
+    p.variabel.forEach((v) => {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const id = 'v_' + v.kode;
+      const sub = v.keterangan ? `<span class="sub">${esc(v.keterangan)}</span>` : '';
+      let ctrl;
+      if (v.tipe === 'pilihan') {
+        ctrl = `<select id="${id}" data-var="${esc(v.kode)}"><option value="">Pilih</option>${v.pilihan.map((o) => `<option>${esc(o)}</option>`).join('')}</select>`;
+      } else if (v.format === 'rupiah') {
+        ctrl = `<input id="${id}" data-var="${esc(v.kode)}" data-num="rupiah" inputmode="numeric" placeholder="Rp 0">`;
+      } else {
+        ctrl = `<input id="${id}" data-var="${esc(v.kode)}" data-num="1" inputmode="decimal" placeholder="0">`;
+      }
+      row.innerHTML = `<label class="lbl" for="${id}">${esc(v.label)}${sub}</label>${ctrl}`;
+      params.appendChild(row);
+    });
+    params.querySelectorAll('[data-num="rupiah"]').forEach(bindRupiah);
+    params.querySelectorAll('[data-num="1"]').forEach((el) =>
+      el.addEventListener('input', () => { el.value = el.value.replace(/[^\d.,]/g, ''); }));
+    resEl.classList.add('hidden');
+  }
+
+  function showErrors(list) {
+    errsEl.innerHTML = '<strong>Periksa kembali isian:</strong><ul>' + list.map((e) => `<li>${esc(e)}</li>`).join('') + '</ul>';
+    errsEl.classList.remove('hidden');
+    errsEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function collect() {
+    const pm = {}, db = {}, par = {};
+    document.querySelectorAll('[data-grp="pm"]').forEach((el) => pm[el.name] = el.value.trim());
+    document.querySelectorAll('[data-grp="db"]').forEach((el) => db[el.name] = el.hasAttribute('data-rupiah') ? digits(el.value) : el.value.trim());
+    params.querySelectorAll('[data-var]').forEach((el) => {
+      let v = el.value.trim();
+      if (el.dataset.num === 'rupiah') v = digits(v);
+      else if (el.dataset.num) v = v.replace(',', '.');
+      par[el.dataset.var] = v;
+    });
+    return { pm, db, par };
+  }
+
+  function downloadPdf(b64, name) {
+    const bin = atob(b64), bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+    const a = document.createElement('a');
+    a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    errsEl.classList.add('hidden');
+    const { pm, db, par } = collect();
+
+    const local = [];
+    if (Object.values(pm).some((v) => !v) || Object.values(db).some((v) => !v)) local.push('Semua isian Data Pemrakarsa dan Data Debitur wajib diisi.');
+    if (db.nik && db.nik.length !== 16) local.push('NIK Debitur harus 16 digit.');
+    if (Object.values(par).some((v) => v === '')) local.push('Semua parameter scoring wajib diisi.');
+    if (CONFIG.butuh_kode_akses && !$('#kode_akses').value) local.push('Kode akses wajib diisi.');
+    if (local.length) return showErrors(local);
+
+    btn.disabled = true; btn.textContent = 'Menghitung…';
+    try {
+      const r = await fetch('/api/score', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kode_akses: $('#kode_akses').value, kode_produk: selProduk.value, pemrakarsa: pm, debitur: db, parameter: par }),
+      });
+      const data = await r.json().catch(() => ({ ok: false, errors: ['Server tidak merespons dengan benar.'] }));
+      if (!data.ok) return showErrors(data.errors || ['Terjadi kesalahan.']);
+
+      try { localStorage.setItem(KEY, JSON.stringify(pm)); } catch {}
+      const h = data.hasil;
+      resEl.innerHTML = `
+        <dt>ID</dt><dd>${esc(data.id_perhitungan)}</dd>
+        <dt>Total Score</dt><dd>${esc(h.total_score)}</dd>
+        <dt>Risk Grade</dt><dd>${esc(h.risk_grade)}</dd>
+        <dt>Deskripsi Risiko</dt><dd>${esc(h.deskripsi_risiko)}</dd>
+        <dt>Hasil Putusan</dt><dd class="${h.lanjut ? 'ok' : 'bad'}">${esc(h.hasil_putusan)}</dd>
+        <dt>Perhitungan</dt><dd>ke-${esc(data.perhitungan_ke)}</dd>`;
+      resEl.classList.remove('hidden');
+      downloadPdf(data.pdf_base64, data.nama_file);
+    } catch (err) {
+      showErrors(['Tidak dapat terhubung ke server. Periksa koneksi internet lalu coba lagi.']);
+    } finally {
+      btn.disabled = false; btn.textContent = 'Unduh hasil (PDF)';
+    }
+  });
+
+  fetch('/api/config').then((r) => r.json()).then((cfg) => {
+    CONFIG = cfg;
+    if (cfg.butuh_kode_akses) $('#aksesCard').classList.remove('hidden');
+    selProduk.innerHTML = cfg.produk.map((p) => `<option value="${esc(p.kode)}">${esc(p.nama)}</option>`).join('');
+    selProduk.addEventListener('change', renderParams);
+    renderParams();
+  }).catch(() => { params.innerHTML = '<p class="note bad">Gagal memuat parameter. Muat ulang halaman.</p>'; });
+})();
+</script>
+</body>
+</html>

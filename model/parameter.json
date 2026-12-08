@@ -1,0 +1,180 @@
+{
+  "_catatan": "PARAMETER DUMMY UNTUK TESTING – ganti dengan parameter model asli. tipe 'pilihan' = dropdown; tipe 'angka' = RM mengetik angka, sistem mencari bin dengan min <= nilai < max (null = tanpa batas).",
+  "produk": [
+    {
+      "kode": "PURNA",
+      "nama": "BRIguna Purna",
+      "versi_model": "DUMMY-v0.1",
+      "tanggal_berlaku": "2026-12-08",
+      "aktif": true,
+      "skor_dasar": 10,
+      "variabel": [
+        { "kode": "SUMBER_PENSIUN", "label": "Lembaga pembayar pensiun", "tipe": "pilihan", "bins": [
+          { "label": "Taspen", "skor": 15.25 },
+          { "label": "Asabri", "skor": 13.1 },
+          { "label": "Dapen BUMN", "skor": 9.4 },
+          { "label": "Lainnya", "skor": 4.2 }
+        ]},
+        { "kode": "USIA", "label": "Usia", "keterangan": "tahun", "tipe": "angka", "bins": [
+          { "label": "< 60", "min": null, "max": 60, "skor": 14.8 },
+          { "label": "60 – 64", "min": 60, "max": 65, "skor": 11.35 },
+          { "label": "65 – 69", "min": 65, "max": 70, "skor": 7.9 },
+          { "label": ">= 70", "min": 70, "max": null, "skor": 3.15 }
+        ]},
+        { "kode": "MANFAAT_PENSIUN", "label": "Manfaat pensiun per bulan", "keterangan": "Rp", "tipe": "angka", "format": "rupiah", "bins": [
+          { "label": "< 3 jt", "min": null, "max": 3000000, "skor": 4.6 },
+          { "label": "3 – 5 jt", "min": 3000000, "max": 5000000, "skor": 9.2 },
+          { "label": ">= 5 jt", "min": 5000000, "max": null, "skor": 13.7 }
+        ]},
+        { "kode": "DSR", "label": "Debt Service Ratio", "keterangan": "%", "tipe": "angka", "bins": [
+          { "label": "< 50%", "min": null, "max": 50, "skor": 14.418 },
+          { "label": "50% – 70%", "min": 50, "max": 70, "skor": 9.05 },
+          { "label": ">= 70%", "min": 70, "max": null, "skor": 2.3 }
+        ]},
+        { "kode": "TEMPAT_TINGGAL", "label": "Kepemilikan tempat tinggal", "tipe": "pilihan", "bins": [
+          { "label": "Milik sendiri", "skor": 10.5 },
+          { "label": "Milik keluarga", "skor": 7.25 },
+          { "label": "Sewa / kontrak", "skor": 3.8 }
+        ]}
+      ],
+      "grade": [
+        { "min": null, "max": 35, "grade": "9", "deskripsi": "Risiko sangat tinggi", "putusan": "Tidak Dapat Diproses", "lanjut": false },
+        { "min": 35, "max": 45, "grade": "8", "deskripsi": "Risiko tinggi", "putusan": "Tidak Dapat Diproses", "lanjut": false },
+        { "min": 45, "max": 55, "grade": "7", "deskripsi": "Risiko di atas rata-rata", "putusan": "Tidak Dapat Diproses", "lanjut": false },
+        { "min": 55, "max": 62, "grade": "6", "deskripsi": "Risiko marginal", "putusan": "Dapat Diproses Lebih Lanjut", "lanjut": true },
+        { "min": 62, "max": 70, "grade": "5", "deskripsi": "Risiko sedang", "putusan": "Dapat Diproses Lebih Lanjut", "lanjut": true },
+        { "min": 70, "max": null, "grade": "4", "deskripsi": "Risiko rendah", "putusan": "Dapat Diproses Lebih Lanjut", "lanjut": true }
+      ]
+    },
+    {
+      "kode": "PRAPURNA",
+      "nama": "BRIguna Pra Purna",
+      "versi_model": "DUMMY-v0.1",
+      "tanggal_berlaku": "2026-12-08",
+      "aktif": true,
+      "skor_dasar": 8,
+      "variabel": [
+        { "kode": "STATUS_PEGAWAI", "label": "Status kepegawaian", "tipe": "pilihan", "bins": [
+          { "label": "PNS", "skor": 16.2 },
+          { "label": "TNI / Polri", "skor": 15.1 },
+          { "label": "Pegawai BUMN / BUMD", "skor": 11.75 }
+        ]},
+        { "kode": "SISA_MASA_KERJA", "label": "Sisa masa kerja sampai pensiun", "keterangan": "bulan", "tipe": "angka", "bins": [
+          { "label": "< 12", "min": null, "max": 12, "skor": 6.4 },
+          { "label": "12 – 23", "min": 12, "max": 24, "skor": 10.15 },
+          { "label": ">= 24", "min": 24, "max": null, "skor": 13.9 }
+        ]},
+        { "kode": "GAJI", "label": "Gaji / penghasilan bersih per bulan", "keterangan": "Rp", "tipe": "angka", "format": "rupiah", "bins": [
+          { "label": "< 5 jt", "min": null, "max": 5000000, "skor": 5.3 },
+          { "label": "5 – 10 jt", "min": 5000000, "max": 10000000, "skor": 10.6 },
+          { "label": ">= 10 jt", "min": 10000000, "max": null, "skor": 15.45 }
+        ]},
+        { "kode": "PAYROLL_BRI", "label": "Gaji dibayarkan melalui BRI", "tipe": "pilihan", "bins": [
+          { "label": "Ya", "skor": 14.3 },
+          { "label": "Tidak", "skor": 5.1 }
+        ]},
+        { "kode": "STATUS_KAWIN", "label": "Status perkawinan", "tipe": "pilihan", "bins": [
+          { "label": "Menikah", "skor": 9.8 },
+          { "label": "Belum menikah", "skor": 7.2 },
+          { "label": "Cerai", "skor": 5.05 }
+        ]}
+      ],
+      "grade": [
+        { "min": null, "max": 40, "grade": "8", "deskripsi": "Risiko tinggi", "putusan": "Tidak Dapat Diproses", "lanjut": false },
+        { "min": 40, "max": 55, "grade": "7", "deskripsi": "Risiko di atas rata-rata", "putusan": "Tidak Dapat Diproses", "lanjut": false },
+        { "min": 55, "max": 65, "grade": "6", "deskripsi": "Risiko marginal", "putusan": "Dapat Diproses Lebih Lanjut", "lanjut": true },
+        { "min": 65, "max": null, "grade": "4", "deskripsi": "Risiko rendah", "putusan": "Dapat Diproses Lebih Lanjut", "lanjut": true }
+      ]
+    },
+    {
+      "kode": "KARYA",
+      "nama": "BRIguna Karya",
+      "versi_model": "DUMMY-v0.1",
+      "tanggal_berlaku": "2026-12-08",
+      "aktif": true,
+      "skor_dasar": 5,
+      "variabel": [
+        { "kode": "JENIS_INSTANSI", "label": "Jenis instansi pemberi kerja", "tipe": "pilihan", "bins": [
+          { "label": "Pemerintah (PNS / TNI / Polri)", "skor": 17.4 },
+          { "label": "BUMN / BUMD", "skor": 14.65 },
+          { "label": "Swasta – kerja sama payroll BRI", "skor": 10.2 },
+          { "label": "Swasta – lainnya", "skor": 4.9 }
+        ]},
+        { "kode": "MASA_KERJA", "label": "Masa kerja", "keterangan": "tahun", "tipe": "angka", "bins": [
+          { "label": "< 2", "min": null, "max": 2, "skor": 3.7 },
+          { "label": "2 – 4", "min": 2, "max": 5, "skor": 8.25 },
+          { "label": ">= 5", "min": 5, "max": null, "skor": 12.6 }
+        ]},
+        { "kode": "GAJI", "label": "Gaji / penghasilan bersih per bulan", "keterangan": "Rp", "tipe": "angka", "format": "rupiah", "bins": [
+          { "label": "< 5 jt", "min": null, "max": 5000000, "skor": 4.8 },
+          { "label": "5 – 10 jt", "min": 5000000, "max": 10000000, "skor": 9.9 },
+          { "label": ">= 10 jt", "min": 10000000, "max": null, "skor": 14.15 }
+        ]},
+        { "kode": "DSR", "label": "Debt Service Ratio", "keterangan": "%", "tipe": "angka", "bins": [
+          { "label": "< 40%", "min": null, "max": 40, "skor": 13.2 },
+          { "label": "40% – 60%", "min": 40, "max": 60, "skor": 8.6 },
+          { "label": ">= 60%", "min": 60, "max": null, "skor": 2.95 }
+        ]},
+        { "kode": "USIA", "label": "Usia", "keterangan": "tahun", "tipe": "angka", "bins": [
+          { "label": "< 25", "min": null, "max": 25, "skor": 4.1 },
+          { "label": "25 – 39", "min": 25, "max": 40, "skor": 10.35 },
+          { "label": "40 – 49", "min": 40, "max": 50, "skor": 9.1 },
+          { "label": ">= 50", "min": 50, "max": null, "skor": 5.6 }
+        ]},
+        { "kode": "TEMPAT_TINGGAL", "label": "Kepemilikan tempat tinggal", "tipe": "pilihan", "bins": [
+          { "label": "Milik sendiri", "skor": 9.95 },
+          { "label": "Milik keluarga", "skor": 6.7 },
+          { "label": "Sewa / kontrak / kos", "skor": 3.4 }
+        ]}
+      ],
+      "grade": [
+        { "min": null, "max": 35, "grade": "9", "deskripsi": "Risiko sangat tinggi", "putusan": "Tidak Dapat Diproses", "lanjut": false },
+        { "min": 35, "max": 48, "grade": "7", "deskripsi": "Risiko di atas rata-rata", "putusan": "Tidak Dapat Diproses", "lanjut": false },
+        { "min": 48, "max": 60, "grade": "6", "deskripsi": "Risiko marginal", "putusan": "Dapat Diproses Lebih Lanjut", "lanjut": true },
+        { "min": 60, "max": 70, "grade": "5", "deskripsi": "Risiko sedang", "putusan": "Dapat Diproses Lebih Lanjut", "lanjut": true },
+        { "min": 70, "max": null, "grade": "3", "deskripsi": "Risiko rendah", "putusan": "Dapat Diproses Lebih Lanjut", "lanjut": true }
+      ]
+    },
+    {
+      "kode": "KPP",
+      "nama": "KPP (KPR Perumahan)",
+      "versi_model": "DUMMY-v0.1",
+      "tanggal_berlaku": "2026-12-08",
+      "aktif": true,
+      "skor_dasar": 6,
+      "variabel": [
+        { "kode": "JENIS_PEKERJAAN", "label": "Jenis pekerjaan", "tipe": "pilihan", "bins": [
+          { "label": "Pegawai tetap", "skor": 15.3 },
+          { "label": "Profesional", "skor": 12.4 },
+          { "label": "Wiraswasta", "skor": 7.65 }
+        ]},
+        { "kode": "LTV", "label": "Loan to Value", "keterangan": "%", "tipe": "angka", "bins": [
+          { "label": "< 70%", "min": null, "max": 70, "skor": 14.9 },
+          { "label": "70% – 84%", "min": 70, "max": 85, "skor": 10.1 },
+          { "label": ">= 85%", "min": 85, "max": null, "skor": 4.35 }
+        ]},
+        { "kode": "JENIS_PROPERTI", "label": "Jenis properti", "tipe": "pilihan", "bins": [
+          { "label": "Rumah tapak – primary (developer kerja sama)", "skor": 12.8 },
+          { "label": "Rumah tapak – secondary", "skor": 9.45 },
+          { "label": "Apartemen / rusun", "skor": 6.2 }
+        ]},
+        { "kode": "DSR", "label": "Debt Service Ratio", "keterangan": "%", "tipe": "angka", "bins": [
+          { "label": "< 35%", "min": null, "max": 35, "skor": 13.6 },
+          { "label": "35% – 49%", "min": 35, "max": 50, "skor": 9.2 },
+          { "label": ">= 50%", "min": 50, "max": null, "skor": 3.1 }
+        ]},
+        { "kode": "JANGKA_WAKTU", "label": "Jangka waktu", "keterangan": "bulan", "tipe": "angka", "bins": [
+          { "label": "<= 120", "min": null, "max": 121, "skor": 11.7 },
+          { "label": "121 – 180", "min": 121, "max": 181, "skor": 8.8 },
+          { "label": "> 180", "min": 181, "max": null, "skor": 5.25 }
+        ]}
+      ],
+      "grade": [
+        { "min": null, "max": 40, "grade": "8", "deskripsi": "Risiko tinggi", "putusan": "Tidak Dapat Diproses", "lanjut": false },
+        { "min": 40, "max": 52, "grade": "7", "deskripsi": "Risiko di atas rata-rata", "putusan": "Tidak Dapat Diproses", "lanjut": false },
+        { "min": 52, "max": 62, "grade": "6", "deskripsi": "Risiko marginal", "putusan": "Dapat Diproses Lebih Lanjut", "lanjut": true },
+        { "min": 62, "max": null, "grade": "4", "deskripsi": "Risiko rendah", "putusan": "Dapat Diproses Lebih Lanjut", "lanjut": true }
+      ]
+    }
+  ]
+}
