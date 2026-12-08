@@ -62,7 +62,7 @@ const opsi = (id) => INPUT.isian.find((i) => i.id === id).pilihan[0];
 const dasar = {
   segmen_profesi: opsi('segmen_profesi'), status_karyawan: opsi('status_karyawan'),
   tanggal_lahir: '1985-12-09', status_perkawinan: opsi('status_perkawinan'), pendidikan_terakhir: opsi('pendidikan_terakhir'),
-  plafond: '150000000', tenor_bulan: '60', suku_bunga: '9,5', angsuran_usulan: '3000000', pendapatan_bersih: '10000000',
+  plafond: '150000000', tenor_bulan: '60', suku_bunga: '9,5', angsuran_usulan: '3000000', pendapatan_kotor: '12000000', angsuran_eksisting: '2000000', debt_to_ebitda: '1,5',
   kepemilikan_tempat_tinggal: opsi('kepemilikan_tempat_tinggal'), jumlah_anak_tanggungan: '2', penguasaan_cash_flow: opsi('penguasaan_cash_flow'), usia_mpp: '56',
   jenis_pekerjaan: opsi('jenis_pekerjaan'), tujuan_obyek: opsi('tujuan_obyek'), harga_properti: '500000000', rekening_simpanan_bri: opsi('rekening_simpanan_bri'),
   persentase_uang_muka: '20', sumber_utama: opsi('sumber_utama'), angsuran_sesuai_plafond: '3200000', payroll_bri: opsi('payroll_bri'),
@@ -70,11 +70,11 @@ const dasar = {
 };
 const k = prosesIsian('KARYA', dasar, '2026-12-08');
 eq(k.errors, [], 'isian KARYA valid');
-eq(k.turunan, { usia: 40, rasio_rpc: 3.3333, sisa_masa_produktif: 16, lama_bekerja: 1 }, 'turunan KARYA (usia belum ulang tahun, lama bekerja lintas tahun)');
+eq(k.turunan, { usia: 40, pendapatan_bersih: 10000000, rasio_rpc: 3.3333, sisa_masa_produktif: 16, lama_bekerja: 1 }, 'turunan KARYA (usia belum ulang tahun, lama bekerja lintas tahun)');
 eq(prosesIsian('KARYA', dasar, '2026-12-09').turunan.usia, 41, 'usia bertambah tepat di hari ulang tahun');
 eq(prosesIsian('KARYA', { ...dasar, tanggal_mulai_bekerja: '2026-01-01' }, '2026-12-08').turunan.lama_bekerja, 0, 'lama bekerja tahun yang sama = 0');
 eq(prosesIsian('KARYA', { ...dasar, usia_mpp: '45', tanggal_lahir: '1970-01-01' }, '2026-12-08').turunan.sisa_masa_produktif, -11, 'sisa masa produktif boleh negatif');
-eq(Object.keys(prosesIsian('KPP', dasar, '2026-12-08').turunan), ['usia', 'kategori_penghasilan'], 'turunan KPP: usia dan kategori penghasilan');
+eq(Object.keys(prosesIsian('KPP', dasar, '2026-12-08').turunan), ['usia', 'pendapatan_bersih', 'kategori_penghasilan', 'dir_persen', 'repayment_capacity'], 'turunan KPP');
 eq(prosesIsian('KARYA', dasar, '2026-12-08').nilai.suku_bunga, 9.5, 'suku bunga desimal dengan koma');
 
 // ---------- 4. Validasi ----------
@@ -109,6 +109,21 @@ for (const kerja of INPUT.isian.find((i) => i.id === 'jenis_pekerjaan').pilihan)
   eq(prosesIsian('KPP', { ...dasar, jenis_pekerjaan: kerja, kategori_penghasilan: 'diabaikan' }, '2026-12-08').turunan.kategori_penghasilan, harus, `${kerja} = ${harus}`);
 }
 ok(!prosesIsian('KARYA', { ...dasar, tenor_bulan: '360' }, '2026-12-08').errors.length, 'batas tenor KPP tidak berlaku di produk lain');
+
+// DIR & Repayment Capacity (KPP)
+const kpp = (ubah) => prosesIsian('KPP', { ...dasar, ...ubah }, '2026-12-08');
+const fi = (bersih) => kpp({ jenis_pekerjaan: 'KPR Perorangan PNS/BUMN', pendapatan_kotor: String(bersih + 2000000) }).turunan.dir_persen;
+eq([fi(14999999), fi(15000000), fi(25000000), fi(25000001)], [50, 55, 55, 60], 'DIR Fixed Income di batas 15 jt dan 25 jt');
+const nfi = (x) => kpp({ debt_to_ebitda: x }).turunan.dir_persen;
+eq([nfi('1,99'), nfi('2'), nfi('3'), nfi('3,01')], [60, 55, 55, 50], 'DIR Non Fixed Income di batas 2 dan 3 kali');
+eq(kpp({}).turunan.repayment_capacity, 6000000, 'RPC = 60% x (12 jt - 2 jt)');
+eq(kpp({ angsuran_usulan: '6000000' }).errors, [], 'angsuran sama dengan RPC diterima');
+ok(kpp({ angsuran_usulan: '6000001' }).errors.some((e) => e.includes('melebihi RPC')), 'angsuran diusulkan di atas RPC ditolak');
+ok(kpp({ angsuran_sesuai_plafond: '6000001' }).errors.some((e) => e.includes('melebihi RPC')), 'angsuran sesuai plafond di atas RPC ditolak');
+ok(kpp({ angsuran_eksisting: '12000000' }).errors.some((e) => e.includes('lebih kecil dari')), 'angsuran eksisting >= gaji kotor ditolak');
+ok(kpp({ debt_to_ebitda: '' }).errors.some((e) => e.includes('Debt to EBITDA wajib')), 'Debt to EBITDA wajib untuk Non Fixed Income');
+eq(kpp({ jenis_pekerjaan: 'KPR Perorangan PNS/BUMN', debt_to_ebitda: '' }).errors, [], 'Debt to EBITDA tidak diminta untuk Fixed Income');
+ok(!prosesIsian('PURNA', { ...dasar, angsuran_usulan: '9000000' }, '2026-12-08').errors.length, 'cek RPC tidak berlaku di BRIguna');
 
 // ---------- 5. Skor tiap produk ----------
 console.log('Skor (dummy)');

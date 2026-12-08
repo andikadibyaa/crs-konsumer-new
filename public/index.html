@@ -38,6 +38,7 @@
   input[readonly]{background:transparent;border-style:dashed;color:var(--accent);font-weight:600}
   .tag{display:inline-block;font-size:10.5px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:0 5px;margin-left:6px;font-weight:400}
   input[type=date]{color-scheme:dark}
+  .hint.bad{color:var(--bad);font-weight:600}
   .muted{color:var(--muted);font-size:12px;margin-top:10px}
   @media (max-width:720px){ .grid{grid-template-columns:1fr 1fr} }
   @media (max-width:480px){ .grid{grid-template-columns:1fr} .row{grid-template-columns:1fr;gap:6px} h1{font-size:19px} }
@@ -156,24 +157,45 @@
   function hitungTurunan() {
     const t = {}, acuan = hariIniWIB();
     const lahir = nilaiIsian('tanggal_lahir'), mulai = nilaiIsian('tanggal_mulai_bekerja');
-    const pend = nilaiIsian('pendapatan_bersih'), ang = nilaiIsian('angsuran_usulan'), mpp = nilaiIsian('usia_mpp');
+    const kotor = nilaiIsian('pendapatan_kotor'), lama = nilaiIsian('angsuran_eksisting'), ang = nilaiIsian('angsuran_usulan'), mpp = nilaiIsian('usia_mpp');
     if (tglValid(lahir) && lahir <= acuan) t.usia = usia(lahir, acuan);
-    if (pend !== null && ang > 0) t.rasio_rpc = pend / ang;
+    if (kotor !== null && lama !== null) t.pendapatan_bersih = kotor - lama;
+    if (t.pendapatan_bersih > 0 && ang > 0) t.rasio_rpc = t.pendapatan_bersih / ang;
     if (mpp !== null && t.usia !== undefined) t.sisa_masa_produktif = mpp - t.usia;
     if (tglValid(mulai) && mulai <= acuan) t.lama_bekerja = Number(acuan.slice(0, 4)) - Number(mulai.slice(0, 4));
     const kerja = nilaiIsian('jenis_pekerjaan');
     const nfi = CONFIG?.turunan.find((x) => x.id === 'kategori_penghasilan')?.nfi;
     if (kerja && nfi) t.kategori_penghasilan = nfi.includes(kerja) ? 'Non Fixed Income' : 'Fixed Income';
+    const d = CONFIG?.dir.produk.includes(selProduk.value) && CONFIG.dir.aturan[t.kategori_penghasilan];
+    if (d && t.pendapatan_bersih > 0) {
+      const x = d.dasar === 'pendapatan_bersih' ? t.pendapatan_bersih : nilaiIsian(d.dasar);
+      if (x !== null && Number.isFinite(x)) {
+        t.dir_persen = d.persen[x < d.bawah ? 0 : x <= d.atas ? 1 : 2];
+        t.repayment_capacity = Math.floor((t.pendapatan_bersih * t.dir_persen) / 100);
+      }
+    }
     return t;
+  }
+  const syaratOk = (def) => !def.jika || Object.entries(def.jika).every(([k, v]) => v.includes(nilaiIsian(k)));
+  function tampilRpc(t) {
+    for (const id of ['angsuran_usulan', 'angsuran_sesuai_plafond']) {
+      const el = $(`#rpc_${id}`), v = nilaiIsian(id);
+      if (el) el.textContent = t.repayment_capacity !== undefined && v > t.repayment_capacity ? `Melebihi RPC (maksimal Rp ${fmtAngka(t.repayment_capacity, 0)})` : '';
+    }
+    $$('#isian-produk [data-isian]').forEach((el) => {
+      if (!el._def.jika) return;
+      el.closest('.row').classList.toggle('hidden', !(el._def.produk.includes(selProduk.value) && syaratOk(el._def)));
+    });
   }
   function tampilTurunan() {
     const t = hitungTurunan();
     const info = $('#usia_info');
     if (info) info.textContent = t.usia !== undefined ? `Usia: ${t.usia} tahun` : '';
     tampilBatasTenor(t);
+    tampilRpc(t);
     $$('[data-turunan]').forEach((el) => {
       const id = el.dataset.turunan, v = t[id];
-      el.value = typeof v === 'string' ? v : v === undefined || !Number.isFinite(v) ? '' : `${fmtAngka(v, id === 'rasio_rpc' ? 2 : 0)} ${el._def.satuan || ''}`.trim();
+      el.value = typeof v === 'string' ? v : v === undefined || !Number.isFinite(v) ? '' : el._def.tipe === 'rupiah' ? `Rp ${fmtAngka(v, 0)}` : `${fmtAngka(v, id === 'rasio_rpc' ? 2 : 0)} ${el._def.satuan || ''}`.trim();
     });
   }
 
@@ -214,10 +236,18 @@
         lab.className = 'f';
         lab.innerHTML = judul(def) + kontrol(def) + (def.id === 'tanggal_lahir' ? '<span class="hint" id="usia_info"></span>' : '')
           + (def.id === 'tenor_bulan' ? '<span class="hint" id="tenor_info"></span>' : '')
+          + (def.id === 'angsuran_usulan' || def.id === 'angsuran_sesuai_plafond' ? `<span class="hint bad" id="rpc_${def.id}"></span>` : '')
           + (def.keterangan ? `<span class="sub" style="display:block;font-size:11px">${esc(def.keterangan)}</span>` : '');
         (def.bagian === 'debitur' ? deb : kred).appendChild(lab);
       }
       $(`[data-isian="${def.id}"]`)._def = def;
+    }
+    for (const def of CONFIG.turunan.filter((t) => t.tampil === 'kredit')) {
+      const lab = document.createElement('label');
+      lab.className = 'f';
+      lab.innerHTML = `${esc(def.label)}<span class="tag">Otomatis</span><input data-turunan="${esc(def.id)}" readonly tabindex="-1" placeholder="–">`;
+      kred.appendChild(lab);
+      $(`[data-turunan="${def.id}"]`)._def = def;
     }
     for (const def of CONFIG.turunan.filter((t) => t.tampil === 'produk')) {
       const row = document.createElement('div');
@@ -268,6 +298,7 @@
     const p = CONFIG.produk.find((x) => x.kode === selProduk.value);
     for (const id of p ? p.isian : []) {
       const el = $(`[data-isian="${id}"]`);
+      if (!syaratOk(el._def)) continue;
       let v = el.value.trim();
       if (el._def.tipe === 'rupiah') v = digits(v);
       else if (el._def.tipe === 'persen' || el._def.tipe === 'angka') v = v.replace(',', '.');
@@ -297,6 +328,7 @@
     if (!selProduk.value) local.push('Produk Pinjaman wajib dipilih.');
     const kosong = Object.entries(isian).filter(([, v]) => v === '').map(([id]) => $(`[data-isian="${id}"]`)._def.label);
     if (kosong.length) local.push('Wajib diisi: ' + kosong.join(', ') + '.');
+    $$('.hint.bad').forEach((el) => { if (el.textContent) local.push(`${$(`[data-isian="${el.id.slice(4)}"]`)._def.label}: ${el.textContent}.`); });
     if (CONFIG.butuh_kode_akses && !$('#kode_akses').value) local.push('Kode akses wajib diisi.');
     if (local.length) return showErrors(local);
 
