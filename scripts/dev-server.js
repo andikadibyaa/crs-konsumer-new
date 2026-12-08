@@ -2,7 +2,7 @@
 import http from 'node:http';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = process.env.PORT || 3000;
@@ -13,7 +13,7 @@ http.createServer(async (req, res) => {
   try {
     if (url.pathname.startsWith('/api/')) {
       const name = url.pathname.slice(5).replace(/[^a-z0-9_-]/gi, '');
-      const mod = await import(path.join(root, 'api', `${name}.js`));
+      const mod = await import(pathToFileURL(path.join(root, 'api', `${name}.js`)).href);
       return await mod.default(req, res);
     }
     const file = url.pathname === '/' ? 'index.html' : url.pathname.slice(1);
