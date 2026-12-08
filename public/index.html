@@ -31,65 +31,122 @@
   .hiasan.c{width:70px;height:70px;right:2%;bottom:18px;border-width:5px;border-radius:20px;animation-delay:-6s}
   @keyframes apung{0%,100%{translate:0 0;rotate:0deg}50%{translate:-8px 12px;rotate:8deg}}
 
-  /* Progres pengisian */
-  .progres{position:sticky;top:8px;z-index:20;margin:-44px 0 16px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:12px;padding:10px 16px;box-shadow:0 8px 24px rgba(4,62,140,.12);display:flex;align-items:center;gap:14px}
-  .progres .jalur{flex:1;height:6px;background:#E6EEF8;border-radius:99px;overflow:hidden}
-  .progres .isi{height:100%;width:0;background:linear-gradient(90deg,var(--biru),var(--langit),var(--toska));border-radius:99px;transition:width .45s cubic-bezier(.2,.8,.2,1)}
-  .progres span{font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+  /* Latar area formulir: cahaya lembut + titik halus */
+  body{background:
+    radial-gradient(720px 460px at 0% 380px,rgba(113,197,233,.22),transparent 70%),
+    radial-gradient(760px 520px at 100% 820px,rgba(25,211,197,.14),transparent 70%),
+    radial-gradient(760px 520px at 0% 1500px,rgba(6,87,195,.09),transparent 70%),
+    radial-gradient(rgba(6,87,195,.09) 1px,transparent 1.5px) 0 0/22px 22px,
+    var(--bg)}
+
+  /* Progres pengisian + penanda langkah */
+  .progres{position:sticky;top:8px;z-index:20;margin:-44px 0 20px;background:rgba(255,255,255,.93);backdrop-filter:blur(10px);border:1px solid #fff;border-radius:16px;padding:10px 14px 12px;box-shadow:0 14px 34px rgba(4,62,140,.16)}
+  .langkah{display:flex;justify-content:space-between;gap:4px;margin:0 0 9px;padding:0;list-style:none}
+  .langkah a{display:flex;align-items:center;gap:7px;padding:4px 10px 4px 4px;border-radius:99px;text-decoration:none;color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap;transition:background .2s,color .2s}
+  .langkah a i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#E8F0FB;color:var(--biru);font-style:normal;font-size:11px;font-weight:700;transition:background .25s,color .25s,transform .25s}
+  .langkah a:hover{background:#EEF5FF;color:var(--biru-tua)}
+  .langkah a.aktif{background:#E6F0FD;color:var(--biru-tua)}
+  .langkah a.aktif i{background:var(--biru);color:#fff}
+  .langkah a.selesai i{background:var(--toska);color:#05302C;transform:scale(1.08)}
+  .langkah a.selesai i::before{content:"\2713"}
+  .langkah a.selesai i span{display:none}
+  .meter{display:flex;align-items:center;gap:12px}
+  .meter .jalur{flex:1;height:7px;background:#E6EEF8;border-radius:99px;overflow:hidden}
+  .meter .isi{height:100%;width:0;background:linear-gradient(90deg,var(--biru),var(--langit),var(--toska),var(--langit));background-size:220% 100%;border-radius:99px;transition:width .45s cubic-bezier(.2,.8,.2,1);animation:alir 3.5s linear infinite}
+  @keyframes alir{to{background-position:-220% 0}}
+  .meter span{font-size:12px;font-weight:700;color:var(--biru-tua);white-space:nowrap;font-variant-numeric:tabular-nums}
 
   /* Kartu */
   form{counter-reset:bagian}
-  .card{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;margin-bottom:16px;box-shadow:0 1px 2px rgba(16,35,63,.04);transition:border-color .2s,box-shadow .2s}
-  .card:focus-within{border-color:var(--langit);box-shadow:0 10px 30px rgba(6,87,195,.10)}
-  .card::before{content:"";position:absolute;left:-1px;top:20px;width:4px;height:24px;border-radius:0 4px 4px 0;background:var(--biru);transition:height .25s,background .25s}
-  .card:focus-within::before{height:44px;background:linear-gradient(var(--biru),var(--toska))}
-  .card h2{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:650;letter-spacing:-.01em;margin:0 0 16px}
-  .card h2::before{counter-increment:bagian;content:counter(bagian);display:grid;place-items:center;width:24px;height:24px;border-radius:8px;background:#E8F1FD;color:var(--biru);font-size:12px;font-weight:700;transition:background .25s,color .25s,transform .25s}
-  .card.lengkap h2::before{content:"\2713";background:var(--toska);color:#05302C;transform:scale(1.08)}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 14px}
+  .card{position:relative;scroll-margin-top:100px;background:var(--panel);border:1px solid #E3EBF7;border-radius:22px;padding:24px;margin-bottom:20px;box-shadow:0 2px 4px rgba(16,35,63,.03),0 14px 36px -18px rgba(4,62,140,.22);transition:border-color .25s,box-shadow .25s;animation:naik .55s cubic-bezier(.2,.8,.2,1) backwards}
+  .card:nth-of-type(3){animation-delay:.08s} .card:nth-of-type(4){animation-delay:.16s} .card:nth-of-type(n+5){animation-delay:.24s}
+  @keyframes naik{from{opacity:0;translate:0 18px}}
+  .card::before{content:"";position:absolute;left:28px;right:28px;top:-1px;height:3px;border-radius:0 0 6px 6px;background:linear-gradient(90deg,var(--biru),var(--langit),var(--toska));transform:scaleX(.12);transform-origin:left;transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+  .card:focus-within{border-color:#A9D6F2;box-shadow:0 2px 4px rgba(16,35,63,.03),0 22px 48px -18px rgba(6,87,195,.32)}
+  .card:focus-within::before,.card.lengkap::before{transform:scaleX(1)}
+
+  .kepala{display:flex;align-items:center;gap:14px;margin:0 0 20px}
+  .ikon{flex:none;display:grid;place-items:center;width:46px;height:46px;border-radius:15px;color:#fff;background:linear-gradient(135deg,var(--biru),#2E8BE8 60%,var(--langit));box-shadow:0 8px 18px -6px rgba(6,87,195,.55);transition:background .3s,transform .3s}
+  .ikon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  .card:focus-within .ikon{transform:rotate(-6deg) scale(1.06)}
+  .card.lengkap .ikon{background:linear-gradient(135deg,#0FB5A8,var(--toska));box-shadow:0 8px 18px -6px rgba(15,181,168,.6)}
+  .kepala h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.015em;line-height:1.3}
+  .kepala p{margin:1px 0 0;color:var(--muted);font-size:12.5px}
+  .status{margin-left:auto;flex:none;font-size:11.5px;font-weight:700;color:var(--biru);background:#EAF2FD;border-radius:99px;padding:4px 11px;font-variant-numeric:tabular-nums}
+  .status:empty{display:none}
+  .card.lengkap .status{background:#DDF8F4;color:#06655C}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 14px}
+
+  /* Kartu pilihan produk */
+  .produk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  .produk-opsi{position:relative;display:block;cursor:pointer}
+  .produk-opsi input{position:absolute;opacity:0;width:1px;height:1px;min-height:0;margin:0;padding:0}
+  .produk-isi{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:4px;height:100%;padding:16px 14px;border:1.5px solid #E0E9F6;border-radius:18px;background:linear-gradient(160deg,#fff,#F4F8FE);transition:transform .22s,box-shadow .22s,border-color .22s}
+  .produk-isi::after{content:"";position:absolute;right:-26px;bottom:-30px;width:76px;height:76px;border:7px solid var(--langit);border-radius:22px;rotate:16deg;opacity:.18;transition:rotate .35s,opacity .35s,scale .35s}
+  .produk-isi svg{width:30px;height:30px;margin-bottom:8px;fill:none;stroke:var(--biru);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+  .produk-isi b{font-size:14px;font-weight:700;letter-spacing:-.01em;line-height:1.3}
+  .produk-isi small{color:var(--muted);font-size:11.5px;line-height:1.4}
+  .produk-opsi:hover .produk-isi{transform:translateY(-4px);border-color:var(--langit);box-shadow:0 18px 28px -16px rgba(6,87,195,.45)}
+  .produk-opsi:hover .produk-isi::after{rotate:34deg;scale:1.15;opacity:.35}
+  .produk-opsi input:focus-visible + .produk-isi{outline:3px solid var(--langit);outline-offset:2px}
+  .produk-opsi input:checked + .produk-isi{border-color:transparent;background:linear-gradient(140deg,var(--biru-tua),var(--biru) 55%,#1583E8);color:#fff;box-shadow:0 18px 30px -14px rgba(6,87,195,.7);transform:translateY(-4px)}
+  .produk-opsi input:checked + .produk-isi svg{stroke:#fff}
+  .produk-opsi input:checked + .produk-isi small{color:#CFE4FF}
+  .produk-opsi input:checked + .produk-isi::after{border-color:var(--toska);opacity:.65;rotate:34deg;scale:1.15}
 
   /* Isian */
-  label.f{display:block;color:var(--muted);font-size:12.5px;font-weight:500}
-  input,select{width:100%;margin-top:5px;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;font-weight:400;min-height:42px;transition:border-color .15s,box-shadow .15s}
-  input:hover,select:hover{border-color:#B8CBE6}
-  input:focus,select:focus{outline:0;border-color:var(--biru);box-shadow:0 0 0 3px rgba(113,197,233,.4)}
-  input::placeholder{color:#8493AA}
+  label.f{display:block;color:#31456A;font-size:12.5px;font-weight:600}
+  input,select{width:100%;margin-top:6px;background-color:#F5F8FD;color:var(--text);border:1.5px solid #E2EAF6;border-radius:12px;padding:10px 13px;font:inherit;font-weight:500;min-height:46px;transition:border-color .18s,box-shadow .18s,background-color .18s}
+  select{appearance:none;-webkit-appearance:none;padding-right:38px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230657C3' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:17px}
+  input:hover,select:hover{border-color:#B4CDEE;background-color:#fff}
+  input.terisi,select.terisi{background-color:#fff;border-color:#BBD5F4}
+  input:focus,select:focus{outline:0;border-color:var(--biru);background-color:#fff;box-shadow:0 0 0 4px rgba(113,197,233,.32)}
+  input::placeholder{color:#8493AA;font-weight:400}
   input[type=date]{color-scheme:light}
-  input[readonly]{background:#EEF5FF;border:1px dashed var(--langit);color:var(--biru-tua);font-weight:600}
+  input[readonly]{background:linear-gradient(100deg,#EAF3FF,#E6FAF7);border:1.5px dashed var(--langit);color:var(--biru-tua);font-weight:700}
   input[readonly]:focus{box-shadow:none}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:center;padding:11px 0;border-top:1px solid #EAF0F8}
-  .row:first-child{border-top:0}
-  .row .lbl{font-weight:600;font-size:13px}
+  #isian-produk{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .row{display:flex;flex-direction:column;justify-content:space-between;gap:9px;padding:14px;border:1px solid #E5EDF9;border-radius:16px;background:linear-gradient(160deg,#fff,#F7FAFF);transition:border-color .2s,box-shadow .2s,transform .2s}
+  .row:hover{border-color:#C3DAF5}
+  .row:focus-within{border-color:var(--langit);box-shadow:0 12px 24px -16px rgba(6,87,195,.5);transform:translateY(-2px)}
+  .row .lbl{font-weight:600;font-size:13px;line-height:1.4}
   .row .sub{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
   .row input,.row select{margin-top:0}
   .note{color:var(--muted);font-size:12.5px;margin:0 0 12px}
-  .tag{display:inline-block;font-size:10px;font-weight:600;letter-spacing:.04em;color:var(--biru);background:#E8F1FD;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle}
-  .hint{display:block;color:var(--biru);font-size:12px;font-weight:500;margin-top:4px;min-height:16px}
+  #params-note{border:1.5px dashed #C6D9F2;border-radius:14px;padding:18px;text-align:center;margin:0}
+  .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;color:#06655C;background:#DDF8F4;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle}
+  .hint{display:block;color:var(--biru);font-size:12px;font-weight:500;margin-top:5px;min-height:16px}
   .hint:empty{display:none}
 
   /* Tombol & hasil */
-  button{position:relative;overflow:hidden;width:100%;background:var(--biru);color:#fff;border:0;border-radius:12px;padding:14px 22px;font:600 14px/1 'Inter',system-ui,sans-serif;cursor:pointer;min-height:48px;transition:transform .15s,box-shadow .2s,background .2s}
-  button::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.28) 50%,transparent 70%);translate:-100% 0;transition:translate .6s}
-  button:hover{background:var(--biru-tua);transform:translateY(-1px);box-shadow:0 10px 22px rgba(6,87,195,.3)}
+  button{position:relative;overflow:hidden;width:100%;background:#fff;color:var(--biru-tua);border:0;border-radius:14px;padding:16px 22px;font:700 15px/1 'Inter',system-ui,sans-serif;cursor:pointer;min-height:54px;transition:transform .15s,box-shadow .2s}
+  button::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(25,211,197,.3) 50%,transparent 70%);translate:-100% 0;transition:translate .6s}
+  button:hover{transform:translateY(-2px);box-shadow:0 14px 28px rgba(0,22,60,.35)}
   button:hover::after{translate:100% 0}
   button:active{transform:translateY(0)}
-  button:focus-visible{outline:3px solid var(--langit);outline-offset:2px}
-  button:disabled{opacity:.65;cursor:wait;transform:none}
-  .errs{background:#FDF0F0;border:1px solid #F3C4C6;color:#8E1C22;border-radius:12px;padding:12px 16px;margin:0 0 12px}
+  button:focus-visible{outline:3px solid var(--toska);outline-offset:3px}
+  button:disabled{opacity:.7;cursor:wait;transform:none}
+  .card.akhir{overflow:hidden;border:0;color:#fff;background:linear-gradient(125deg,var(--biru-tua),var(--biru) 55%,#0B6FE0)}
+  .card.akhir::before{display:none}
+  .card.akhir::after{content:"";position:absolute;right:-46px;top:-58px;width:170px;height:190px;border:7px solid var(--langit);border-radius:34px;rotate:14deg;opacity:.3;pointer-events:none;animation:apung 10s ease-in-out infinite}
+  .card.akhir .ikon{background:rgba(255,255,255,.16);box-shadow:none}
+  .card.akhir .kepala p,.card.akhir .note{color:#D6E8FF}
+  .card.akhir > *{position:relative;z-index:1}
+  .errs{background:#FDF0F0;border:1px solid #F3C4C6;color:#8E1C22;border-radius:14px;padding:12px 16px;margin:0 0 14px}
   .errs ul{margin:4px 0 0 18px;padding:0}
-  .res{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;align-items:baseline;background:var(--isi);border:2px solid var(--langit);border-radius:var(--r);padding:18px 20px;margin:0 0 14px;animation:muncul .45s cubic-bezier(.2,.8,.2,1)}
+  .res{display:grid;grid-template-columns:auto 1fr;gap:8px 20px;align-items:baseline;background:#fff;color:var(--text);border-radius:18px;padding:20px 22px;margin:0 0 16px;box-shadow:0 18px 36px -14px rgba(0,22,60,.5);animation:muncul .45s cubic-bezier(.2,.8,.2,1)}
   .res dt{color:var(--muted)} .res dd{margin:0;font-weight:600;overflow-wrap:anywhere}
-  .res dd.besar{font-size:30px;font-weight:700;color:var(--biru);letter-spacing:-.02em;line-height:1.1;font-variant-numeric:tabular-nums}
+  .res dd.besar{font-size:38px;font-weight:800;color:var(--biru);letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums}
   @keyframes muncul{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
   .ok{color:var(--ok)} .bad{color:var(--bad)}
   .hint.bad{color:var(--bad);font-weight:600}
   .res dd.ok{color:var(--ok)} .res dd.bad{color:var(--bad)}
-  .hidden{display:none}
+  .hidden{display:none!important}
 
   /* Daftar saran unit kerja / cabang / wilayah */
   label.f.punya-saran{position:relative}
-  .saran{position:absolute;left:0;right:0;z-index:30;margin-top:6px;max-height:264px;overflow:auto;overscroll-behavior:contain;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 16px 40px rgba(4,62,140,.18);padding:6px;animation:muncul .18s ease-out}
-  .saran div{padding:9px 10px;border-radius:8px;cursor:pointer;color:var(--text);font-size:13px;font-weight:500;line-height:1.35}
+  .saran{position:absolute;left:0;right:0;z-index:30;margin-top:6px;max-height:264px;overflow:auto;overscroll-behavior:contain;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px rgba(4,62,140,.22);padding:6px;animation:muncul .18s ease-out}
+  .saran div{padding:9px 10px;border-radius:9px;cursor:pointer;color:var(--text);font-size:13px;font-weight:500;line-height:1.35}
   .saran div:hover,.saran div.aktif{background:#E8F1FD;color:var(--biru-tua)}
   .saran small{display:block;color:var(--muted);font-weight:400;font-size:11.5px}
   .saran mark{background:none;color:var(--biru);font-weight:700}
@@ -98,21 +155,22 @@
   .chip{display:inline-block;margin:6px 6px 0 0;padding:5px 10px;border:1px solid var(--langit);border-radius:99px;background:#F2F9FF;color:var(--biru-tua);font-size:12px;font-weight:600;cursor:pointer}
   .chip:hover{background:#E8F1FD}
 
-  input.lewat{border-color:var(--bad);background:#FFF7F7}
+  input.lewat{border-color:var(--bad);background-color:#FFF7F7}
 
   /* Hiasan di sisi kiri-kanan (hanya layar lebar) */
   .samping{display:none}
   @media (min-width:1120px){
     .samping{display:block;position:fixed;z-index:-1;pointer-events:none;border-radius:28px;animation:apung 12s ease-in-out infinite}
-    .samping.s1{width:96px;height:96px;left:calc(50% - 600px);top:38%;border:6px solid var(--langit);opacity:.35}
-    .samping.s2{width:46px;height:46px;left:calc(50% - 540px);top:68%;background:var(--biru);opacity:.10;border-radius:14px;animation-delay:-4s;animation-duration:14s}
-    .samping.s3{width:130px;height:170px;right:calc(50% - 628px);top:56%;border:6px solid var(--biru);opacity:.10;animation-delay:-7s;animation-duration:16s}
-    .samping.s4{width:34px;height:34px;right:calc(50% - 530px);top:30%;border:5px solid var(--toska);opacity:.45;border-radius:11px;animation-delay:-2s;animation-duration:10s}
+    .samping.s1{width:96px;height:96px;left:calc(50% - 600px);top:38%;border:6px solid var(--langit);opacity:.45}
+    .samping.s2{width:46px;height:46px;left:calc(50% - 540px);top:68%;background:linear-gradient(135deg,var(--biru),var(--toska));opacity:.22;border-radius:14px;animation-delay:-4s;animation-duration:14s}
+    .samping.s3{width:130px;height:170px;right:calc(50% - 628px);top:56%;border:6px solid var(--biru);opacity:.14;animation-delay:-7s;animation-duration:16s}
+    .samping.s4{width:34px;height:34px;right:calc(50% - 530px);top:30%;border:5px solid var(--toska);opacity:.55;border-radius:11px;animation-delay:-2s;animation-duration:10s}
   }
-  .muted{color:var(--muted);font-size:12px;margin:10px 0 0;text-align:center}
+  .muted{color:#BBD6F8;font-size:12px;margin:12px 0 0;text-align:center}
 
-  @media (max-width:720px){ .grid{grid-template-columns:1fr 1fr} .hiasan.b{display:none} }
-  @media (max-width:480px){ .grid{grid-template-columns:1fr} .row{grid-template-columns:1fr;gap:6px} h1{font-size:22px} .card{padding:16px} .hiasan.a{right:-60px} input,select{font-size:16px} }
+  @media (max-width:720px){ .grid{grid-template-columns:1fr 1fr} .produk-grid{grid-template-columns:1fr 1fr} #isian-produk{grid-template-columns:1fr} .hiasan.b{display:none}
+    .langkah a{padding:3px;gap:0} .langkah a b{display:none} }
+  @media (max-width:480px){ .grid{grid-template-columns:1fr} h1{font-size:22px} .card{padding:18px 16px;border-radius:18px} .ikon{width:40px;height:40px;border-radius:13px} .hiasan.a{right:-60px} input,select{font-size:16px} }
   @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} html{scroll-behavior:auto} }
 </style>
 </head>
@@ -128,8 +186,15 @@
 
 <main class="wrap">
   <div class="progres" role="status">
-    <div class="jalur"><div class="isi" id="progres_bar"></div></div>
-    <span id="progres_teks">0 isian</span>
+    <ol class="langkah" aria-label="Langkah pengisian">
+      <li><a href="#s-produk"><i><span>1</span></i><b>Produk</b></a></li>
+      <li><a href="#s-pemrakarsa"><i><span>2</span></i><b>Pemrakarsa</b></a></li>
+      <li><a href="#s-debitur"><i><span>3</span></i><b>Debitur</b></a></li>
+      <li><a href="#s-kredit"><i><span>4</span></i><b>Kredit</b></a></li>
+      <li><a href="#s-parameter"><i><span>5</span></i><b>Parameter</b></a></li>
+      <li><a href="#s-hasil"><i><span>6</span></i><b>Hasil</b></a></li>
+    </ol>
+    <div class="meter"><div class="jalur"><div class="isi" id="progres_bar"></div></div><span id="progres_teks">0 isian</span></div>
   </div>
 
   <form id="form" novalidate>
@@ -140,13 +205,14 @@
       </label>
     </section>
 
-    <section class="card">
-      <h2>Produk Pinjaman</h2>
-      <label class="f">Produk Pinjaman<select id="produk"><option value="">Memuat…</option></select></label>
+    <section class="card" id="s-produk">
+      <header class="kepala"><span class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="m14.5 17.5 2 2 4-4"/></svg></span><div><h2>Produk Pinjaman</h2><p>Pilih produk yang diprakarsai</p></div><span class="status"></span></header>
+      <select id="produk" class="hidden" aria-hidden="true" tabindex="-1"><option value="">Memuat…</option></select>
+      <div class="produk-grid" id="produk-kartu" role="radiogroup" aria-label="Produk Pinjaman"><p class="note">Memuat produk…</p></div>
     </section>
 
-    <section class="card">
-      <h2>Data Pemrakarsa</h2>
+    <section class="card" id="s-pemrakarsa">
+      <header class="kepala"><span class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5.5A1.5 1.5 0 0 1 9.5 4h5A1.5 1.5 0 0 1 16 5.5V7M3 12.5h18M12 11v3"/></svg></span><div><h2>Data Pemrakarsa</h2><p>Identitas RM dan unit kerja</p></div><span class="status"></span></header>
       <div class="grid">
         <label class="f">Nama RM<input name="nama_rm" data-grp="pm" autocomplete="name"></label>
         <label class="f">PN RM<input name="pn_rm" data-grp="pm" inputmode="numeric"></label>
@@ -157,8 +223,8 @@
       </div>
     </section>
 
-    <section class="card">
-      <h2>Data Debitur</h2>
+    <section class="card" id="s-debitur">
+      <header class="kepala"><span class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span><div><h2>Data Debitur</h2><p>Identitas calon debitur</p></div><span class="status"></span></header>
       <div class="grid" id="isian-debitur">
         <label class="f">Nama Debitur<input name="nama_debitur" data-grp="db"></label>
         <label class="f">NIK Debitur<input name="nik" data-grp="db" inputmode="numeric" maxlength="16" placeholder="Wajib NIK 16 Digit"></label>
@@ -168,19 +234,19 @@
       </div>
     </section>
 
-    <section class="card">
-      <h2>Data Kredit</h2>
+    <section class="card" id="s-kredit">
+      <header class="kepala"><span class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 7V6a2 2 0 0 0-2-2H5.5A2.5 2.5 0 0 0 3 6.5v11A2.5 2.5 0 0 0 5.5 20H19a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H5.5"/><path d="M17 13.5h.01"/></svg></span><div><h2>Data Kredit</h2><p>Plafond, jangka waktu, dan penghasilan</p></div><span class="status"></span></header>
       <div class="grid" id="isian-kredit"><p class="note">Memuat isian…</p></div>
     </section>
 
-    <section class="card">
-      <h2>Parameter Produk</h2>
+    <section class="card" id="s-parameter">
+      <header class="kepala"><span class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h9M19 6h1M4 12h1M11 12h9M4 18h7M17 18h3"/><circle cx="16" cy="6" r="2.5"/><circle cx="8" cy="12" r="2.5"/><circle cx="14" cy="18" r="2.5"/></svg></span><div><h2>Parameter Produk</h2><p>Informasi tambahan sesuai produk</p></div><span class="status"></span></header>
       <p class="note" id="params-note">Pilih produk pinjaman terlebih dahulu.</p>
       <div id="isian-produk"></div>
     </section>
 
-    <section class="card">
-      <h2>Hasil simulasi</h2>
+    <section class="card akhir" id="s-hasil">
+      <header class="kepala"><span class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19a8 8 0 1 1 16 0"/><path d="m12 19 4-6"/><path d="M4 19h2M18 19h2M12 11V9"/></svg></span><div><h2>Hasil simulasi</h2><p>Hitung skor dan unduh PDF</p></div></header>
       <div id="errs" class="errs hidden"></div>
       <dl id="res" class="res hidden"></dl>
       <p class="note">Semua isian wajib diisi. Lengkapi isian di atas, lalu unduh hasilnya dalam bentuk PDF.</p>
@@ -402,9 +468,30 @@
     gantiProduk();
   }
 
+  // Kartu pilihan produk. Nilai tetap disimpan di <select id="produk">.
+  const KARTU = {
+    PURNA: ['Untuk pensiunan', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>'],
+    PRAPURNA: ['Menjelang masa pensiun', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>'],
+    KARYA: ['Untuk karyawan aktif', '<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12.5h18"/>'],
+    KPP: ['Kredit Pemilikan Properti', '<path d="m3 11 9-7 9 7"/><path d="M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/>'],
+  };
+  function kartuProduk() {
+    const wadah = $('#produk-kartu');
+    wadah.innerHTML = CONFIG.produk.map((p) => {
+      const [ket, ikon] = KARTU[p.kode] || ['', '<circle cx="12" cy="12" r="8"/>'];
+      return `<label class="produk-opsi"><input type="radio" name="produk_kartu" value="${esc(p.kode)}">`
+        + `<span class="produk-isi"><svg viewBox="0 0 24 24" aria-hidden="true">${ikon}</svg><b>${esc(p.nama.replace(/\s*\(.*\)/, ''))}</b><small>${esc(ket)}</small></span></label>`;
+    }).join('');
+    wadah.addEventListener('change', (e) => {
+      selProduk.value = e.target.value;
+      selProduk.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  }
+
   // Nilai isian bersama tetap tersimpan saat ganti produk (baris hanya disembunyikan).
   function gantiProduk() {
     const kode = selProduk.value;
+    $$('[name="produk_kartu"]').forEach((r) => { r.checked = r.value === kode; });
     let ada = 0;
     $$('#isian-produk .row').forEach((row) => {
       const tampil = !!kode && (!row.dataset.produk || row.dataset.produk.split(' ').includes(kode));
@@ -425,11 +512,25 @@
     const semua = aktif(form), n = semua.filter(terisi).length;
     $('#progres_bar').style.width = `${semua.length ? (n / semua.length) * 100 : 0}%`;
     $('#progres_teks').textContent = `${n} dari ${semua.length} isian`;
+    $$('[data-grp],[data-isian]', form).forEach((el) => el.classList.toggle('terisi', terisi(el)));
     $$('.card', form).forEach((card) => {
-      const isi = aktif(card);
-      card.classList.toggle('lengkap', isi.length > 0 && isi.every(terisi));
+      const isi = aktif(card), k = isi.filter(terisi).length;
+      const lengkap = isi.length > 0 && k === isi.length;
+      card.classList.toggle('lengkap', lengkap);
+      const status = $('.status', card);
+      // Parameter Produk belum punya isian sebelum produk dipilih.
+      const kosong = card.id === 's-parameter' && !selProduk.value;
+      if (status) status.textContent = !isi.length || kosong ? '' : lengkap ? 'Lengkap' : card.id === 's-produk' ? 'Pilih satu' : `${k}/${isi.length}`;
+      $(`.langkah a[href="#${card.id}"]`)?.classList.toggle('selesai', lengkap);
     });
   }
+  // Tandai langkah yang sedang dikerjakan.
+  const tandaiLangkah = (e) => {
+    const card = e.target.closest('.card');
+    if (card) $$('.langkah a').forEach((a) => a.classList.toggle('aktif', a.hash === `#${card.id}`));
+  };
+  form.addEventListener('focusin', tandaiLangkah);
+  form.addEventListener('click', tandaiLangkah);
   form.addEventListener('input', progres);
   form.addEventListener('change', progres);
 
@@ -654,6 +755,7 @@
     if (cfg.butuh_kode_akses) $('#aksesCard').classList.remove('hidden');
     selProduk.innerHTML = '<option value="">Pilih produk</option>' + cfg.produk.map((p) => `<option value="${esc(p.kode)}">${esc(p.nama)}</option>`).join('');
     selProduk.addEventListener('change', gantiProduk);
+    kartuProduk();
     render();
   }).catch(() => { $('#isian-kredit').innerHTML = '<p class="note bad">Gagal memuat isian. Muat ulang halaman.</p>'; });
 })();
