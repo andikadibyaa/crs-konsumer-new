@@ -50,7 +50,7 @@ function buat(dummy) {
       const p = {
         kode: pr.kode,
         nama: pr.nama,
-        versi_model: dummy ? 'DUMMY-v0.2' : 'ISI_VERSI_MODEL',
+        versi_model: dummy ? 'DUMMY-v0.3' : 'ISI_VERSI_MODEL',
         tanggal_berlaku: dummy ? '2026-12-08' : 'ISI_YYYY-MM-DD',
         aktif: true,
         skor_dasar: dummy ? 20 : null,

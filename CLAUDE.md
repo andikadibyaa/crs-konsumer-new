@@ -58,7 +58,7 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - ⚠️ Excel belum terisi: Condition masih False. Dugaan: `POWER_AUTOMATE_SECRET` di Vercel tidak persis sama dengan nilai di Condition, atau belum Redeploy.
 - ⚠️ `STORAGE=memory`, sehingga counter ke-n dan nomor urut ID bisa ter-reset. Untuk counter yang akurat perlu Supabase (belum dipasang).
 - 🔧 v0.2 di branch `dev` (belum di-merge): form A–E, `input.json` + `MODEL_JSON`, turunan di server, `cek-model`.
-- ⚠️ Daftar pilihan 9 dropdown di `input.json` masih `ISI_PILIHAN`; menunggu pemilik. Setelah diisi: `npm run buat-template`.
+- ✅ Daftar pilihan 9 dropdown di `input.json` sudah diisi pemilik (dummy `DUMMY-v0.3`). Pengelompokan pilihan ke bin RAHASIA: hanya di model asli, jangan ditulis di repo.
 - ⚠️ Batas wajar isian di `input.json` masih usulan; menunggu konfirmasi pemilik.
 - ⚠️ Model asli belum dipasang (`MODEL_JSON` kosong). **Jangan merge `dev` ke `main` sebelum `MODEL_JSON` terpasang di Production**, karena Production akan menolak model dummy.
 - ⚠️ Vercel Hobby hanya untuk pemakaian non-komersial; IT/Kepatuhan belum dimintai persetujuan.

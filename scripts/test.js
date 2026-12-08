@@ -30,7 +30,7 @@ const karya = rusak.produk.find((p) => p.kode === 'KARYA');
 const lb = karya.variabel.find((v) => v.kode === 'LAMA_BEKERJA');
 lb.bins[1].skor = null;
 lb.bins[2].min = lb.bins[1].max + 1;
-karya.variabel.find((v) => v.tipe === 'pilihan').bins.push({ pilihan: ['ISI_PILIHAN'], skor: 1 });
+karya.variabel.find((v) => v.tipe === 'pilihan').bins.push({ pilihan: [DUMMY.produk.find((p) => p.kode === 'KARYA').variabel.find((v) => v.tipe === 'pilihan').bins[0].pilihan[0]], skor: 1 });
 karya.variabel.push({ kode: 'X', label: 'X', sumber: 'tidak_ada', tipe: 'angka', bins: [] });
 karya.grade[2].min = karya.grade[1].max - 1;
 karya.grade[0].lanjut = null;
@@ -58,12 +58,13 @@ eq(hitungUsia('1990-12-07', '2026-12-08'), 36, 'usia sehari setelah ulang tahun'
 eq(hitungUsia('2000-02-29', '2026-02-28'), 25, 'usia lahir 29 Feb, belum 1 Mar');
 eq(hitungUsia('2000-02-29', '2026-03-01'), 26, 'usia lahir 29 Feb, sudah 1 Mar');
 
+const opsi = (id) => INPUT.isian.find((i) => i.id === id).pilihan[0];
 const dasar = {
-  tanggal_lahir: '1985-12-09', status_perkawinan: 'ISI_PILIHAN', pendidikan_terakhir: 'ISI_PILIHAN',
+  tanggal_lahir: '1985-12-09', status_perkawinan: opsi('status_perkawinan'), pendidikan_terakhir: opsi('pendidikan_terakhir'),
   plafond: '150000000', tenor_bulan: '60', suku_bunga: '9,5', angsuran_usulan: '3000000', pendapatan_bersih: '10000000',
-  kepemilikan_tempat_tinggal: 'ISI_PILIHAN', jumlah_anak_tanggungan: '2', penguasaan_cash_flow: 'ISI_PILIHAN', usia_mpp: '56',
-  jenis_pekerjaan: 'ISI_PILIHAN', tujuan_obyek: 'ISI_PILIHAN', harga_properti: '500000000', rekening_simpanan_bri: 'ISI_PILIHAN',
-  persentase_uang_muka: '20', sumber_utama: 'ISI_PILIHAN', angsuran_sesuai_plafond: '3200000', payroll_bri: 'ISI_PILIHAN',
+  kepemilikan_tempat_tinggal: opsi('kepemilikan_tempat_tinggal'), jumlah_anak_tanggungan: '2', penguasaan_cash_flow: opsi('penguasaan_cash_flow'), usia_mpp: '56',
+  jenis_pekerjaan: opsi('jenis_pekerjaan'), tujuan_obyek: opsi('tujuan_obyek'), harga_properti: '500000000', rekening_simpanan_bri: opsi('rekening_simpanan_bri'),
+  persentase_uang_muka: '20', sumber_utama: opsi('sumber_utama'), angsuran_sesuai_plafond: '3200000', payroll_bri: opsi('payroll_bri'),
   tanggal_mulai_bekerja: '2025-12-31', lama_menetap: '4,5',
 };
 const k = prosesIsian('KARYA', dasar, '2026-12-08');
