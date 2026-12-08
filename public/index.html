@@ -56,6 +56,11 @@
     </section>
 
     <section class="card">
+      <h2>Produk Pinjaman</h2>
+      <label class="f">Produk Pinjaman<select id="produk"><option value="">Memuat…</option></select></label>
+    </section>
+
+    <section class="card">
       <h2>Data Pemrakarsa</h2>
       <div class="grid">
         <label class="f">Nama RM<input name="nama_rm" data-grp="pm" autocomplete="name"></label>
@@ -81,11 +86,6 @@
     <section class="card">
       <h2>Data Kredit</h2>
       <div class="grid" id="isian-kredit"><p class="note">Memuat isian…</p></div>
-    </section>
-
-    <section class="card">
-      <h2>Produk Pinjaman</h2>
-      <label class="f">Produk Pinjaman<select id="produk"><option value="">Memuat…</option></select></label>
     </section>
 
     <section class="card">
@@ -167,10 +167,22 @@
     const t = hitungTurunan();
     const info = $('#usia_info');
     if (info) info.textContent = t.usia !== undefined ? `Usia: ${t.usia} tahun` : '';
+    tampilBatasTenor(t.usia);
     $$('[data-turunan]').forEach((el) => {
       const id = el.dataset.turunan, v = t[id];
       el.value = v === undefined || !Number.isFinite(v) ? '' : `${fmtAngka(v, id === 'rasio_rpc' ? 2 : 0)} ${el._def.satuan || ''}`.trim();
     });
+  }
+
+  // Pratinjau batas tenor (server tetap memvalidasi ulang).
+  function tampilBatasTenor(umur) {
+    const el = $('#tenor_info'), bt = CONFIG?.batas_tenor;
+    if (!el) return;
+    el.textContent = '';
+    if (!bt?.produk.includes(selProduk.value) || umur === undefined) return;
+    const a = bt.aturan.find((r) => Object.entries(r.jika).every(([k, v]) => nilaiIsian(k) === v));
+    if (a) el.textContent = `Maksimal ${Math.max(0, Math.min(a.tenor_maks_tahun, a.usia_pensiun - umur) * 12)} bulan`;
+    else if (nilaiIsian('kategori_penghasilan') && nilaiIsian('jenis_pekerjaan')) el.textContent = 'Batas tenor kombinasi ini belum diatur';
   }
 
   // ---------- Render isian dari input.json ----------
@@ -199,6 +211,7 @@
         const lab = document.createElement('label');
         lab.className = 'f';
         lab.innerHTML = judul(def) + kontrol(def) + (def.id === 'tanggal_lahir' ? '<span class="hint" id="usia_info"></span>' : '')
+          + (def.id === 'tenor_bulan' ? '<span class="hint" id="tenor_info"></span>' : '')
           + (def.keterangan ? `<span class="sub" style="display:block;font-size:11px">${esc(def.keterangan)}</span>` : '');
         (def.bagian === 'debitur' ? deb : kred).appendChild(lab);
       }

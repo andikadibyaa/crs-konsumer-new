@@ -60,6 +60,7 @@ eq(hitungUsia('2000-02-29', '2026-03-01'), 26, 'usia lahir 29 Feb, sudah 1 Mar')
 
 const opsi = (id) => INPUT.isian.find((i) => i.id === id).pilihan[0];
 const dasar = {
+  kategori_penghasilan: 'Fixed Income',
   segmen_profesi: opsi('segmen_profesi'), status_karyawan: opsi('status_karyawan'),
   tanggal_lahir: '1985-12-09', status_perkawinan: opsi('status_perkawinan'), pendidikan_terakhir: opsi('pendidikan_terakhir'),
   plafond: '150000000', tenor_bulan: '60', suku_bunga: '9,5', angsuran_usulan: '3000000', pendapatan_bersih: '10000000',
@@ -92,6 +93,20 @@ salah({ tenor_bulan: '12,5' }, 'bilangan bulat', 'tenor desimal ditolak');
 salah({ plafond: '' }, 'wajib diisi', 'plafond kosong ditolak');
 salah({ tanggal_lahir: '2015-01-01' }, 'di bawah batas minimal', 'usia di bawah batas ditolak');
 ok(!prosesIsian('PURNA', { ...dasar, payroll_bri: '' }, '2026-12-08').errors.length, 'isian produk lain tidak wajib');
+
+// Batas tenor KPP: mana yang lebih dulu antara tenor maks dan (usia pensiun - usia)
+const tenor = (kat, kerja, lahir, bulan) => prosesIsian('KPP', { ...dasar, kategori_penghasilan: kat, jenis_pekerjaan: `KPR Perorangan ${kerja}`, tanggal_lahir: lahir, tenor_bulan: String(bulan) }, '2026-12-08').errors;
+for (const [kat, kerja, lahir, maks, ket] of [
+  ['Fixed Income', 'PNS/BUMN', '1996-01-01', 300, 'FI usia 30: 25 tahun'],
+  ['Fixed Income', 'PNS/BUMN', '1976-01-01', 180, 'FI usia 50: sampai 65'],
+  ['Non Fixed Income', 'Professional', '1996-01-01', 240, 'NFI profesional usia 30: 20 tahun'],
+  ['Non Fixed Income', 'Professional', '1966-01-01', 120, 'NFI profesional usia 60: sampai 70'],
+  ['Non Fixed Income', 'Wiraswasta', '1996-01-01', 240, 'NFI wiraswasta usia 30: 20 tahun'],
+  ['Non Fixed Income', 'Wiraswasta', '1966-01-01', 60, 'NFI wiraswasta usia 60: sampai 65'],
+]) ok(!tenor(kat, kerja, lahir, maks).length && tenor(kat, kerja, lahir, maks + 1).some((e) => e.includes('Jangka Waktu maksimal')), ket);
+ok(tenor('Fixed Income', 'PNS/BUMN', '1960-01-01', 12).some((e) => e.includes('usia pensiun')), 'sudah mencapai usia pensiun ditolak');
+ok(tenor('Non Fixed Income', 'Pegawai BRI', '1996-01-01', 12).some((e) => e.includes('belum diatur')), 'NFI pekerjaan lain ditolak (belum diatur)');
+ok(!prosesIsian('KARYA', { ...dasar, tenor_bulan: '360' }, '2026-12-08').errors.length, 'batas tenor KPP tidak berlaku di produk lain');
 
 // ---------- 5. Skor tiap produk ----------
 console.log('Skor (dummy)');
