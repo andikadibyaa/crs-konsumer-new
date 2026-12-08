@@ -1,0 +1,60 @@
+# CLAUDE.md – konteks proyek CRS Darurat Produk Konsumer
+
+File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan baru.
+
+## Tentang proyek
+- Aplikasi web **darurat** untuk RM BRI menginput prakarsa kredit dan menghitung **Credit Risk Scoring (CRS)** saat BRISPOT tidak tersedia. Dipakai beberapa hari saja.
+- Produk: `PURNA` (BRIguna Purna), `PRAPURNA` (BRIguna Pra Purna), `KARYA` (BRIguna Karya), `KPP` (KPR Perumahan). Setiap produk punya model sendiri.
+- Output: PDF yang meniru format "Credit Risk Scoring Produk Mikro" (Kupedes) milik bank. Semua input dan hasil harus tersimpan dan bisa diakses pemilik (log di Excel SharePoint).
+- Pengguna: RM di seluruh Indonesia, dari laptop maupun HP. Harus online.
+- Bahasa UI, pesan error, dan dokumentasi: **Bahasa Indonesia**.
+
+## Stack & deployment
+- Vercel: `public/index.html` (UI statis, vanilla JS) + Serverless Functions `api/*.js` (Node, ESM). Tidak memakai framework.
+- Repo GitHub **private** `crs-konsumer-new`. Push ke `main` = Production (dipakai RM). Kerjakan di branch `dev` (Preview URL), lalu merge lewat PR.
+- Lokal: `npm install` → `npm run dev` (http://localhost:3000, server di `scripts/dev-server.js`) → `npm test`.
+- Dependensi hanya `pdf-lib`. Jangan menambah dependensi tanpa alasan kuat.
+
+## Struktur
+- `model/parameter.json` – parameter model (saat ini **DUMMY**). Variabel bertipe `pilihan` (dropdown) atau `angka` (bin `min ≤ nilai < max`, `null` = tanpa batas). Ada `skor_dasar` dan tabel `grade`.
+- `lib/model.js` – `publicConfig()` (TANPA skor), `hitungSkor()`, `cekParameter()`.
+- `lib/storage.js` – `STORAGE=memory|supabase`, plus mirror opsional ke Power Automate.
+- `lib/pdf.js` – PDF dibuat di server dengan pdf-lib (font Helvetica, A4).
+- `api/config.js` (GET), `api/score.js` (POST: validasi → skor → simpan → PDF base64).
+- `supabase/schema.sql` – tabel `crs_log`, fungsi `crs_insert` (counter atomik), view `crs_log_excel`.
+- `template/Parameter_Model_CRS.xlsx` – template pengisian parameter oleh pemilik model.
+
+## Aturan bisnis (sudah disepakati, jangan diubah tanpa konfirmasi)
+- `Total Score = skor_dasar + Σ skor bin`, dibulatkan **4 desimal**, tampil format Indonesia (`59,4180`). Skor tinggi = risiko rendah.
+- Grade: `min ≤ total < max`. Field: `grade`, `deskripsi`, `putusan`, `lanjut` (true = hijau, false = merah di PDF).
+- **Perhitungan ke-n** = jumlah perhitungan untuk kunci **PN RM + NIK + kode produk**. Semua percobaan disimpan, tidak ada yang ditimpa.
+- ID perhitungan: `CRS-<PRODUK>-<YYYYMMDD WIB>-<urut 6 digit>`, dicetak di PDF.
+- Validasi: semua wajib; NIK 16 digit; PN 4–12 digit; HP `08` + 10–13 digit; plafond > 0.
+- PDF berisi Data Pemrakarsa, Data Debitur (termasuk produk & plafond), Hasil (Total Score, Risk Grade, Deskripsi, Putusan, Perhitungan ke-n), pernyataan RM, dan footer versi model + ID.
+
+## Aturan keamanan (wajib)
+- **Skor bin, skor dasar, dan cut-off TIDAK BOLEH dikirim ke browser.** `npm test` mengecek hal ini.
+- Skor per variabel tidak dicetak di PDF (hanya disimpan di log).
+- Rahasia hanya di environment variable Vercel, **tidak pernah** di kode, repo, atau file ini: `KODE_AKSES`, `SUPABASE_SERVICE_ROLE_KEY`, `POWER_AUTOMATE_URL`, `POWER_AUTOMATE_SECRET`.
+- Data mencakup NIK dan data pribadi debitur (UU PDP). Jangan menambah logging data pribadi ke console atau layanan baru.
+
+## Integrasi Power Automate → Excel SharePoint
+- `lib/storage.js` POST JSON datar ke `POWER_AUTOMATE_URL` dengan header `x-crs-secret: <POWER_AUTOMATE_SECRET>`.
+- Flow "CRS Konsumer Log": trigger HTTP (Premium, trial) → Condition `@equals(triggerOutputs()?['headers']?['x-crs-secret'], <rahasia>)` → Excel Online (Business) "Add a row into a table" ke `Log_CRS_Konsumer.xlsx`, tabel `LogCRS`, di site SharePoint "Modelling Team".
+- Kolom tabel `LogCRS` (22, urutannya penting): `id_perhitungan, created_at, kode_produk, nama_rm, pn_rm, hp_rm, unit_kerja, kantor_cabang, kantor_wilayah, nama_debitur, nik, cif, hp_debitur, kode_uker, plafond, perhitungan_ke, total_score, risk_grade, deskripsi_risiko, hasil_putusan, versi_model, detail`.
+- **Kalau menambah atau mengubah field log**, perubahan harus dilakukan di 3 tempat sekaligus: kode, tabel Excel, dan pemetaan kolom di flow. Ingatkan pemilik.
+- Code view flow di designer baru bersifat read-only. Perubahan flow dilakukan pemilik secara manual.
+
+## Status saat ini (8 Des 2026)
+- ✅ Production di Vercel jalan; PDF berhasil diunduh; `KODE_AKSES` aktif.
+- ✅ Flow tersimpan dan berjalan (run Succeeded), pemetaan 22 kolom sudah benar.
+- ⚠️ Excel belum terisi: Condition masih False. Dugaan: `POWER_AUTOMATE_SECRET` di Vercel tidak persis sama dengan nilai di Condition, atau belum Redeploy.
+- ⚠️ `STORAGE=memory`, sehingga counter ke-n dan nomor urut ID bisa ter-reset. Untuk counter yang akurat perlu Supabase (belum dipasang).
+- ⚠️ Parameter masih DUMMY; parameter asli akan diberikan pemilik model.
+- ⚠️ Vercel Hobby hanya untuk pemakaian non-komersial; IT/Kepatuhan belum dimintai persetujuan.
+
+## Cara kerja yang diharapkan
+- Sebelum mengubah apa pun: baca file terkait, jalankan `npm test`.
+- Setelah mengubah: jalankan `npm test`, coba di `npm run dev`, dan cek PDF yang dihasilkan.
+- Setiap perubahan parameter model: naikkan `versi_model`. Setiap rilis: isi Changelog di README.
+- Commit kecil dan jelas, di branch `dev`. Jangan push langsung ke `main` tanpa diminta.
