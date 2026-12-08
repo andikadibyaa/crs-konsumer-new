@@ -76,10 +76,10 @@ Total Score = skor_dasar + Σ skor bin terpilih      (dibulatkan 4 desimal, tamp
 
 | Produk | Variabel |
 |---|---|
-| KPP (10) | jenis_pekerjaan, tujuan_obyek, rasio_obyek_plafond, rasio_rpc, rekening_simpanan_bri, pendidikan_terakhir, status_perkawinan, usia*, persentase_uang_muka*, jumlah_anak_tanggungan* |
-| PURNA (8) | jumlah_anak_tanggungan, kepemilikan_tempat_tinggal, plafond, rasio_rpc, status_perkawinan, sumber_utama, pendidikan_terakhir*, usia* |
-| PRAPURNA (9) | rasio_rpc, angsuran_usulan, usia, usia_mpp, status_perkawinan, tenor_bulan, pendidikan_terakhir*, kepemilikan_tempat_tinggal*, penguasaan_cash_flow* |
-| KARYA (11) | rasio_rpc, sisa_masa_produktif, payroll_bri, plafond, penguasaan_cash_flow, lama_bekerja, status_perkawinan, usia, kepemilikan_tempat_tinggal, pendidikan_terakhir*, lama_menetap* |
+| KPP (10) | jenis_pekerjaan, tujuan_obyek, rasio_obyek_plafond, rasio_rpc, rekening_simpanan_bri, pendidikan_terakhir, status_perkawinan, usia, persentase_uang_muka, jumlah_anak_tanggungan |
+| PURNA (8) | jumlah_anak_tanggungan, kepemilikan_tempat_tinggal, plafond, rasio_rpc, status_perkawinan, sumber_utama, pendidikan_terakhir, usia |
+| PRAPURNA (9) | rasio_rpc, angsuran_usulan, usia, usia_mpp, status_perkawinan, tenor_bulan, pendidikan_terakhir, kepemilikan_tempat_tinggal, penguasaan_cash_flow |
+| KARYA (11) | rasio_rpc, sisa_masa_produktif, payroll_bri, plafond, penguasaan_cash_flow, lama_bekerja, status_perkawinan, usia, kepemilikan_tempat_tinggal, pendidikan_terakhir, lama_menetap |
 
 Isian lain di form yang tidak ada di daftar ini hanya dicatat di log.
 
