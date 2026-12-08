@@ -76,12 +76,12 @@ Total Score = skor_dasar + Σ skor bin terpilih      (dibulatkan 4 desimal, tamp
 
 | Produk | Variabel |
 |---|---|
-| KPP (7) | jenis_pekerjaan, tujuan_obyek, rasio_obyek_plafond, rasio_rpc, rekening_simpanan_bri, pendidikan_terakhir, status_perkawinan |
-| PURNA (6) | jumlah_anak_tanggungan, kepemilikan_tempat_tinggal, plafond, rasio_rpc, status_perkawinan, sumber_utama |
-| PRAPURNA (6) | rasio_rpc, angsuran_usulan, usia, usia_mpp, status_perkawinan, tenor_bulan |
-| KARYA (9) | rasio_rpc, sisa_masa_produktif, payroll_bri, plafond, penguasaan_cash_flow, lama_bekerja, status_perkawinan, usia, kepemilikan_tempat_tinggal |
+| KPP (10) | jenis_pekerjaan, tujuan_obyek, rasio_obyek_plafond, rasio_rpc, rekening_simpanan_bri, pendidikan_terakhir, status_perkawinan, usia\*, persentase_uang_muka\*, jumlah_anak_tanggungan\* |
+| PURNA (8) | jumlah_anak_tanggungan, kepemilikan_tempat_tinggal, plafond, rasio_rpc, status_perkawinan, sumber_utama, pendidikan_terakhir\*, usia\* |
+| PRAPURNA (9) | rasio_rpc, angsuran_usulan, usia, usia_mpp, status_perkawinan, tenor_bulan, pendidikan_terakhir\*, kepemilikan_tempat_tinggal\*, penguasaan_cash_flow\* |
+| KARYA (11) | rasio_rpc, sisa_masa_produktif, payroll_bri, plafond, penguasaan_cash_flow, lama_bekerja, status_perkawinan, usia, kepemilikan_tempat_tinggal, pendidikan_terakhir\*, lama_menetap\* |
 
-Isian lain di form yang tidak ada di daftar ini hanya dicatat di log.
+\* Skor 0 di scorecard saat ini (tercatat di log, tidak mengubah total). Isian lain di form yang tidak ada di daftar ini hanya dicatat di log.
 
 - **Risk Grade** ditentukan dari tabel grade dengan aturan **`min ≤ Total Score < max`**.
 - **Perhitungan ke-n** dihitung per **PN RM + NIK + Produk**. Nilainya bertambah setiap RM yang sama menghitung ulang debitur yang sama. Semua percobaan tetap tersimpan.
@@ -304,4 +304,4 @@ Aplikasi ini memproses **data pribadi** (nama, NIK, nomor HP) sehingga tunduk pa
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | v0.1 | 8 Des 2026 | Build awal: 4 produk dengan parameter dummy, PDF, counter ke-n, storage memory/Supabase/Power Automate |
-| v0.2 | 8 Des 2026 | Form & model dipisah (`input.json` + `MODEL_JSON`); form A–E; Data Kredit; variabel turunan dihitung di server; bin pilihan bisa digabung; `cek-model`, `buat-template`; Production menolak model dummy/rusak; PDF tambah bagian Data Kredit; Power Automate tepat 22 kolom, data baru di `detail`; perbaikan `npm run dev` di Windows; daftar pilihan dropdown diisi; isian Segmen Profesi BRIGUNA & Status Karyawan (tidak diskor); pilihan produk dipindah ke paling atas; Kategori Penghasilan & batas tenor KPP; gaji kotor & angsuran eksisting (gaji bersih otomatis); isian unit kerja/cabang/wilayah saling terhubung; tampilan baru (tema terang biru, font Inter di `public/fonts`, progres pengisian); KPP = Kredit Pemilikan Properti; saran unit kerja buatan sendiri; isian tidak bisa melebihi batas maksimal; variabel skor disesuaikan dengan scorecard (model dummy `DUMMY-v0.4`); DIR & RPC KPP; model dummy `DUMMY-v0.3` |
+| v0.2 | 8 Des 2026 | Form & model dipisah (`input.json` + `MODEL_JSON`); form A–E; Data Kredit; variabel turunan dihitung di server; bin pilihan bisa digabung; `cek-model`, `buat-template`; Production menolak model dummy/rusak; PDF tambah bagian Data Kredit; Power Automate tepat 22 kolom, data baru di `detail`; perbaikan `npm run dev` di Windows; daftar pilihan dropdown diisi; isian Segmen Profesi BRIGUNA & Status Karyawan (tidak diskor); pilihan produk dipindah ke paling atas; Kategori Penghasilan & batas tenor KPP; gaji kotor & angsuran eksisting (gaji bersih otomatis); isian unit kerja/cabang/wilayah saling terhubung; tampilan baru (tema terang biru, font Inter di `public/fonts`, progres pengisian); KPP = Kredit Pemilikan Properti; saran unit kerja buatan sendiri; isian tidak bisa melebihi batas maksimal; variabel skor disesuaikan dengan scorecard (model dummy `DUMMY-v0.5`); DIR & RPC KPP; model dummy `DUMMY-v0.3` |

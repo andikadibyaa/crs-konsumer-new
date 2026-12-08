@@ -12,12 +12,14 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Daftar variabel scoring per produk (urutan = urutan di log `detail`). Struktur ini TIDAK rahasia.
 const VARIABEL = {
   KPP: ['jenis_pekerjaan', 'tujuan_obyek', 'rasio_obyek_plafond', 'rasio_rpc', 'rekening_simpanan_bri',
-    'pendidikan_terakhir', 'status_perkawinan'],
+    'pendidikan_terakhir', 'status_perkawinan', 'usia', 'persentase_uang_muka', 'jumlah_anak_tanggungan'],
   PURNA: ['jumlah_anak_tanggungan', 'kepemilikan_tempat_tinggal', 'plafond', 'rasio_rpc', 'status_perkawinan',
-    'sumber_utama'],
-  PRAPURNA: ['rasio_rpc', 'angsuran_usulan', 'usia', 'usia_mpp', 'status_perkawinan', 'tenor_bulan'],
+    'sumber_utama', 'pendidikan_terakhir', 'usia'],
+  PRAPURNA: ['rasio_rpc', 'angsuran_usulan', 'usia', 'usia_mpp', 'status_perkawinan', 'tenor_bulan',
+    'pendidikan_terakhir', 'kepemilikan_tempat_tinggal', 'penguasaan_cash_flow'],
   KARYA: ['rasio_rpc', 'sisa_masa_produktif', 'payroll_bri', 'plafond', 'penguasaan_cash_flow', 'lama_bekerja',
-    'status_perkawinan', 'usia', 'kepemilikan_tempat_tinggal'],
+    'status_perkawinan', 'usia', 'kepemilikan_tempat_tinggal',
+    'pendidikan_terakhir', 'lama_menetap'],
 };
 const LABEL_KHUSUS = {};
 
@@ -48,7 +50,7 @@ function buat(dummy) {
       const p = {
         kode: pr.kode,
         nama: pr.nama,
-        versi_model: dummy ? 'DUMMY-v0.4' : 'ISI_VERSI_MODEL',
+        versi_model: dummy ? 'DUMMY-v0.5' : 'ISI_VERSI_MODEL',
         tanggal_berlaku: dummy ? '2026-12-08' : 'ISI_YYYY-MM-DD',
         aktif: true,
         skor_dasar: dummy ? 20 : null,

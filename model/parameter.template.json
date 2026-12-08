@@ -170,6 +170,100 @@
               "skor": null
             }
           ]
+        },
+        {
+          "kode": "PENDIDIKAN_TERAKHIR",
+          "label": "Pendidikan Terakhir",
+          "sumber": "pendidikan_terakhir",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "SDTT"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "SD"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "SMP"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "SMA"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "Diploma 1"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "Diploma 2"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "Diploma 3"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "S1"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "S2"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "S3"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "USIA",
+          "label": "Usia",
+          "sumber": "usia",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
         }
       ],
       "grade": [
@@ -375,6 +469,132 @@
               "label": "",
               "min": null,
               "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "PENDIDIKAN_TERAKHIR",
+          "label": "Pendidikan Terakhir",
+          "sumber": "pendidikan_terakhir",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "SDTT"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "SD"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "SMP"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "SMA"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "Diploma 1"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "Diploma 2"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "Diploma 3"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "S1"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "S2"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "S3"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "KEPEMILIKAN_TEMPAT_TINGGAL",
+          "label": "Kepemilikan Tempat Tinggal",
+          "sumber": "kepemilikan_tempat_tinggal",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "Milik Sendiri"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "Orang Tua/Mertua"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "Rumah Dinas"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "Sewa/Kontrak"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "PENGUASAAN_CASH_FLOW",
+          "label": "Penguasaan Cash Flow",
+          "sumber": "penguasaan_cash_flow",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "Pembayaran Sendiri"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "Melalui Bendahara"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "Autodebet BRI"
+              ],
               "skor": null
             }
           ]
@@ -661,6 +881,100 @@
               "pilihan": [
                 "Sewa/Kontrak"
               ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "PENDIDIKAN_TERAKHIR",
+          "label": "Pendidikan Terakhir",
+          "sumber": "pendidikan_terakhir",
+          "tipe": "pilihan",
+          "bins": [
+            {
+              "pilihan": [
+                "SDTT"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "SD"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "SMP"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "SMA"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "Diploma 1"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "Diploma 2"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "Diploma 3"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "S1"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "S2"
+              ],
+              "skor": null
+            },
+            {
+              "pilihan": [
+                "S3"
+              ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "LAMA_MENETAP",
+          "label": "Lama Menetap",
+          "sumber": "lama_menetap",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
               "skor": null
             }
           ]
@@ -1045,6 +1359,84 @@
               "pilihan": [
                 "Kawin"
               ],
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "USIA",
+          "label": "Usia",
+          "sumber": "usia",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "PERSENTASE_UANG_MUKA",
+          "label": "Persentase Uang Muka",
+          "sumber": "persentase_uang_muka",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            }
+          ]
+        },
+        {
+          "kode": "JUMLAH_ANAK_TANGGUNGAN",
+          "label": "Jumlah Anak Tanggungan",
+          "sumber": "jumlah_anak_tanggungan",
+          "tipe": "angka",
+          "bins": [
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
+              "skor": null
+            },
+            {
+              "label": "",
+              "min": null,
+              "max": null,
               "skor": null
             }
           ]
