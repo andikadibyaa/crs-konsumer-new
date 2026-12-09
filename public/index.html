@@ -110,6 +110,9 @@
   .row:hover{border-color:#C3DAF5}
   .row:focus-within{border-color:var(--langit);box-shadow:0 12px 24px -16px rgba(6,87,195,.5);transform:translateY(-2px)}
   .row .lbl{font-weight:600;font-size:13px;line-height:1.4}
+  /* Baris produk yang dipindah ke Data Debitur/Kredit tampil seperti isian biasa */
+  .grid > .row{justify-content:flex-start;gap:6px;padding:0;border:0;background:none;box-shadow:none;transform:none}
+  .grid > .row .lbl{color:#31456A;font-size:12.5px}
   .row .sub{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
   .row input,.row select{margin-top:0}
   .note{color:var(--muted);font-size:12.5px;margin:0 0 12px}
@@ -485,6 +488,7 @@
     }
   }
 
+  let BARIS = [];
   function render() {
     const kred = $('#isian-kredit'), prod = $('#isian-produk'), deb = $('#isian-debitur');
     kred.innerHTML = '';
@@ -534,6 +538,8 @@
       el.addEventListener(el.tagName === 'SELECT' || t === 'tanggal' ? 'change' : 'input', tampilTurunan);
       if (t === 'tanggal') el.addEventListener('input', tampilTurunan);
     });
+    // Ingat urutan semua baris isian produk dan definisinya, untuk dipindah per produk.
+    BARIS = $$('#isian-produk .row').map((row) => [row, $('[data-isian],[data-turunan]', row)._def]);
     pasangPetunjuk();
     gantiProduk();
   }
@@ -563,11 +569,15 @@
     const kode = selProduk.value;
     $$('[name="produk_kartu"]').forEach((r) => { r.checked = r.value === kode; });
     let ada = 0;
-    $$('#isian-produk .row').forEach((row) => {
+    const kredit = $('#isian-kredit'), awalKredit = $('label.f', kredit);
+    for (const [row, def] of BARIS) {
       const tampil = !!kode && (!row.dataset.produk || row.dataset.produk.split(' ').includes(kode));
       row.classList.toggle('hidden', !tampil);
-      if (tampil) ada++;
-    });
+      const bagian = (tampil && def.pindah?.[kode]) || 'produk';
+      if (bagian === 'kredit') kredit.insertBefore(row, awalKredit);
+      else $(`#isian-${bagian}`).appendChild(row);
+      if (tampil && bagian === 'produk') ada++;
+    }
     $('#params-note').textContent = !kode ? 'Pilih produk pinjaman terlebih dahulu.' : (ada ? '' : 'Tidak ada parameter tambahan untuk produk ini.');
     $('#params-note').classList.toggle('hidden', !!kode && !!ada);
     resEl.classList.add('hidden');

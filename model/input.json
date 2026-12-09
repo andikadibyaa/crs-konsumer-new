@@ -6,6 +6,7 @@
     "min/max: batas wajar isian, inklusif (min <= nilai <= max).",
     "produk: daftar kode produk yang memakai isian. Tidak ada = dipakai semua produk.",
     "bagian: debitur (B. Data Debitur) | kredit (C. Data Kredit) | produk (E. Parameter Produk).",
+    "pindah: untuk produk tertentu, isian bagian produk ditampilkan di bagian debitur/kredit.",
     "Setelah mengubah daftar pilihan, jalankan `npm run buat-template` agar parameter.template.json dan parameter.json (dummy) ikut diperbarui."
   ],
   "produk": [
@@ -29,15 +30,15 @@
     { "id": "segmen_profesi", "bagian": "produk", "label": "Segmen Profesi BRIGUNA", "tipe": "pilihan", "pilihan": ["TNI", "POLRI", "Pegawai BRI Group", "Pegawai Swasta", "Pegawai BUMN", "Pegawai BUMS", "Pegawai ASN", "Pegawai Honorer", "Pegawai PPPK", "Pensiunan", "Lainnya"], "produk": ["PURNA", "PRAPURNA", "KARYA"] },
     { "id": "status_karyawan", "bagian": "produk", "label": "Status Karyawan", "tipe": "pilihan", "pilihan": ["Karyawan Tetap", "Karyawan Tidak Tetap"], "produk": ["PURNA", "PRAPURNA", "KARYA"] },
 
-    { "id": "jenis_pekerjaan", "bagian": "produk", "label": "Jenis Pekerjaan", "tipe": "pilihan", "pilihan": ["KPR Perorangan Wiraswasta", "KPR Perorangan Professional", "KPR Perorangan Karyawan Swasta", "KPR Perorangan Pegawai BRI", "KPR Perorangan PNS/BUMN"], "produk": ["KPP"] },
+    { "id": "jenis_pekerjaan", "bagian": "produk", "pindah": { "KPP": "debitur" }, "label": "Jenis Pekerjaan", "tipe": "pilihan", "pilihan": ["KPR Perorangan Wiraswasta", "KPR Perorangan Professional", "KPR Perorangan Karyawan Swasta", "KPR Perorangan Pegawai BRI", "KPR Perorangan PNS/BUMN"], "produk": ["KPP"] },
     { "id": "kepemilikan_tempat_tinggal", "bagian": "produk", "label": "Kepemilikan Tempat Tinggal", "tipe": "pilihan", "pilihan": ["Milik Sendiri", "Orang Tua/Mertua", "Rumah Dinas", "Sewa/Kontrak"], "produk": ["PURNA", "PRAPURNA", "KARYA"] },
-    { "id": "jumlah_anak_tanggungan", "bagian": "produk", "label": "Jumlah Anak Tanggungan", "tipe": "bulat", "satuan": "orang", "min": 0, "max": 20, "produk": ["KPP", "PURNA"] },
+    { "id": "jumlah_anak_tanggungan", "bagian": "produk", "pindah": { "KPP": "debitur" }, "label": "Jumlah Anak Tanggungan", "tipe": "bulat", "satuan": "orang", "min": 0, "max": 20, "produk": ["KPP", "PURNA"] },
     { "id": "penguasaan_cash_flow", "bagian": "produk", "label": "Penguasaan Cash Flow", "tipe": "pilihan", "pilihan": ["Pembayaran Sendiri", "Melalui Bendahara", "Autodebet BRI"], "produk": ["PRAPURNA", "KARYA"] },
     { "id": "usia_mpp", "bagian": "produk", "label": "Usia Pensiun", "tipe": "bulat", "satuan": "tahun", "min": 45, "max": 65, "produk": ["PRAPURNA", "KARYA"] },
 
-    { "id": "tujuan_obyek", "bagian": "produk", "label": "Tujuan Penggunaan Kredit / Jenis Rumah / Jenis Obyek yang Dibiayai", "tipe": "pilihan", "pilihan": ["KPR Pre Approval", "Pembangunan", "Pembelian Apartemen Baru", "Pembelian Apartemen Second", "Pembelian Kantor", "Pembelian Kavling", "Pembelian Kavling/Tanah", "Pembelian Rumah Baru", "Pembelian Rumah Kantor", "Pembelian Rumah Second", "Pembelian Rumah Toko", "Putusan Cabang", "Refinancing Apartemen", "Refinancing Rumah", "Refinancing Rumah Toko", "Renovasi Rumah", "Take Over Murni", "Take Over Top Up", "Top Up", "VIP"], "produk": ["KPP"] },
-    { "id": "harga_properti", "bagian": "produk", "label": "Harga Properti", "tipe": "rupiah", "min": 1, "max": 50000000000, "produk": ["KPP"] },
-    { "id": "rekening_simpanan_bri", "bagian": "produk", "label": "Status Kepemilikan Rekening Simpanan BRI", "tipe": "pilihan", "pilihan": ["Ya", "Tidak"], "produk": ["KPP"] },
+    { "id": "tujuan_obyek", "bagian": "produk", "pindah": { "KPP": "kredit" }, "label": "Tujuan Penggunaan Kredit / Jenis Rumah / Jenis Obyek yang Dibiayai", "tipe": "pilihan", "pilihan": ["KPR Pre Approval", "Pembangunan", "Pembelian Apartemen Baru", "Pembelian Apartemen Second", "Pembelian Kantor", "Pembelian Kavling", "Pembelian Kavling/Tanah", "Pembelian Rumah Baru", "Pembelian Rumah Kantor", "Pembelian Rumah Second", "Pembelian Rumah Toko", "Putusan Cabang", "Refinancing Apartemen", "Refinancing Rumah", "Refinancing Rumah Toko", "Renovasi Rumah", "Take Over Murni", "Take Over Top Up", "Top Up", "VIP"], "produk": ["KPP"] },
+    { "id": "harga_properti", "bagian": "produk", "pindah": { "KPP": "kredit" }, "label": "Harga Properti", "tipe": "rupiah", "min": 1, "max": 50000000000, "produk": ["KPP"] },
+    { "id": "rekening_simpanan_bri", "bagian": "produk", "pindah": { "KPP": "debitur" }, "label": "Status Kepemilikan Rekening Simpanan BRI", "tipe": "pilihan", "pilihan": ["Ya", "Tidak"], "produk": ["KPP"] },
     { "id": "uang_muka", "bagian": "produk", "label": "Uang Muka", "tipe": "rupiah", "min": 0, "max": 50000000000, "produk": ["KPP"] },
 
     { "id": "sumber_utama", "bagian": "produk", "label": "Sumber Utama", "tipe": "pilihan", "pilihan": ["Gaji", "Hasil Usaha", "Lain-lain"], "produk": ["PURNA"] },
@@ -67,7 +68,7 @@
       "rumus": "harga_properti x 100 / plafond" },
     { "id": "pendapatan_bersih", "label": "Gaji Bersih", "tipe": "rupiah", "sumber": ["pendapatan_kotor", "angsuran_eksisting"], "tampil": "kredit",
       "rumus": "pendapatan_kotor - angsuran_eksisting" },
-    { "id": "kategori_penghasilan", "label": "Kategori Penghasilan", "sumber": ["jenis_pekerjaan"], "tampil": "produk", "setelah": "jenis_pekerjaan", "produk": ["KPP"],
+    { "id": "kategori_penghasilan", "pindah": { "KPP": "debitur" }, "label": "Kategori Penghasilan", "sumber": ["jenis_pekerjaan"], "tampil": "produk", "setelah": "jenis_pekerjaan", "produk": ["KPP"],
       "nfi": ["KPR Perorangan Professional", "KPR Perorangan Wiraswasta"],
       "rumus": "Non Fixed Income jika jenis_pekerjaan ada di daftar nfi; selain itu Fixed Income" },
     { "id": "rpc_persen", "label": "Repayment Capacity (RPC)", "satuan": "%", "sumber": ["angsuran_usulan", "pendapatan_bersih"], "tampil": "kredit",
