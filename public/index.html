@@ -142,6 +142,11 @@
   .hint.bad{color:var(--bad);font-weight:600}
   .res dd.ok{color:var(--ok)} .res dd.bad{color:var(--bad)}
   .hidden{display:none!important}
+  .card.kunci > :not(.kepala){opacity:.4}
+  .card.kunci .ikon{filter:grayscale(1);opacity:.55}
+  .card.kunci .status{background:#EEF1F6;color:var(--muted)}
+  .card.kunci .kepala p::after{content:" · lengkapi bagian sebelumnya dulu";color:#9A5B00;font-weight:600}
+  .card.akhir.kunci .kepala p::after{color:#FFD98A}
 
   /* Daftar saran unit kerja / cabang / wilayah */
   label.f.punya-saran{position:relative}
@@ -194,7 +199,7 @@
       <li><a href="#s-parameter"><i><span>5</span></i><b>Parameter</b></a></li>
       <li><a href="#s-hasil"><i><span>6</span></i><b>Hasil</b></a></li>
     </ol>
-    <div class="meter"><div class="jalur"><div class="isi" id="progres_bar"></div></div><span id="progres_teks">0 isian</span></div>
+    <div class="meter"><span>Progres pengisian</span><div class="jalur"><div class="isi" id="progres_bar"></div></div><span id="progres_teks">0 isian</span></div>
   </div>
 
   <form id="form" novalidate>
@@ -311,6 +316,8 @@
     if (kotor !== null && lama !== null) t.pendapatan_bersih = kotor - lama;
     if (t.pendapatan_bersih > 0 && ang > 0) t.rasio_rpc = t.pendapatan_bersih / ang;
     if (mpp !== null && t.usia !== undefined) t.sisa_masa_produktif = mpp - t.usia;
+    const dp = nilaiIsian('uang_muka'), harga = nilaiIsian('harga_properti');
+    if (dp !== null && harga > 0) t.persentase_uang_muka = (dp * 100) / harga;
     if (tglValid(mulai) && mulai <= acuan) t.lama_bekerja = Number(acuan.slice(0, 4)) - Number(mulai.slice(0, 4));
     const kerja = nilaiIsian('jenis_pekerjaan');
     const nfi = CONFIG?.turunan.find((x) => x.id === 'kategori_penghasilan')?.nfi;
@@ -340,7 +347,7 @@
     tandaiLewat(t);
     $$('[data-turunan]').forEach((el) => {
       const id = el.dataset.turunan, v = t[id];
-      el.value = typeof v === 'string' ? v : v === undefined || !Number.isFinite(v) ? '' : el._def.tipe === 'rupiah' ? `Rp ${fmtAngka(v, 0)}` : `${fmtAngka(v, id === 'rasio_rpc' ? 2 : 0)} ${el._def.satuan || ''}`.trim();
+      el.value = typeof v === 'string' ? v : v === undefined || !Number.isFinite(v) ? '' : el._def.tipe === 'rupiah' ? `Rp ${fmtAngka(v, 0)}` : `${fmtAngka(v, id === 'persentase_uang_muka' ? 2 : 0)} ${el._def.satuan || ''}`.trim();
     });
   }
 
@@ -368,7 +375,7 @@
   }
   function maksIsian(def, t = hitungTurunan()) {
     let maks = def.max_produk?.[selProduk.value] ?? def.max;
-    const tambahan = def.id === 'tenor_bulan' ? maksTenorKpp(t) : def.id === 'angsuran_usulan' ? t.repayment_capacity : undefined;
+    const tambahan = def.id === 'tenor_bulan' ? maksTenorKpp(t) : def.id === 'angsuran_usulan' ? t.repayment_capacity : def.id === 'uang_muka' ? (nilaiIsian('harga_properti') ?? undefined) : undefined;
     if (tambahan !== undefined) maks = maks === undefined ? tambahan : Math.min(maks, tambahan);
     return maks;
   }
@@ -500,6 +507,19 @@
     $('#params-note').textContent = !kode ? 'Pilih produk pinjaman terlebih dahulu.' : (ada ? '' : 'Tidak ada parameter tambahan untuk produk ini.');
     $('#params-note').classList.toggle('hidden', !!kode && !!ada);
     resEl.classList.add('hidden');
+    $$('[data-isian]').forEach((el) => {
+      const maks = el._def.max_produk?.[kode];
+      if (maks === undefined) return;
+      el._tolak?.remove();
+      if (nilaiIsian(el.dataset.isian) > maks) {
+        el.value = el._sah = '';
+        el._angka = 0;
+        const pesan = el._tolak = document.createElement('span');
+        pesan.className = 'hint bad';
+        pesan.textContent = `Dikosongkan: maksimal ${teksMaks(el._def, maks)}`;
+        el.after(pesan);
+      }
+    });
     tampilTurunan();
     progres();
   }
@@ -508,12 +528,15 @@
   function progres() {
     const aktif = (akar) => $$('#produk,[data-grp],[data-isian]', akar).filter((el) => !el.closest('.row.hidden'));
     const terisi = (el) => !!el.value.trim();
+    // Terisi dan benar: tidak melewati batas, NIK 16 digit.
+    const sah = (el) => terisi(el) && !el.classList.contains('lewat') && (el.name !== 'nik' || el.value.length === 16);
     const semua = aktif(form), n = semua.filter(terisi).length;
     $('#progres_bar').style.width = `${semua.length ? (n / semua.length) * 100 : 0}%`;
     $('#progres_teks').textContent = `${n} dari ${semua.length} isian`;
     $$('[data-grp],[data-isian]', form).forEach((el) => el.classList.toggle('terisi', terisi(el)));
+    let terbuka = true;
     $$('.card', form).forEach((card) => {
-      const isi = aktif(card), k = isi.filter(terisi).length;
+      const isi = aktif(card), k = isi.filter(sah).length;
       const lengkap = isi.length > 0 && k === isi.length;
       card.classList.toggle('lengkap', lengkap);
       const status = $('.status', card);
@@ -521,6 +544,11 @@
       const kosong = card.id === 's-parameter' && !selProduk.value;
       if (status) status.textContent = !isi.length || kosong ? '' : lengkap ? 'Lengkap' : card.id === 's-produk' ? 'Pilih satu' : `${k}/${isi.length}`;
       $(`.langkah a[href="#${card.id}"]`)?.classList.toggle('selesai', lengkap);
+      if (card.id === 'aksesCard') return;
+      card.classList.toggle('kunci', !terbuka);
+      $$(':scope > :not(.kepala)', card).forEach((el) => { el.inert = !terbuka; });
+      if (!terbuka && status) status.textContent = 'Terkunci';
+      terbuka = terbuka && (lengkap || (!isi.length && !!selProduk.value));
     });
   }
   // Tandai langkah yang sedang dikerjakan.

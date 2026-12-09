@@ -397,7 +397,7 @@
         },
         {
           "kode": "USIA_MPP",
-          "label": "Usia Masa Persiapan Pensiun",
+          "label": "Usia Pensiun",
           "sumber": "usia_mpp",
           "tipe": "angka",
           "bins": [

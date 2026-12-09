@@ -65,7 +65,7 @@ const dasar = {
   plafond: '150000000', tenor_bulan: '60', suku_bunga: '9,5', angsuran_usulan: '3000000', pendapatan_kotor: '12000000', angsuran_eksisting: '2000000',
   kepemilikan_tempat_tinggal: opsi('kepemilikan_tempat_tinggal'), jumlah_anak_tanggungan: '2', penguasaan_cash_flow: opsi('penguasaan_cash_flow'), usia_mpp: '56',
   jenis_pekerjaan: opsi('jenis_pekerjaan'), tujuan_obyek: opsi('tujuan_obyek'), harga_properti: '500000000', rekening_simpanan_bri: opsi('rekening_simpanan_bri'),
-  persentase_uang_muka: '20', sumber_utama: opsi('sumber_utama'), payroll_bri: opsi('payroll_bri'),
+  uang_muka: '100000000', sumber_utama: opsi('sumber_utama'), payroll_bri: opsi('payroll_bri'),
   tanggal_mulai_bekerja: '2025-12-31', lama_menetap: '4,5',
 };
 const k = prosesIsian('KARYA', dasar, '2026-12-08');
@@ -74,7 +74,7 @@ eq(k.turunan, { usia: 40, pendapatan_bersih: 10000000, rasio_rpc: 3.333333333, s
 eq(prosesIsian('KARYA', dasar, '2026-12-09').turunan.usia, 41, 'usia bertambah tepat di hari ulang tahun');
 eq(prosesIsian('KARYA', { ...dasar, tanggal_mulai_bekerja: '2026-01-01' }, '2026-12-08').turunan.lama_bekerja, 0, 'lama bekerja tahun yang sama = 0');
 eq(prosesIsian('KARYA', { ...dasar, usia_mpp: '45', tanggal_lahir: '1970-01-01' }, '2026-12-08').turunan.sisa_masa_produktif, -11, 'sisa masa produktif boleh negatif');
-eq(Object.keys(prosesIsian('KPP', dasar, '2026-12-08').turunan), ['usia', 'pendapatan_bersih', 'rasio_rpc', 'rasio_obyek_plafond', 'kategori_penghasilan'], 'turunan KPP Non Fixed Income (tanpa DIR/RPC)');
+eq(Object.keys(prosesIsian('KPP', dasar, '2026-12-08').turunan), ['usia', 'pendapatan_bersih', 'rasio_rpc', 'rasio_obyek_plafond', 'persentase_uang_muka', 'kategori_penghasilan'], 'turunan KPP Non Fixed Income (tanpa DIR/RPC)');
 eq(prosesIsian('KARYA', dasar, '2026-12-08').nilai.suku_bunga, 9.5, 'suku bunga desimal dengan koma');
 
 // ---------- 4. Validasi ----------
@@ -86,7 +86,8 @@ salah({ tanggal_mulai_bekerja: '2027-01-01' }, 'tidak boleh di masa depan', 'tan
 salah({ tanggal_mulai_bekerja: '1980-01-01' }, 'harus setelah Tanggal Lahir', 'mulai bekerja sebelum lahir ditolak');
 salah({ angsuran_usulan: '0' }, 'Angsuran Sesuai Plafond yang Diusulkan minimal', 'angsuran 0 ditolak');
 salah({ tanggal_lahir: '2026-02-30' }, 'tanggal tidak valid', 'tanggal tidak ada (30 Feb) ditolak');
-salah({ persentase_uang_muka: '101' }, 'maksimal', 'uang muka > 100% ditolak', 'KPP');
+salah({ uang_muka: '600000000' }, 'maksimal', 'uang muka melebihi harga properti ditolak', 'KPP');
+eq(prosesIsian('KPP', { ...dasar, uang_muka: '100000000' }, '2026-12-08').turunan.persentase_uang_muka, 20, 'persentase uang muka dihitung otomatis');
 salah({ status_perkawinan: 'Ngawur' }, 'pilihan tidak valid', 'pilihan di luar master ditolak');
 salah({ tenor_bulan: '12,5' }, 'bilangan bulat', 'tenor desimal ditolak');
 salah({ plafond: '' }, 'wajib diisi', 'plafond kosong ditolak');

@@ -26,7 +26,7 @@ const LABEL_KHUSUS = {};
 // Batas bin KARANGAN untuk model dummy saja (bukan batas model asli).
 const POTONG_DUMMY = {
   pendapatan_bersih: [3e6, 6e6, 10e6], plafond: [50e6, 150e6, 300e6], angsuran_usulan: [1e6, 3e6, 5e6],
-  harga_properti: [300e6, 750e6, 1500e6], angsuran_sesuai_plafond: [1e6, 3e6, 5e6], usia: [30, 45, 56],
+  harga_properti: [300e6, 750e6, 1500e6], uang_muka: [50e6, 150e6], angsuran_sesuai_plafond: [1e6, 3e6, 5e6], usia: [30, 45, 56],
   persentase_uang_muka: [10, 20, 30], jumlah_anak_tanggungan: [1, 3], usia_mpp: [55, 58], tenor_bulan: [36, 84, 120],
   rasio_rpc: [1.5, 2, 3], rasio_obyek_plafond: [100, 150], sisa_masa_produktif: [5, 10, 20], lama_bekerja: [2, 5, 10], lama_menetap: [2, 5, 10],
 };
