@@ -62,7 +62,7 @@ const opsi = (id) => INPUT.isian.find((i) => i.id === id).pilihan[0];
 const dasar = {
   segmen_profesi: opsi('segmen_profesi'), status_karyawan: opsi('status_karyawan'),
   tanggal_lahir: '1985-12-09', status_perkawinan: opsi('status_perkawinan'), pendidikan_terakhir: opsi('pendidikan_terakhir'),
-  plafond: '150000000', tenor_bulan: '60', suku_bunga: '9,5', angsuran_usulan: '3000000', pendapatan_kotor: '12000000', angsuran_eksisting: '2000000',
+  plafond: '150000000', tenor_bulan: '60', suku_bunga: '9,5', tenor_fix_bulan: '36', bunga_fixed: '9,5', bunga_float: '11', angsuran_usulan: '3000000', pendapatan_kotor: '12000000', angsuran_eksisting: '2000000',
   kepemilikan_tempat_tinggal: opsi('kepemilikan_tempat_tinggal'), jumlah_anak_tanggungan: '2', penguasaan_cash_flow: opsi('penguasaan_cash_flow'), usia_mpp: '56',
   jenis_pekerjaan: opsi('jenis_pekerjaan'), tujuan_obyek: opsi('tujuan_obyek'), harga_properti: '500000000', rekening_simpanan_bri: opsi('rekening_simpanan_bri'),
   uang_muka: '100000000', sumber_utama: opsi('sumber_utama'), payroll_bri: opsi('payroll_bri'),
@@ -111,16 +111,33 @@ for (const kerja of INPUT.isian.find((i) => i.id === 'jenis_pekerjaan').pilihan)
 }
 
 // DIR & Repayment Capacity (hanya KPP Fixed Income)
-const kpp = (ubah) => prosesIsian('KPP', { ...dasar, jenis_pekerjaan: 'KPR Perorangan PNS/BUMN', ...ubah }, '2026-12-08');
+const kpp = (ubah) => prosesIsian('KPP', { ...dasar, jenis_pekerjaan: 'KPR Perorangan PNS/BUMN', plafond: '100000000', ...ubah }, '2026-12-08');
 const fi = (bersih) => kpp({ pendapatan_kotor: String(bersih + 2000000) }).turunan.dir_persen;
 eq([fi(14999999), fi(15000000), fi(25000000), fi(25000001)], [50, 55, 55, 60], 'DIR Fixed Income di batas 15 jt dan 25 jt');
-eq(kpp({}).turunan.repayment_capacity, 5000000, 'RPC = 50% x (12 jt - 2 jt)');
-eq(kpp({ angsuran_usulan: '5000000' }).errors, [], 'angsuran sama dengan RPC diterima');
-ok(kpp({ angsuran_usulan: '5000001' }).errors.some((e) => e.includes('melebihi RPC')), 'angsuran diusulkan di atas RPC ditolak');
+eq(kpp({}).turunan.maks_angsuran, 3000000, 'maks angsuran = 50% x gaji bersih 10 jt - eksisting 2 jt');
+eq(kpp({ angsuran_usulan: '3000000' }).errors, [], 'angsuran sama dengan maks angsuran diterima');
+ok(kpp({ angsuran_usulan: '3000001' }).errors.some((e) => e.includes('melebihi RPC')), 'angsuran diusulkan di atas RPC ditolak');
 ok(kpp({ angsuran_eksisting: '12000000' }).errors.some((e) => e.includes('lebih kecil dari')), 'angsuran eksisting >= gaji kotor ditolak');
 const nf = kpp({ jenis_pekerjaan: 'KPR Perorangan Wiraswasta', angsuran_usulan: '9000000' });
-ok(!nf.errors.length && nf.turunan.repayment_capacity === undefined, 'Non Fixed Income tidak dihitung/dibatasi RPC');
+ok(!nf.errors.length && nf.turunan.maks_angsuran === undefined && nf.turunan.maks_plafond === undefined, 'Non Fixed Income tidak dihitung/dibatasi RPC');
 ok(!prosesIsian('PURNA', { ...dasar, angsuran_usulan: '9000000' }, '2026-12-08').errors.length, 'cek RPC tidak berlaku di BRIguna');
+
+// Modul penilaian pendapatan & maksimal plafond (kriteria pengujian pemilik)
+{
+  const base = { pendapatan_kotor: '32000000', angsuran_eksisting: '2000000', tenor_bulan: '180', tenor_fix_bulan: '36', bunga_fixed: '6', bunga_float: '12', angsuran_usulan: '1000000' };
+  const awal = kpp(base).turunan;
+  eq(awal.tenor_float_bulan + 36, 180, 'tenor fixed + float = tenor total');
+  const maks = kpp({ ...base, plafond: String(awal.maks_plafond) });
+  ok(!maks.errors.length && maks.turunan.angsuran_penentu <= maks.turunan.maks_angsuran && Math.max(maks.turunan.dir_fixed, maks.turunan.dir_float) <= maks.turunan.dir_persen,
+    'pada maks plafond: angsuran dan DIR penentu tidak melebihi batas');
+  ok(kpp({ ...base, plafond: String(awal.maks_plafond + 1000000) }).errors.some((e) => e.includes('Melebihi Kapasitas')), 'maks plafond + 1 juta = Melebihi Kapasitas');
+  ok(awal.maks_plafond % 1000000 === 0, 'maks plafond kelipatan 1 juta');
+  // Hitungan pembanding: anuitas 100 jt, 12 bulan, 12% = 8.884.879
+  const a = kpp({ ...base, tenor_bulan: '12', tenor_fix_bulan: '6', bunga_fixed: '12', bunga_float: '12' }).turunan;
+  eq([a.angsuran_fixed, a.angsuran_float], [8884879, 8884879], 'anuitas cocok dengan hitungan pembanding');
+  ok(kpp({ tenor_fix_bulan: '60' }).errors.some((e) => e.includes('harus lebih kecil dari Jangka Waktu')), 'masa fixed >= tenor total ditolak');
+  ok(kpp({ angsuran_eksisting: '8000000', pendapatan_kotor: '12000000' }).errors.some((e) => e.includes('tidak memiliki kapasitas')), 'tanpa kapasitas angsuran ditolak');
+}
 
 eq(prosesIsian('KPP', { ...dasar, harga_properti: '300000000', plafond: '250000000' }, '2026-12-08').turunan.rasio_obyek_plafond, 120, 'rasio harga properti terhadap plafond');
 

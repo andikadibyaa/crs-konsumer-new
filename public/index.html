@@ -110,6 +110,21 @@
   .row:hover{border-color:#C3DAF5}
   .row:focus-within{border-color:var(--langit);box-shadow:0 12px 24px -16px rgba(6,87,195,.5);transform:translateY(-2px)}
   .row .lbl{font-weight:600;font-size:13px;line-height:1.4}
+  .catatan{display:block;margin-top:5px;font-size:11.5px;font-weight:600;color:#9A5B00}
+  .analisis{margin-top:20px;border:1.5px solid #D5E3F7;border-radius:18px;padding:18px;background:#F8FBFF}
+  .analisis.hijau{border-color:#8FD6B4;background:#F2FBF6}
+  .analisis.merah{border-color:#F0AEB1;background:#FFF5F5}
+  .analisis h3{margin:0 0 2px;font-size:14px}
+  .analisis .note{margin:0 0 12px}
+  .analisis .kosong{margin:0;color:var(--muted);font-size:13px}
+  .analisis .vonis{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:99px;font-weight:700;color:#fff;background:var(--ok)}
+  .analisis.merah .vonis{background:var(--bad)}
+  .analisis dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+  .analisis dl div{background:#fff;border:1px solid #E5EDF9;border-radius:12px;padding:9px 12px}
+  .analisis dt{color:var(--muted);font-size:11.5px}
+  .analisis dd{margin:2px 0 0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+  .saran-plafond{margin:0;color:#8E1C22;font-size:13px}
+  @media (max-width:560px){ .analisis dl{grid-template-columns:1fr 1fr} }
   /* Baris produk yang dipindah ke Data Debitur/Kredit tampil seperti isian biasa */
   .grid > .row{justify-content:flex-start;gap:6px;padding:0;border:0;background:none;box-shadow:none;transform:none}
   .grid > .row .lbl{color:#31456A;font-size:12.5px}
@@ -259,6 +274,7 @@
     <section class="card" id="s-kredit">
       <header class="kepala"><span class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 7V6a2 2 0 0 0-2-2H5.5A2.5 2.5 0 0 0 3 6.5v11A2.5 2.5 0 0 0 5.5 20H19a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H5.5"/><path d="M17 13.5h.01"/></svg></span><div><h2>Data Kredit</h2><p>Plafond, jangka waktu, dan penghasilan</p></div><span class="status"></span></header>
       <div class="grid" id="isian-kredit"><p class="note">Memuat isian…</p></div>
+      <div id="analisis" class="hidden"></div>
     </section>
 
     <section class="card" id="s-parameter">
@@ -291,7 +307,11 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const form = $('#form'), selProduk = $('#produk');
   const btn = $('#btn'), errsEl = $('#errs'), resEl = $('#res');
-  let CONFIG = null;
+  let CONFIG = null, ANALISA = null, analisisPlafond = null;
+  import('/angsuran.js').then((m) => {
+    analisisPlafond = m.analisisPlafond;
+    if (CONFIG) { tampilTurunan(); progres(); }
+  });
 
   const fmtRp = (d) => d ? 'Rp ' + Number(d).toLocaleString('id-ID') : '';
   const digits = (v) => String(v || '').replace(/\D/g, '');
@@ -351,15 +371,15 @@
     const d = CONFIG?.dir.produk.includes(selProduk.value) && CONFIG.dir.aturan[t.kategori_penghasilan];
     if (d && t.pendapatan_bersih > 0) {
       t.dir_persen = d.persen[t.pendapatan_bersih < d.bawah ? 0 : t.pendapatan_bersih <= d.atas ? 1 : 2];
-      t.repayment_capacity = Math.floor((t.pendapatan_bersih * t.dir_persen) / 100);
+      t.maks_angsuran = Math.floor((t.pendapatan_bersih * t.dir_persen) / 100) - lama;
     }
     return t;
   }
   function tampilRpc(t) {
     const warn = $('#rpc_angsuran_usulan');
-    if (warn) warn.textContent = t.repayment_capacity !== undefined && nilaiIsian('angsuran_usulan') > t.repayment_capacity ? `Melebihi RPC (maksimal Rp ${fmtAngka(t.repayment_capacity, 0)})` : '';
-    // DIR & RPC hanya ditampilkan kalau bukan Non Fixed Income
-    for (const id of ['dir_persen', 'repayment_capacity']) {
+    if (warn) warn.textContent = t.maks_angsuran > 0 && nilaiIsian('angsuran_usulan') > t.maks_angsuran ? `Melebihi RPC (maksimal Rp ${fmtAngka(t.maks_angsuran, 0)})` : '';
+    // DIR hanya ditampilkan kalau bukan Non Fixed Income
+    for (const id of ['dir_persen']) {
       const el = $(`[data-turunan="${id}"]`);
       if (el) el.closest('.row').classList.toggle('hidden', !el._def.produk.includes(selProduk.value) || t.kategori_penghasilan === 'Non Fixed Income');
     }
@@ -371,10 +391,39 @@
     tampilBatasTenor(t);
     tampilRpc(t);
     tandaiLewat(t);
+    tampilAnalisis(t);
     $$('[data-turunan]').forEach((el) => {
       const id = el.dataset.turunan, v = t[id];
       el.value = typeof v === 'string' ? v : v === undefined || !Number.isFinite(v) ? '' : el._def.tipe === 'rupiah' ? `Rp ${fmtAngka(v, 0)}` : `${fmtAngka(v, id === 'persentase_uang_muka' || id === 'rpc_persen' ? 2 : 0)} ${el._def.satuan || ''}`.trim();
     });
+  }
+
+  // Penilaian pendapatan debitur & maksimal plafond (hanya KPP Fixed Income; server menghitung ulang).
+  function tampilAnalisis(t) {
+    const kotak = $('#analisis');
+    const tampil = t.dir_persen !== undefined && CONFIG.dir.produk.includes(selProduk.value);
+    const a = ANALISA = tampil && analisisPlafond ? analisisPlafond({
+      penghasilan: t.pendapatan_bersih, eksisting: nilaiIsian('angsuran_eksisting'), plafond: nilaiIsian('plafond'),
+      tenor: nilaiIsian('tenor_bulan'), tenorFix: nilaiIsian('tenor_fix_bulan'), bungaFix: nilaiIsian('bunga_fixed'),
+      bungaFloat: nilaiIsian('bunga_float'), dirPersen: t.dir_persen, pembulatan: CONFIG.dir.pembulatan_plafond,
+    }) : null;
+    btn.disabled = !!a && (a.tanpaKapasitas || a.melebihi);
+    kotak.classList.toggle('hidden', !tampil);
+    if (!tampil) return;
+    const rp = (n) => `Rp ${fmtAngka(Math.round(n), 0)}`;
+    const persen = (n) => `${n.toLocaleString('id-ID', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+    const kepala = `<h3>Penilaian Pendapatan Debitur &amp; Maksimal Plafond</h3><p class="note">Batas maksimal DIR ${persen(t.dir_persen)} dari Gaji Bersih.</p>`;
+    if (!a) { kotak.className = 'analisis'; kotak.innerHTML = `${kepala}<p class="kosong">Lengkapi plafond, jangka waktu, masa fixed (lebih kecil dari jangka waktu), kedua suku bunga, gaji, dan angsuran eksisting.</p>`; return; }
+    if (a.tanpaKapasitas) { kotak.className = 'analisis merah'; kotak.innerHTML = `${kepala}<p class="vonis">Debitur tidak memiliki kapasitas angsuran</p>`; return; }
+    const sel = [['Plafond Usulan', rp(nilaiIsian('plafond'))], ['Maks Plafond', rp(a.maksPlafond)], ['Maks Angsuran', rp(a.maksAngsuran)],
+      ['Angsuran Fixed', rp(a.angsuranFixed)], ['Angsuran Float', rp(a.angsuranFloat)],
+      ['Jangka Waktu Fixed', `${nilaiIsian('tenor_fix_bulan')} bulan`], ['Jangka Waktu Float', `${a.tenorFloat} bulan`],
+      ['DIR Fixed', persen(a.dirFixed)], ['DIR Float', persen(a.dirFloat)]];
+    kotak.className = `analisis ${a.melebihi ? 'merah' : 'hijau'}`;
+    kotak.innerHTML = `${kepala}<p class="vonis">${a.melebihi ? 'Melebihi Kapasitas' : 'Sesuai Kapasitas'}</p>`
+      + `<dl>${sel.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`
+      + `<p class="note">Pada Maks Plafond: angsuran fixed ${rp(a.angsuranFixedMaks)}, float ${rp(a.angsuranFloatMaks)}.</p>`
+      + (a.melebihi ? `<p class="saran-plafond">Angsuran lebih ${rp(a.selisih)} dari batas. Rekomendasi: turunkan plafond menjadi paling besar <b>${rp(a.maksPlafond)}</b>.</p>` : '');
   }
 
   // Pratinjau batas tenor (server tetap memvalidasi ulang).
@@ -401,7 +450,7 @@
   }
   function maksIsian(def, t = hitungTurunan()) {
     let maks = def.max_produk?.[selProduk.value] ?? def.max;
-    const tambahan = def.id === 'tenor_bulan' ? maksTenorKpp(t) : def.id === 'angsuran_usulan' ? t.repayment_capacity : def.id === 'uang_muka' ? (nilaiIsian('harga_properti') ?? undefined) : undefined;
+    const tambahan = def.id === 'tenor_bulan' ? maksTenorKpp(t) : def.id === 'angsuran_usulan' && t.maks_angsuran > 0 ? t.maks_angsuran : def.id === 'uang_muka' ? (nilaiIsian('harga_properti') ?? undefined) : undefined;
     if (tambahan !== undefined) maks = maks === undefined ? tambahan : Math.min(maks, tambahan);
     return maks;
   }
@@ -417,7 +466,7 @@
         el._tolak?.remove();
         const pesan = el._tolak = document.createElement('span');
         pesan.className = 'hint bad';
-        const rpc = el._def.id === 'angsuran_usulan' && hitungTurunan().repayment_capacity === maks;
+        const rpc = el._def.id === 'angsuran_usulan' && hitungTurunan().maks_angsuran === maks;
         pesan.textContent = rpc ? `Melebihi RPC (maksimal ${teksMaks(el._def, maks)})` : `Tidak boleh lebih dari ${teksMaks(el._def, maks)}`;
         el.after(pesan);
         setTimeout(() => pesan.remove(), 3500);
@@ -460,6 +509,9 @@
     tenor_bulan: 'Dalam BULAN, bukan tahun. Contoh: 10 tahun diisi 120.',
     suku_bunga: 'Bunga per TAHUN dalam persen. Contoh: 10,5',
     angsuran_usulan: 'Angsuran per BULAN untuk plafond yang diusulkan.',
+    tenor_fix_bulan: 'Lama bunga tetap, dalam BULAN. Contoh: 3 tahun diisi 36.',
+    bunga_fixed: 'Bunga per TAHUN selama masa fixed. Contoh: 6,5',
+    bunga_float: 'Perkiraan bunga per TAHUN setelah masa fixed. Contoh: 11,5',
     pendapatan_kotor: 'Gaji atau pensiun per BULAN, sebelum dikurangi angsuran.',
     angsuran_eksisting: 'Total angsuran per bulan yang sedang berjalan. Isi 0 jika tidak ada.',
     dir_persen: 'Batas maksimal angsuran terhadap Gaji Bersih (KPP Fixed Income).',
@@ -507,7 +559,8 @@
           + (def.id === 'tenor_bulan' ? '<span class="hint" id="tenor_info"></span>' : '')
           + (def.id === 'plafond' ? '<span class="hint" id="plafond_info"></span>' : '')
           + (def.id === 'angsuran_usulan' ? `<span class="hint bad" id="rpc_${def.id}"></span>` : '')
-          + (def.keterangan ? `<span class="sub" style="display:block;font-size:11px">${esc(def.keterangan)}</span>` : '');
+          + (def.keterangan ? `<span class="sub" style="display:block;font-size:11px">${esc(def.keterangan)}</span>` : '')
+          + (def.catatan_produk ? '<span class="catatan hidden"></span>' : '');
         (def.bagian === 'debitur' ? deb : kred).appendChild(lab);
       }
       $(`[data-isian="${def.id}"]`)._def = def;
@@ -581,6 +634,13 @@
     $('#params-note').textContent = !kode ? 'Pilih produk pinjaman terlebih dahulu.' : (ada ? '' : 'Tidak ada parameter tambahan untuk produk ini.');
     $('#params-note').classList.toggle('hidden', !!kode && !!ada);
     resEl.classList.add('hidden');
+    // Isian Data Debitur/Kredit yang khusus produk tertentu.
+    $$('label.f [data-isian]').forEach((el) => {
+      const { produk, catatan_produk: catatan } = el._def, label = el.closest('label');
+      label.classList.toggle('hidden', !!produk && !produk.includes(kode));
+      const c = $('.catatan', label);
+      if (c) { c.textContent = catatan?.[kode] || ''; c.classList.toggle('hidden', !catatan?.[kode]); }
+    });
     $$('[data-isian]').forEach((el) => {
       const maks = el._def.max_produk?.[kode];
       if (maks === undefined) return;
@@ -614,9 +674,16 @@
         : ['Belum diisi.', 'Isi kolom ini.'];
     const f = FORMAT[el.name];
     if (f && !f[0].test(v)) return [f[1], f[2]];
+    if (def?.id === 'plafond' && ANALISA && (ANALISA.tanpaKapasitas || ANALISA.melebihi)) {
+      return ANALISA.tanpaKapasitas ? ['Debitur tidak memiliki kapasitas angsuran.', 'Periksa Gaji dan Angsuran Eksisting.']
+        : ['Melebihi Kapasitas.', `Turunkan plafond, paling besar Rp ${fmtAngka(ANALISA.maksPlafond, 0)}.`];
+    }
+    if (def?.id === 'tenor_fix_bulan' && nilaiIsian(def.id) >= nilaiIsian('tenor_bulan')) {
+      return ['Masa fixed tidak lebih kecil dari Jangka Waktu.', 'Isi lebih kecil dari Jangka Waktu.'];
+    }
     if (def && el.classList.contains('lewat')) {
       const t = hitungTurunan(), maks = teksMaks(def, maksIsian(def, t));
-      const rpc = def.id === 'angsuran_usulan' && t.repayment_capacity === maksIsian(def, t);
+      const rpc = def.id === 'angsuran_usulan' && t.maks_angsuran === maksIsian(def, t);
       return [rpc ? `Melebihi RPC (maksimal ${maks}).` : `Melebihi batas maksimal ${maks}.`, `Isi paling besar ${maks}.`];
     }
     if (def?.id === 'angsuran_eksisting' && nilaiIsian('pendapatan_kotor') !== null && nilaiIsian(def.id) >= nilaiIsian('pendapatan_kotor')) {
@@ -626,7 +693,7 @@
   }
   const namaIsian = (el) => el === selProduk ? 'Produk Pinjaman'
     : el._def?.label || (el.closest('label')?.firstChild?.textContent || el.name).trim();
-  const isianAktif = (akar) => $$('#produk,[data-grp],[data-isian]', akar).filter((el) => !el.closest('.row.hidden'));
+  const isianAktif = (akar) => $$('#produk,[data-grp],[data-isian]', akar).filter((el) => !el.closest('.row.hidden,label.f.hidden'));
   const dialog = $('#peringatan');
   let tujuan = null;
   function peringatkan() {
@@ -665,7 +732,7 @@
 
   // ---------- Progres pengisian & tanda centang per bagian ----------
   function progres() {
-    const aktif = (akar) => $$('#produk,[data-grp],[data-isian]', akar).filter((el) => !el.closest('.row.hidden'));
+    const aktif = (akar) => $$('#produk,[data-grp],[data-isian]', akar).filter((el) => !el.closest('.row.hidden,label.f.hidden'));
     const terisi = (el) => !!el.value.trim();
     const sah = (el) => !masalah(el);
     const semua = aktif(form), n = semua.filter(terisi).length;

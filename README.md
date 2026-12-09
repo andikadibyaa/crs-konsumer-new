@@ -65,7 +65,7 @@ Total Score = skor_dasar + Σ skor bin terpilih      (dibulatkan 4 desimal, tamp
 |---|---|---|
 | `kategori_penghasilan` | Non Fixed Income jika Jenis Pekerjaan Professional/Wiraswasta; selain itu Fixed Income | KPP |
 | `pendapatan_bersih` | `pendapatan_kotor − angsuran_eksisting` | semua |
-| `dir_persen`, `repayment_capacity` | DIR sesuai tabel; RPC = DIR × pendapatan bersih | KPP Fixed Income |
+| `dir_persen`, `maks_angsuran`, `maks_plafond`, dst. | Penilaian pendapatan & maksimal plafond (lihat di bawah) | KPP Fixed Income |
 | `usia` | Selisih tahun penuh dari `tanggal_lahir` ke tanggal acuan, dibulatkan ke bawah (belum ulang tahun → belum bertambah) | semua |
 | `rasio_rpc` | `pendapatan_bersih / angsuran_usulan` | semua |
 | `rasio_obyek_plafond` | `harga_properti × 100 / plafond` | KPP |
@@ -146,7 +146,7 @@ Sumber model: env `MODEL_JSON` kalau ada; kalau tidak, `model/parameter.json` (d
 | Produk Pinjaman *(paling atas)* | PURNA / PRAPURNA / KARYA / KPP |
 | A. Data Pemrakarsa | Nama RM, PN RM, Nomor HP RM, Nama Unit Kerja, Kantor Cabang, Kantor Wilayah *(diingat di perangkat RM)* |
 | B. Data Debitur | Nama, NIK, CIF, Nomor HP, Kode Uker, Tanggal Lahir (+ "Usia: n tahun" otomatis), Status Perkawinan, Pendidikan Terakhir |
-| C. Data Kredit | Plafond yang Diusulkan, Jangka Waktu (bulan), Suku Bunga (% per tahun, hanya dicatat), Angsuran Sesuai Plafond yang Diusulkan, Gaji, Angsuran Eksisting, Gaji Bersih *(Otomatis = Gaji − Angsuran Eksisting)* |
+| C. Data Kredit | Plafond yang Diusulkan, Jangka Waktu (bulan), Suku Bunga (% per tahun, hanya dicatat; BRIguna) atau Jangka Waktu Masa Fixed + Suku Bunga Fixed & Floating Rate (KPP), Angsuran Sesuai Plafond yang Diusulkan, Gaji, Angsuran Eksisting, Gaji Bersih *(Otomatis = Gaji − Angsuran Eksisting)* |
 | D. Parameter Produk | Isian sesuai produk dari `input.json`, plus nilai turunan read-only "Otomatis" |
 
 **Unit kerja:** Nama Unit Kerja, Kantor Cabang, dan Kantor Wilayah saling terhubung lewat `public/uker.json` (ketik kode atau nama unit, cabang dan wilayah terisi). Isian tetap boleh diketik manual. Untuk memperbarui data: taruh `map uker.csv` (kolom `ket_kanca, ket_kanwil, ket_unit_kerja`) di folder proyek, jalankan `npm run buat-uker`, lalu commit `public/uker.json`.
@@ -173,7 +173,13 @@ Isian bersama di bagian E didefinisikan sekali dan nilainya tetap saat RM bergan
 | Non Fixed Income | Professional | 20 tahun | 70 |
 | Non Fixed Income | Wiraswasta | 20 tahun | 65 |
 
-**DIR & RPC: hanya KPP Fixed Income** (`dir` di `input.json`). Angsuran Sesuai Plafond yang Diusulkan tidak boleh melebihi RPC. Non Fixed Income tidak dihitung.
+**Penilaian Pendapatan Debitur & Maksimal Plafond: hanya KPP Fixed Income** (`dir` di `input.json`, hitungan di `public/angsuran.js`, dipakai server dan browser). Non Fixed Income tidak dibatasi dan modulnya tidak ditampilkan.
+
+- Maks Angsuran = (Gaji Bersih × DIR) − Angsuran Eksisting. Kalau ≤ 0: "Debitur tidak memiliki kapasitas angsuran".
+- Angsuran masa fixed dan float memakai anuitas; Angsuran Penentu = yang terbesar.
+- Maks Plafond = Maks Angsuran ÷ angsuran per Rp1 (yang terbesar), dibulatkan ke bawah kelipatan `pembulatan_plafond` (Rp1.000.000).
+- Angsuran Penentu di atas Maks Angsuran: "Melebihi Kapasitas", tombol unduh mati, dan server menolak.
+- Angsuran Sesuai Plafond yang Diusulkan tetap diketik RM (dipakai untuk skor) dan tidak boleh di atas Maks Angsuran.
 
 | Pendapatan bersih | DIR |
 |---|---|
@@ -193,7 +199,7 @@ Validasi dilakukan di browser dan **diulang di server**:
 
 ## 6. Output PDF
 
-Isi PDF: header (judul, tanggal & jam WIB, ID), Data Pemrakarsa, Data Debitur, **Data Kredit** (Plafond, Jangka Waktu, Suku Bunga, Angsuran Sesuai Plafond yang Diusulkan), Hasil Perhitungan CRS (Total Score, Risk Grade, Deskripsi Risiko, Hasil Putusan, Perhitungan ke-n), pernyataan RM, dan footer berisi versi model + ID.
+Isi PDF: header (judul, tanggal & jam WIB, ID), Data Pemrakarsa, Data Debitur, **Data Kredit** (Plafond, Jangka Waktu, Suku Bunga, Angsuran Sesuai Plafond yang Diusulkan; KPP: bunga fixed & floating, dan untuk Fixed Income angsuran fixed/float serta maksimal angsuran/plafond), Hasil Perhitungan CRS (Total Score, Risk Grade, Deskripsi Risiko, Hasil Putusan, Perhitungan ke-n), pernyataan RM, dan footer berisi versi model + ID.
 
 Format ID: `CRS-<PRODUK>-<tanggal YYYYMMDD>-<jam WIB HHMMSS>-<4 karakter acak>`. ID ini dipakai untuk mencocokkan PDF dengan log. Skor per variabel **tidak** dicetak.
 
@@ -307,3 +313,4 @@ Aplikasi ini memproses **data pribadi** (nama, NIK, nomor HP) sehingga tunduk pa
 | v0.2 | 8 Des 2026 | Form & model dipisah (`input.json` + `MODEL_JSON`); form A–E; Data Kredit; variabel turunan dihitung di server; bin pilihan bisa digabung; `cek-model`, `buat-template`; Production menolak model dummy/rusak; PDF tambah bagian Data Kredit; Power Automate tepat 22 kolom, data baru di `detail`; perbaikan `npm run dev` di Windows; daftar pilihan dropdown diisi; isian Segmen Profesi BRIGUNA & Status Karyawan (tidak diskor); pilihan produk dipindah ke paling atas; Kategori Penghasilan & batas tenor KPP; gaji kotor & angsuran eksisting (gaji bersih otomatis); isian unit kerja/cabang/wilayah saling terhubung; tampilan baru (tema terang biru, font Inter di `public/fonts`, progres pengisian); KPP = Kredit Pemilikan Properti; saran unit kerja buatan sendiri; isian tidak bisa melebihi batas maksimal; variabel skor disesuaikan dengan scorecard (model dummy `DUMMY-v0.5`); DIR & RPC KPP; model dummy `DUMMY-v0.3` |
 | v0.3 | 8 Des 2026 | Tampilan formulir baru: kartu pilihan produk, penanda langkah, ikon dan status isian per bagian, panel hasil |
 | v0.4 | 9 Des 2026 | Pengisian berurutan per bagian, uang muka KPP dalam rupiah (persentase otomatis), DIR di bagian atas parameter, label Usia Pensiun |
+| v0.5 | 9 Des 2026 | KPP: isian dipindah ke Data Debitur/Data Kredit, bunga fixed & floating, modul Penilaian Pendapatan Debitur & Maksimal Plafond |

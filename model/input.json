@@ -22,8 +22,11 @@
 
     { "id": "plafond", "bagian": "kredit", "label": "Plafond yang Diusulkan", "tipe": "rupiah", "min": 1, "max": 20000000000, "max_produk": { "PURNA": 1000000000, "PRAPURNA": 1000000000, "KARYA": 1000000000 } },
     { "id": "tenor_bulan", "bagian": "kredit", "label": "Jangka Waktu", "tipe": "bulat", "satuan": "bulan", "min": 1, "max": 360, "max_produk": { "PURNA": 180, "PRAPURNA": 180, "KARYA": 180 } },
-    { "id": "suku_bunga", "bagian": "kredit", "label": "Suku Bunga", "tipe": "persen", "satuan": "% per tahun", "min": 0, "max": 30 },
-    { "id": "angsuran_usulan", "bagian": "kredit", "label": "Angsuran Sesuai Plafond yang Diusulkan", "tipe": "rupiah", "min": 1, "max": 1000000000 },
+    { "id": "suku_bunga", "bagian": "kredit", "label": "Suku Bunga", "tipe": "persen", "satuan": "% per tahun", "min": 0, "max": 30, "produk": ["PURNA", "PRAPURNA", "KARYA"] },
+    { "id": "tenor_fix_bulan", "bagian": "kredit", "label": "Jangka Waktu Masa Fixed", "tipe": "bulat", "satuan": "bulan", "min": 1, "max": 360, "produk": ["KPP"] },
+    { "id": "bunga_fixed", "bagian": "kredit", "label": "Suku Bunga Fixed Rate", "tipe": "persen", "satuan": "% per tahun", "min": 0.01, "max": 30, "produk": ["KPP"] },
+    { "id": "bunga_float", "bagian": "kredit", "label": "Suku Bunga Floating Rate", "tipe": "persen", "satuan": "% per tahun", "min": 0.01, "max": 30, "produk": ["KPP"] },
+    { "id": "angsuran_usulan", "bagian": "kredit", "label": "Angsuran Sesuai Plafond yang Diusulkan", "tipe": "rupiah", "min": 1, "max": 1000000000, "catatan_produk": { "KPP": "Diinput berdasarkan hasil Analisa Plafond sesuai RPC" } },
     { "id": "pendapatan_kotor", "bagian": "kredit", "label": "Gaji", "tipe": "rupiah", "min": 1, "max": 1000000000 },
     { "id": "angsuran_eksisting", "bagian": "kredit", "label": "Angsuran Eksisting", "tipe": "rupiah", "min": 0, "max": 1000000000, "keterangan": "Isi 0 jika tidak ada." },
 
@@ -57,8 +60,9 @@
     ]
   },
   "dir": {
-    "_catatan": "DIR maksimal KPP Fixed Income. x = pendapatan_bersih: x < bawah = persen[0]; bawah <= x <= atas = persen[1]; x > atas = persen[2]. Repayment Capacity = DIR x pendapatan_bersih. Non Fixed Income tidak dihitung.",
+    "_catatan": "DIR maksimal KPP Fixed Income. x = pendapatan_bersih: x < bawah = persen[0]; bawah <= x <= atas = persen[1]; x > atas = persen[2]. Maks Angsuran = DIR x pendapatan_bersih - angsuran_eksisting. Maks Plafond dibulatkan ke bawah kelipatan pembulatan_plafond. Non Fixed Income tidak dihitung.",
     "produk": ["KPP"],
+    "pembulatan_plafond": 1000000,
     "aturan": {
       "Fixed Income": { "bawah": 15000000, "atas": 25000000, "persen": [50, 55, 60] }
     }
@@ -75,8 +79,16 @@
       "rumus": "angsuran_usulan x 100 / pendapatan_bersih" },
     { "id": "dir_persen", "label": "Debt to Income Ratio (DIR)", "satuan": "%", "sumber": ["jenis_pekerjaan", "pendapatan_bersih"], "tampil": "produk", "setelah": "kategori_penghasilan", "produk": ["KPP"],
       "rumus": "lihat bagian dir" },
-    { "id": "repayment_capacity", "label": "Repayment Capacity (RPC)", "tipe": "rupiah", "sumber": ["dir_persen", "pendapatan_bersih"], "tampil": "tidak", "produk": ["KPP"],
-      "rumus": "dir_persen x pendapatan_bersih, dibulatkan ke bawah" },
+    { "id": "maks_angsuran", "label": "Maksimal Angsuran", "tipe": "rupiah", "tampil": "tidak", "produk": ["KPP"] },
+    { "id": "angsuran_fixed", "label": "Angsuran Masa Fixed", "tipe": "rupiah", "tampil": "tidak", "produk": ["KPP"] },
+    { "id": "angsuran_float", "label": "Angsuran Masa Float", "tipe": "rupiah", "tampil": "tidak", "produk": ["KPP"] },
+    { "id": "angsuran_penentu", "label": "Angsuran Penentu", "tipe": "rupiah", "tampil": "tidak", "produk": ["KPP"] },
+    { "id": "tenor_float_bulan", "label": "Jangka Waktu Masa Float", "tampil": "tidak", "produk": ["KPP"] },
+    { "id": "dir_fixed", "label": "DIR Masa Fixed", "tampil": "tidak", "produk": ["KPP"] },
+    { "id": "dir_float", "label": "DIR Masa Float", "tampil": "tidak", "produk": ["KPP"] },
+    { "id": "maks_plafond", "label": "Maksimal Plafond", "tipe": "rupiah", "tampil": "tidak", "produk": ["KPP"] },
+    { "id": "angsuran_fixed_maks", "label": "Angsuran Fixed pada Maks Plafond", "tipe": "rupiah", "tampil": "tidak", "produk": ["KPP"] },
+    { "id": "angsuran_float_maks", "label": "Angsuran Float pada Maks Plafond", "tipe": "rupiah", "tampil": "tidak", "produk": ["KPP"] },
     { "id": "persentase_uang_muka", "label": "Persentase Uang Muka", "satuan": "%", "sumber": ["uang_muka", "harga_properti"], "tampil": "produk", "setelah": "uang_muka", "produk": ["KPP"], "min": 0, "max": 100,
       "rumus": "uang_muka x 100 / harga_properti" },
     { "id": "usia", "label": "Usia", "satuan": "tahun", "sumber": ["tanggal_lahir"], "tampil": "debitur", "min": 18, "max": 80,
