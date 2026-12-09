@@ -86,7 +86,9 @@ salah({ tanggal_mulai_bekerja: '2027-01-01' }, 'tidak boleh di masa depan', 'tan
 salah({ tanggal_mulai_bekerja: '1980-01-01' }, 'harus setelah Tanggal Lahir', 'mulai bekerja sebelum lahir ditolak');
 salah({ angsuran_usulan: '0' }, 'Angsuran Sesuai Plafond yang Diusulkan minimal', 'angsuran 0 ditolak');
 salah({ tanggal_lahir: '2026-02-30' }, 'tanggal tidak valid', 'tanggal tidak ada (30 Feb) ditolak');
-salah({ uang_muka: '600000000' }, 'maksimal', 'uang muka melebihi harga properti ditolak', 'KPP');
+salah({ uang_muka: '600000000' }, 'Uang Muka tidak boleh melebihi Harga Properti', 'uang muka melebihi harga properti ditolak', 'KPP');
+eq(prosesIsian('KPP', { ...dasar, uang_muka: '600000000' }, '2026-12-08').errors.filter((e) => e.includes('Uang Muka')).length, 1, 'pesan uang muka tidak ganda');
+eq(prosesIsian('KPP', { ...dasar, uang_muka: '500000000' }, '2026-12-08').errors.filter((e) => e.includes('Uang Muka')), [], 'uang muka sama dengan harga properti diterima');
 eq(prosesIsian('KPP', { ...dasar, uang_muka: '100000000' }, '2026-12-08').turunan.persentase_uang_muka, 20, 'persentase uang muka dihitung otomatis');
 salah({ status_perkawinan: 'Ngawur' }, 'pilihan tidak valid', 'pilihan di luar master ditolak');
 salah({ tenor_bulan: '12,5' }, 'bilangan bulat', 'tenor desimal ditolak');

@@ -500,7 +500,7 @@
     usia_mpp: 'Usia saat debitur pensiun, dalam tahun. Contoh: 58',
     jumlah_anak_tanggungan: 'Jumlah anak yang masih ditanggung. Isi 0 jika tidak ada.',
     harga_properti: 'Harga properti yang dibiayai, dalam rupiah penuh.',
-    uang_muka: 'Isi NOMINAL rupiah, bukan persen. Persentasenya dihitung otomatis.',
+    uang_muka: 'Isi NOMINAL rupiah, bukan persen. Tidak boleh melebihi Harga Properti. Persentasenya dihitung otomatis.',
     tanggal_mulai_bekerja: 'Tanggal pertama kali bekerja. Lama bekerja dihitung otomatis.',
     lama_menetap: 'Lama tinggal di alamat sekarang, dalam TAHUN.',
   };
@@ -628,6 +628,9 @@
     if (def?.id === 'plafond' && ANALISA && (ANALISA.tanpaKapasitas || ANALISA.melebihi)) {
       return ANALISA.tanpaKapasitas ? ['Debitur tidak memiliki kapasitas angsuran.', 'Periksa Gaji dan Angsuran Eksisting.']
         : ['Melebihi Kapasitas.', `Turunkan plafond, paling besar Rp ${fmtAngka(ANALISA.maksPlafond, 0)}.`];
+    }
+    if (def?.id === 'uang_muka' && nilaiIsian('harga_properti') !== null && nilaiIsian(def.id) > nilaiIsian('harga_properti')) {
+      return ['Uang Muka melebihi Harga Properti.', `Isi paling besar Rp ${fmtAngka(nilaiIsian('harga_properti'), 0)}, atau periksa Harga Properti.`];
     }
     if (def?.id === 'tenor_fix_bulan' && nilaiIsian(def.id) >= nilaiIsian('tenor_bulan')) {
       return ['Masa fixed tidak lebih kecil dari Jangka Waktu.', 'Isi lebih kecil dari Jangka Waktu.'];
