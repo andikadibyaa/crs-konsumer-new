@@ -114,11 +114,10 @@
   .analisis .kosong{margin:0;color:var(--muted);font-size:13px}
   .analisis .vonis{display:inline-block;margin:0 0 14px;padding:6px 14px;border-radius:99px;font-weight:700;color:#fff;background:var(--ok)}
   .analisis.merah .vonis{background:var(--bad)}
-  .analisis dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+  .analisis dl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
   .analisis dl div{background:#fff;border:1px solid #E5EDF9;border-radius:12px;padding:9px 12px}
   .analisis dt{color:var(--muted);font-size:11.5px}
   .analisis dd{margin:2px 0 0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
-  .saran-plafond{margin:0;color:#8E1C22;font-size:13px}
   @media (max-width:560px){ .analisis dl{grid-template-columns:1fr 1fr} }
   .note{color:var(--muted);font-size:12.5px;margin:0 0 12px}
   .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;color:#06655C;background:#DDF8F4;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle}
@@ -403,9 +402,7 @@
       ['DIR Fixed', persen(a.dirFixed)], ['DIR Float', persen(a.dirFloat)]];
     kotak.className = `analisis ${a.melebihi ? 'merah' : 'hijau'}`;
     kotak.innerHTML = `${kepala}<p class="vonis">${a.melebihi ? 'Melebihi Kapasitas' : 'Sesuai Kapasitas'}</p>`
-      + `<dl>${sel.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`
-      + `<p class="note">Pada Maks Plafond: angsuran fixed ${rp(a.angsuranFixedMaks)}, float ${rp(a.angsuranFloatMaks)}.</p>`
-      + (a.melebihi ? `<p class="saran-plafond">Angsuran lebih ${rp(a.selisih)} dari batas. Rekomendasi: turunkan plafond menjadi paling besar <b>${rp(a.maksPlafond)}</b>.</p>` : '');
+      + `<dl>${sel.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
   }
 
   // Pratinjau batas tenor (server tetap memvalidasi ulang).
