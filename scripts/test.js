@@ -183,10 +183,15 @@ eq(KOLOM_LOG.length, 22, 'jumlah kolom log');
   process.env.POWER_AUTOMATE_URL = 'https://contoh.invalid';
   const kirim = async (balas) => { globalThis.fetch = balas; return (await simpanLog({ nik: 'N-FLOW', kode_produk: 'KPP' })).perhitungan_ke; };
   eq(await kirim(async () => new Response('{"perhitungan_ke":7}', { status: 200 })), 7, 'perhitungan ke-n diambil dari balasan flow');
-  eq(await kirim(async () => new Response(null, { status: 202 })), 2, 'flow lama tanpa balasan: tetap jalan');
+  eq(await kirim(async () => new Response(null, { status: 202 })), 8, 'flow tanpa balasan: lanjut dari angka terakhir');
   const log = console.error; console.error = () => {};
-  eq(await kirim(async () => { throw new Error('putus'); }), 3, 'flow gagal: tetap jalan');
+  eq(await kirim(async () => { throw new Error('putus'); }), 9, 'flow gagal: tetap jalan');
   console.error = log;
+  // Excel terlambat membaca baris baru: flow selalu menghitung 10, tapi memakai angka kiriman aplikasi kalau lebih besar.
+  const flowTerlambat = async (_u, o) => new Response(JSON.stringify({ perhitungan_ke: Math.max(10, JSON.parse(o.body).perhitungan_ke) }), { status: 200 });
+  const urut = [];
+  for (let i = 0; i < 3; i++) urut.push(await (async () => { globalThis.fetch = flowTerlambat; return (await simpanLog({ nik: 'N-LAMBAT', kode_produk: 'PURNA' })).perhitungan_ke; })());
+  eq(urut, [10, 11, 12], 'baris baru belum terbaca Excel: angka tetap naik');
   globalThis.fetch = asli;
   delete process.env.POWER_AUTOMATE_URL;
   if (url) process.env.POWER_AUTOMATE_URL = url;
