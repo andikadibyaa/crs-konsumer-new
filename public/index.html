@@ -267,6 +267,7 @@
     <section class="card akhir" id="s-hasil">
       <header class="kepala"><span class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19a8 8 0 1 1 16 0"/><path d="m12 19 4-6"/><path d="M4 19h2M18 19h2M12 11V9"/></svg></span><div><h2>Hasil Scoring</h2><p>Hitung skor dan unduh PDF</p></div></header>
       <div id="errs" class="errs hidden"></div>
+      <div id="status_model" class="errs hidden"></div>
       <dl id="res" class="res hidden"></dl>
       <p class="note">Semua isian wajib diisi. Lengkapi isian di atas, lalu unduh hasilnya dalam bentuk PDF.</p>
       <button type="submit" id="btn">Unduh hasil (PDF)</button>
@@ -908,6 +909,13 @@
     selProduk.addEventListener('change', gantiProduk);
     kartuProduk();
     render();
+    if (cfg.status_model !== 'asli') {
+      const el = $('#status_model');
+      el.textContent = cfg.status_model === 'rusak'
+        ? 'Model scoring bermasalah. Perhitungan tidak bisa dilakukan, hubungi pengelola.'
+        : 'MODE UJI: skor yang tampil masih DUMMY, bukan hasil scoring sebenarnya.';
+      el.classList.remove('hidden');
+    }
   }).catch(() => { $('#isian-kredit').innerHTML = '<p class="note bad">Gagal memuat isian. Muat ulang halaman.</p>'; });
 })();
 </script>

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import {
   INPUT, cekParameter, hitungSkor, publicConfig, hitungUsia, prosesIsian, muatModel, resetModel,
 } from '../lib/model.js';
-import { KOLOM_LOG, barisPowerAutomate } from '../lib/storage.js';
+import { KOLOM_LOG, barisPowerAutomate, simpanLog } from '../lib/storage.js';
 
 let gagal = 0;
 const ok = (kondisi, pesan) => { if (kondisi) console.log('  ✓ ' + pesan); else { console.error('  ✗ ' + pesan); gagal++; } };
@@ -150,6 +150,14 @@ for (const p of publicConfig().produk) {
 // ---------- 6. Log 22 kolom ----------
 console.log('Log');
 eq(KOLOM_LOG.length, 22, 'jumlah kolom log');
+{
+  const url = process.env.POWER_AUTOMATE_URL;
+  delete process.env.POWER_AUTOMATE_URL; // tes tidak boleh mengirim ke Excel
+  const ke = async (pn_rm, nik, kode_produk) => (await simpanLog({ pn_rm, nik, kode_produk })).perhitungan_ke;
+  eq([await ke('111111', 'N-UJI', 'KPP'), await ke('111111', 'N-UJI', 'KPP'), await ke('222222', 'N-UJI', 'KPP'), await ke('111111', 'N-UJI', 'PURNA'), await ke('111111', 'N-LAIN', 'KPP')],
+    [1, 2, 3, 1, 1], 'perhitungan ke-n per NIK + produk (RM tidak berpengaruh)');
+  if (url) process.env.POWER_AUTOMATE_URL = url;
+}
 const baris = barisPowerAutomate({ id_perhitungan: 'X', detail: { a: 1 }, ekstra: 'tidak dikirim' });
 eq(Object.keys(baris), KOLOM_LOG, 'Power Automate menerima tepat 22 kolom, urutan sama');
 eq(baris.detail, '{"a":1}', 'detail dikirim sebagai teks JSON');
