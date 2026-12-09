@@ -41,7 +41,9 @@ export default async function handler(req, res) {
   }
   const kodeProduk = s(body.kode_produk);
   const produk = getProduk(kodeProduk, dimuat.model);
-  if (process.env.VERCEL_ENV === 'production' && modelDummy(dimuat, produk)) {
+  // Tolak model dummy di production: Vercel (VERCEL_ENV) atau hosting internal (TOLAK_DUMMY=1).
+  const tolakDummy = process.env.VERCEL_ENV === 'production' || process.env.TOLAK_DUMMY === '1';
+  if (tolakDummy && modelDummy(dimuat, produk)) {
     console.error(`[CRS] Production menolak model dummy (sumber=${dimuat.sumber}, produk=${kodeProduk}). Pasang MODEL_JSON.`);
     return send(res, 503, { ok: false, errors: [PESAN_MODEL] });
   }

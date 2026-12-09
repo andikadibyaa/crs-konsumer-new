@@ -5,6 +5,7 @@
   "type": "module",
   "description": "Credit Risk Scoring darurat produk konsumer (BRI Multiguna Purna, Pra Purna, Karya, KPP)",
   "scripts": {
+    "start": "node scripts/server.js",
     "dev": "node scripts/dev-server.js",
     "test": "node scripts/test.js",
     "cek-model": "node scripts/cek-model.js",
