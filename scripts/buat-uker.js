@@ -5,7 +5,8 @@
 //   - Baris tanpa kode angka pada kanca/unit (baris rekap) dibuang.
 //   - Nama disatukan per kode (data sumber memuat banyak variasi penulisan).
 //   - Baris "kanca = KANWIL" diabaikan kalau unit itu punya kantor cabang sungguhan.
-//   - Permintaan pemilik: wilayah E = "Jakarta 1", I = "Jakarta 2"; wilayah A (Aceh) dibuang seluruhnya.
+//   - Permintaan pemilik: wilayah E = "Jakarta 1", I = "Jakarta 2"; wilayah A (Aceh) dibuang seluruhnya;
+//     KCK Semanggi (wilayah S, cabang 00206) masuk Jakarta 1.
 //   - Unit yang masih punya lebih dari satu induk dibiarkan; RM yang memilih di form.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -39,13 +40,14 @@ for (const b of baris) {
   const [c, w, u] = kolom(b).map(pecah);
   if (!/^\d+$/.test(c[0]) || !/^\d+$/.test(u[0])) continue;
   if (BUANG_WILAYAH.includes(w[0]) || terbuang.has(`c${c[0]}`) || terbuang.has(`u${u[0]}`)) continue;
-  tambah(wil, w[0], w[1]);
+  if (w[0] === 'S' || c[0] === '00206') w[0] = 'E';
+  else tambah(wil, w[0], w[1]);
   tambah(cab, c[0], c[1]);
   tambah(unit, u[0], u[1]);
   (induk.get(u[0]) || induk.set(u[0], new Set()).get(u[0])).add(`${c[0]}|${w[0]}`);
 }
 
-const namaCab = Object.fromEntries([...cab].map(([k, m]) => [k, terbaik(m)]));
+const namaCab = Object.fromEntries([...cab].map(([k, m]) => [k, k === '00206' ? 'KCK Sudirman Semanggi' : terbaik(m)]));
 const kanwilSbgKanca = (p) => /KANWIL/i.test(namaCab[p.split('|')[0]]);
 
 const hasil = {

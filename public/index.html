@@ -148,6 +148,11 @@
   .card.kunci .kepala p::after{content:" · lengkapi bagian sebelumnya dulu";color:#9A5B00;font-weight:600}
   .card.akhir.kunci .kepala p::after{color:#FFD98A}
   .card.kunci{cursor:not-allowed}
+  .ada-tip{position:relative}
+  .tip{display:inline-grid;place-items:center;width:17px;height:17px;margin-left:6px;border-radius:50%;background:#E3EEFC;color:var(--biru);font:italic 700 11px/1 Georgia,serif;cursor:help;vertical-align:middle}
+  .tip:hover,.tip:focus{outline:0;background:var(--biru);color:#fff}
+  .tip::after{content:attr(data-tip);position:absolute;left:0;right:0;top:24px;z-index:40;background:#0E2A55;color:#fff;border-radius:10px;padding:9px 12px;font:500 12px/1.45 'Inter',system-ui,sans-serif;text-align:left;box-shadow:0 12px 28px rgba(0,22,60,.3);opacity:0;visibility:hidden;translate:0 -4px;transition:.15s;pointer-events:none}
+  .tip:hover::after,.tip:focus::after{opacity:1;visibility:visible;translate:0 0}
   dialog{width:min(440px,calc(100vw - 32px));max-height:80vh;border:0;border-radius:20px;padding:22px;color:var(--text);box-shadow:0 30px 70px rgba(0,22,60,.4)}
   dialog::backdrop{background:rgba(6,30,70,.45);backdrop-filter:blur(3px)}
   dialog h3{margin:0 0 14px;font-size:16px;line-height:1.35}
@@ -439,6 +444,49 @@
   }
   const judul = (def) => esc(def.label) + (def.satuan ? ` (${esc(def.satuan)})` : '');
 
+  // Petunjuk kecil (i) di samping label.
+  const PETUNJUK = {
+    pn_rm: 'Personal Number Anda, angka saja.',
+    hp_rm: 'Nomor HP aktif, diawali 08.',
+    unit_kerja: 'Ketik kode atau nama unit, lalu pilih dari daftar. Cabang dan wilayah terisi otomatis.',
+    nik: '16 angka sesuai KTP debitur.',
+    cif: 'Nomor CIF debitur di BRI.',
+    hp_debitur: 'Nomor HP aktif debitur, diawali 08.',
+    tanggal_lahir: 'Sesuai KTP. Usia dihitung otomatis.',
+    plafond: 'Jumlah pinjaman yang diusulkan, dalam rupiah penuh. BRIguna maksimal Rp 1 miliar.',
+    tenor_bulan: 'Dalam BULAN, bukan tahun. Contoh: 10 tahun diisi 120.',
+    suku_bunga: 'Bunga per TAHUN dalam persen. Contoh: 10,5',
+    angsuran_usulan: 'Angsuran per BULAN untuk plafond yang diusulkan.',
+    pendapatan_kotor: 'Gaji atau pensiun per BULAN, sebelum dikurangi angsuran.',
+    angsuran_eksisting: 'Total angsuran per bulan yang sedang berjalan. Isi 0 jika tidak ada.',
+    pendapatan_bersih: 'Gaji dikurangi Angsuran Eksisting.',
+    rpc_persen: 'Angsuran usulan dibagi Gaji Bersih.',
+    dir_persen: 'Batas maksimal angsuran terhadap Gaji Bersih (KPP Fixed Income).',
+    usia_mpp: 'Usia saat debitur pensiun, dalam tahun. Contoh: 58',
+    jumlah_anak_tanggungan: 'Jumlah anak yang masih ditanggung. Isi 0 jika tidak ada.',
+    harga_properti: 'Harga properti yang dibiayai, dalam rupiah penuh.',
+    uang_muka: 'Isi NOMINAL rupiah, bukan persen. Persentasenya dihitung otomatis.',
+    tanggal_mulai_bekerja: 'Tanggal pertama kali bekerja. Lama bekerja dihitung otomatis.',
+    lama_menetap: 'Lama tinggal di alamat sekarang, dalam TAHUN.',
+  };
+  function pasangPetunjuk() {
+    for (const el of $$('[data-grp],[data-isian],[data-turunan]')) {
+      const teks = PETUNJUK[el.name || el.dataset.isian || el.dataset.turunan];
+      const label = el.closest('label') || el.closest('.row')?.querySelector('label.lbl');
+      if (!teks || !label || $('.tip', label)) continue;
+      const tip = document.createElement('span');
+      tip.className = 'tip';
+      tip.tabIndex = 0;
+      tip.setAttribute('role', 'note');
+      tip.setAttribute('aria-label', teks);
+      tip.dataset.tip = teks;
+      tip.textContent = 'i';
+      tip.addEventListener('click', (e) => { e.preventDefault(); tip.focus(); });
+      label.classList.add('ada-tip');
+      label.firstChild.after(tip);
+    }
+  }
+
   function render() {
     const kred = $('#isian-kredit'), prod = $('#isian-produk'), deb = $('#isian-debitur');
     kred.innerHTML = '';
@@ -488,6 +536,7 @@
       el.addEventListener(el.tagName === 'SELECT' || t === 'tanggal' ? 'change' : 'input', tampilTurunan);
       if (t === 'tanggal') el.addEventListener('input', tampilTurunan);
     });
+    pasangPetunjuk();
     gantiProduk();
   }
 
