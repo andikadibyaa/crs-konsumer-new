@@ -66,7 +66,7 @@ export default async function handler(req, res) {
       plafond: hasil.input.plafond,
       total_score: hasil.total_score, risk_grade: hasil.risk_grade, deskripsi_risiko: hasil.deskripsi_risiko,
       hasil_putusan: hasil.hasil_putusan, versi_model: hasil.versi_model,
-      detail: { tanggal_acuan: hasil.tanggal_acuan, input: hasil.input, turunan: hasil.turunan, skor: hasil.skor },
+      detail: { tanggal_acuan: hasil.tanggal_acuan, input: hasil.input, turunan: hasil.turunan, skor_dasar: produk.skor_dasar, skor: hasil.skor },
     });
   } catch (e) {
     console.error('[CRS] Gagal menyimpan log:', e?.message);

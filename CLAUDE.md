@@ -43,7 +43,7 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - DIR & RPC hanya KPP Fixed Income: pendapatan bersih <15 jt 50%, 15-25 jt 55%, >25 jt 60%. RPC = DIR x pendapatan bersih; angsuran_usulan (label "Angsuran Sesuai Plafond yang Diusulkan") di atas RPC ditolak ("melebihi RPC"). Non Fixed Income tidak dihitung.
 - Masukan 9 Des 2026: bagian form terkunci berurutan sampai bagian sebelumnya lengkap; rasio RPC terhadap angsuran tidak ditampilkan (tetap dihitung untuk skor); "Repayment Capacity (RPC)" tampil sebagai persen `rpc_persen` = angsuran_usulan / pendapatan_bersih di Data Kredit semua produk (batas rupiah KPP FI tetap berlaku); label `usia_mpp` = "Usia Pensiun"; KPP: RM mengisi nominal `uang_muka`, persentasenya = uang muka / harga properti (turunan).
 - BRIguna (PURNA, PRAPURNA, KARYA): plafond maks Rp 1 miliar, tenor maks 180 bulan (`max_produk` di `input.json`).
-- `detail` log = `{ tanggal_acuan, input, turunan, skor: [{kode,label,nilai,bin,skor}] }`. Kolom tingkat atas tetap 22.
+- `detail` log = `{ tanggal_acuan, input, turunan, skor_dasar, skor: [{kode,label,nilai,bin,skor}] }`. Kolom tingkat atas tetap 22.
 - `MODEL_JSON` rusak → `/api/score` menolak (tanpa fallback dummy). Production (`VERCEL_ENV=production`) menolak model dummy / `versi_model` diawali `DUMMY`.
 - PDF berisi Data Pemrakarsa, Data Debitur (termasuk produk), Data Kredit (plafond, jangka waktu, suku bunga, angsuran), Hasil (Total Score, Risk Grade, Deskripsi, Putusan, Perhitungan ke-n), pernyataan RM, dan footer versi model + ID.
 
