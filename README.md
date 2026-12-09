@@ -84,7 +84,7 @@ Total Score = skor_dasar + Σ skor bin terpilih      (dibulatkan 4 desimal, tamp
 Isian lain di form yang tidak ada di daftar ini hanya dicatat di log.
 
 - **Risk Grade** ditentukan dari tabel grade dengan aturan **`min ≤ Total Score < max`**.
-- **Perhitungan ke-n** dihitung per **PN RM + NIK + Produk**. Nilainya bertambah setiap RM yang sama menghitung ulang debitur yang sama. Semua percobaan tetap tersimpan.
+- **Perhitungan ke-n** dihitung per **NIK + Produk**. Nilainya bertambah setiap debitur yang sama dihitung ulang untuk produk yang sama, oleh RM siapa pun. Semua percobaan tetap tersimpan.
 
 ---
 

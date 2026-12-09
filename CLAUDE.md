@@ -34,7 +34,7 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 ## Aturan bisnis (sudah disepakati, jangan diubah tanpa konfirmasi)
 - `Total Score = skor_dasar + Σ skor bin`, dibulatkan **4 desimal**, tampil format Indonesia (`59,4180`). Skor tinggi = risiko rendah.
 - Grade: `min ≤ total < max`. Field: `grade`, `deskripsi`, `putusan`, `lanjut` (true = hijau, false = merah di PDF).
-- **Perhitungan ke-n** = jumlah perhitungan untuk kunci **PN RM + NIK + kode produk**. Semua percobaan disimpan, tidak ada yang ditimpa.
+- **Perhitungan ke-n** = jumlah perhitungan untuk kunci **NIK + kode produk** (RM siapa pun; diubah pemilik 9 Des 2026). Putusan ditulis **Diterima** / **Ditolak**. Semua percobaan disimpan, tidak ada yang ditimpa.
 - ID perhitungan: `CRS-<PRODUK>-<YYYYMMDD WIB>-<urut 6 digit>`, dicetak di PDF.
 - Validasi: semua wajib; NIK 16 digit; PN 4–12 digit; HP `08` + 10–13 digit; batas `min`/`max` di `input.json`; tanggal tidak di masa depan; mulai bekerja setelah lahir; angsuran > 0.
 - Turunan (`usia`, `rasio_rpc`, `sisa_masa_produktif`, `lama_bekerja`) dihitung di SERVER dengan tanggal acuan WIB; browser hanya pratinjau.

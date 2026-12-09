@@ -290,7 +290,7 @@
           "max": 61,
           "grade": "8",
           "deskripsi": "Risiko sangat tinggi",
-          "putusan": "Tidak Dapat Diproses",
+          "putusan": "Ditolak",
           "lanjut": false
         },
         {
@@ -298,7 +298,7 @@
           "max": 70,
           "grade": "7",
           "deskripsi": "Risiko tinggi",
-          "putusan": "Tidak Dapat Diproses",
+          "putusan": "Ditolak",
           "lanjut": false
         },
         {
@@ -306,7 +306,7 @@
           "max": 79,
           "grade": "6",
           "deskripsi": "Risiko marginal",
-          "putusan": "Dapat Diproses Lebih Lanjut",
+          "putusan": "Diterima",
           "lanjut": true
         },
         {
@@ -314,7 +314,7 @@
           "max": 88,
           "grade": "5",
           "deskripsi": "Risiko sedang",
-          "putusan": "Dapat Diproses Lebih Lanjut",
+          "putusan": "Diterima",
           "lanjut": true
         },
         {
@@ -322,7 +322,7 @@
           "max": null,
           "grade": "4",
           "deskripsi": "Risiko rendah",
-          "putusan": "Dapat Diproses Lebih Lanjut",
+          "putusan": "Diterima",
           "lanjut": true
         }
       ]
@@ -648,7 +648,7 @@
           "max": 67,
           "grade": "8",
           "deskripsi": "Risiko sangat tinggi",
-          "putusan": "Tidak Dapat Diproses",
+          "putusan": "Ditolak",
           "lanjut": false
         },
         {
@@ -656,7 +656,7 @@
           "max": 77,
           "grade": "7",
           "deskripsi": "Risiko tinggi",
-          "putusan": "Tidak Dapat Diproses",
+          "putusan": "Ditolak",
           "lanjut": false
         },
         {
@@ -664,7 +664,7 @@
           "max": 87,
           "grade": "6",
           "deskripsi": "Risiko marginal",
-          "putusan": "Dapat Diproses Lebih Lanjut",
+          "putusan": "Diterima",
           "lanjut": true
         },
         {
@@ -672,7 +672,7 @@
           "max": 96,
           "grade": "5",
           "deskripsi": "Risiko sedang",
-          "putusan": "Dapat Diproses Lebih Lanjut",
+          "putusan": "Diterima",
           "lanjut": true
         },
         {
@@ -680,7 +680,7 @@
           "max": null,
           "grade": "4",
           "deskripsi": "Risiko rendah",
-          "putusan": "Dapat Diproses Lebih Lanjut",
+          "putusan": "Diterima",
           "lanjut": true
         }
       ]
@@ -1064,7 +1064,7 @@
           "max": 75,
           "grade": "8",
           "deskripsi": "Risiko sangat tinggi",
-          "putusan": "Tidak Dapat Diproses",
+          "putusan": "Ditolak",
           "lanjut": false
         },
         {
@@ -1072,7 +1072,7 @@
           "max": 89,
           "grade": "7",
           "deskripsi": "Risiko tinggi",
-          "putusan": "Tidak Dapat Diproses",
+          "putusan": "Ditolak",
           "lanjut": false
         },
         {
@@ -1080,7 +1080,7 @@
           "max": 102,
           "grade": "6",
           "deskripsi": "Risiko marginal",
-          "putusan": "Dapat Diproses Lebih Lanjut",
+          "putusan": "Diterima",
           "lanjut": true
         },
         {
@@ -1088,7 +1088,7 @@
           "max": 116,
           "grade": "5",
           "deskripsi": "Risiko sedang",
-          "putusan": "Dapat Diproses Lebih Lanjut",
+          "putusan": "Diterima",
           "lanjut": true
         },
         {
@@ -1096,7 +1096,7 @@
           "max": null,
           "grade": "4",
           "deskripsi": "Risiko rendah",
-          "putusan": "Dapat Diproses Lebih Lanjut",
+          "putusan": "Diterima",
           "lanjut": true
         }
       ]
@@ -1544,7 +1544,7 @@
           "max": 73,
           "grade": "8",
           "deskripsi": "Risiko sangat tinggi",
-          "putusan": "Tidak Dapat Diproses",
+          "putusan": "Ditolak",
           "lanjut": false
         },
         {
@@ -1552,7 +1552,7 @@
           "max": 85,
           "grade": "7",
           "deskripsi": "Risiko tinggi",
-          "putusan": "Tidak Dapat Diproses",
+          "putusan": "Ditolak",
           "lanjut": false
         },
         {
@@ -1560,7 +1560,7 @@
           "max": 98,
           "grade": "6",
           "deskripsi": "Risiko marginal",
-          "putusan": "Dapat Diproses Lebih Lanjut",
+          "putusan": "Diterima",
           "lanjut": true
         },
         {
@@ -1568,7 +1568,7 @@
           "max": 111,
           "grade": "5",
           "deskripsi": "Risiko sedang",
-          "putusan": "Dapat Diproses Lebih Lanjut",
+          "putusan": "Diterima",
           "lanjut": true
         },
         {
@@ -1576,7 +1576,7 @@
           "max": null,
           "grade": "4",
           "deskripsi": "Risiko rendah",
-          "putusan": "Dapat Diproses Lebih Lanjut",
+          "putusan": "Diterima",
           "lanjut": true
         }
       ]

@@ -78,7 +78,7 @@ function buat(dummy) {
         const desk = ['Risiko sangat tinggi', 'Risiko tinggi', 'Risiko marginal', 'Risiko sedang', 'Risiko rendah'];
         p.grade = [null, ...potong].map((min, i) => ({
           min, max: potong[i] ?? null, grade: String(8 - i), deskripsi: desk[i],
-          putusan: i < 2 ? 'Tidak Dapat Diproses' : 'Dapat Diproses Lebih Lanjut', lanjut: i >= 2,
+          putusan: i < 2 ? 'Ditolak' : 'Diterima', lanjut: i >= 2,
         }));
       } else {
         p.grade = [1, 2, 3, 4, 5].map(() => ({ min: null, max: null, grade: 'ISI_GRADE', deskripsi: 'ISI_DESKRIPSI', putusan: 'ISI_PUTUSAN', lanjut: null }));

@@ -13,20 +13,20 @@ create table if not exists public.crs_log (
   risk_grade       text, deskripsi_risiko text, hasil_putusan text, versi_model text,
   detail           jsonb   -- { tanggal_acuan, input, turunan, skor: [{kode,label,nilai,bin,skor}] }
 );
-create index if not exists crs_log_counter_idx on public.crs_log (pn_rm, nik, kode_produk);
+create index if not exists crs_log_counter_idx on public.crs_log (nik, kode_produk);
 
 -- Tabel hanya bisa diakses server (service role). Tidak ada policy = tertutup untuk publik.
 alter table public.crs_log enable row level security;
 
--- Insert atomik + counter "perhitungan ke-n" per PN RM + NIK + produk.
+-- Insert atomik + counter "perhitungan ke-n" per NIK + produk.
 create or replace function public.crs_insert(p jsonb)
 returns table (id bigint, id_perhitungan text, perhitungan_ke int, created_at timestamptz)
 language plpgsql security definer set search_path = public as $$
 declare n int; new_id bigint; idp text; ts timestamptz;
 begin
-  perform pg_advisory_xact_lock(hashtext((p->>'pn_rm') || '|' || (p->>'nik') || '|' || (p->>'kode_produk')));
+  perform pg_advisory_xact_lock(hashtext((p->>'nik') || '|' || (p->>'kode_produk')));
   select count(*) + 1 into n from crs_log l
-   where l.pn_rm = p->>'pn_rm' and l.nik = p->>'nik' and l.kode_produk = p->>'kode_produk';
+   where l.nik = p->>'nik' and l.kode_produk = p->>'kode_produk';
   insert into crs_log (kode_produk, nama_rm, pn_rm, hp_rm, unit_kerja, kantor_cabang, kantor_wilayah,
     nama_debitur, nik, cif, hp_debitur, kode_uker, plafond, perhitungan_ke, total_score, risk_grade,
     deskripsi_risiko, hasil_putusan, versi_model, detail)
