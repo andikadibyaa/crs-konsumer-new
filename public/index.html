@@ -331,6 +331,7 @@
     if (tglValid(lahir) && lahir <= acuan) t.usia = usia(lahir, acuan);
     if (kotor !== null && lama !== null) t.pendapatan_bersih = kotor - lama;
     if (t.pendapatan_bersih > 0 && ang > 0) t.rasio_rpc = t.pendapatan_bersih / ang;
+    if (t.pendapatan_bersih > 0 && ang > 0) t.rpc_persen = (ang * 100) / t.pendapatan_bersih;
     if (mpp !== null && t.usia !== undefined) t.sisa_masa_produktif = mpp - t.usia;
     const dp = nilaiIsian('uang_muka'), harga = nilaiIsian('harga_properti');
     if (dp !== null && harga > 0) t.persentase_uang_muka = (dp * 100) / harga;
@@ -363,7 +364,7 @@
     tandaiLewat(t);
     $$('[data-turunan]').forEach((el) => {
       const id = el.dataset.turunan, v = t[id];
-      el.value = typeof v === 'string' ? v : v === undefined || !Number.isFinite(v) ? '' : el._def.tipe === 'rupiah' ? `Rp ${fmtAngka(v, 0)}` : `${fmtAngka(v, id === 'persentase_uang_muka' ? 2 : 0)} ${el._def.satuan || ''}`.trim();
+      el.value = typeof v === 'string' ? v : v === undefined || !Number.isFinite(v) ? '' : el._def.tipe === 'rupiah' ? `Rp ${fmtAngka(v, 0)}` : `${fmtAngka(v, id === 'persentase_uang_muka' || id === 'rpc_persen' ? 2 : 0)} ${el._def.satuan || ''}`.trim();
     });
   }
 

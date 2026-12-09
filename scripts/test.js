@@ -70,11 +70,11 @@ const dasar = {
 };
 const k = prosesIsian('KARYA', dasar, '2026-12-08');
 eq(k.errors, [], 'isian KARYA valid');
-eq(k.turunan, { usia: 40, pendapatan_bersih: 10000000, rasio_rpc: 3.333333333, sisa_masa_produktif: 16, lama_bekerja: 1 }, 'turunan KARYA (usia belum ulang tahun, lama bekerja lintas tahun)');
+eq(k.turunan, { usia: 40, pendapatan_bersih: 10000000, rasio_rpc: 3.333333333, rpc_persen: 30, sisa_masa_produktif: 16, lama_bekerja: 1 }, 'turunan KARYA (usia belum ulang tahun, lama bekerja lintas tahun)');
 eq(prosesIsian('KARYA', dasar, '2026-12-09').turunan.usia, 41, 'usia bertambah tepat di hari ulang tahun');
 eq(prosesIsian('KARYA', { ...dasar, tanggal_mulai_bekerja: '2026-01-01' }, '2026-12-08').turunan.lama_bekerja, 0, 'lama bekerja tahun yang sama = 0');
 eq(prosesIsian('KARYA', { ...dasar, usia_mpp: '45', tanggal_lahir: '1970-01-01' }, '2026-12-08').turunan.sisa_masa_produktif, -11, 'sisa masa produktif boleh negatif');
-eq(Object.keys(prosesIsian('KPP', dasar, '2026-12-08').turunan), ['usia', 'pendapatan_bersih', 'rasio_rpc', 'rasio_obyek_plafond', 'persentase_uang_muka', 'kategori_penghasilan'], 'turunan KPP Non Fixed Income (tanpa DIR/RPC)');
+eq(Object.keys(prosesIsian('KPP', dasar, '2026-12-08').turunan), ['usia', 'pendapatan_bersih', 'rasio_rpc', 'rpc_persen', 'rasio_obyek_plafond', 'persentase_uang_muka', 'kategori_penghasilan'], 'turunan KPP Non Fixed Income (tanpa DIR/RPC)');
 eq(prosesIsian('KARYA', dasar, '2026-12-08').nilai.suku_bunga, 9.5, 'suku bunga desimal dengan koma');
 
 // ---------- 4. Validasi ----------
