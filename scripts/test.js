@@ -118,7 +118,8 @@ const fi = (bersih) => kpp({ pendapatan_kotor: String(bersih + 2000000) }).turun
 eq([fi(14999999), fi(15000000), fi(25000000), fi(25000001)], [50, 55, 55, 60], 'DIR Fixed Income di batas 15 jt dan 25 jt');
 eq(kpp({}).turunan.maks_angsuran, 3000000, 'maks angsuran = 50% x gaji bersih 10 jt - eksisting 2 jt');
 eq(kpp({ angsuran_usulan: '3000000' }).errors, [], 'angsuran sama dengan maks angsuran diterima');
-ok(kpp({ angsuran_usulan: '3000001' }).errors.some((e) => e.includes('melebihi RPC')), 'angsuran diusulkan di atas RPC ditolak');
+eq(kpp({ angsuran_usulan: '9000000' }).errors, [], 'angsuran usulan tidak dibatasi (tanpa cap)');
+eq(kpp({ angsuran_usulan: '5000000000' }).errors, [], 'angsuran usulan tanpa batas atas');
 ok(kpp({ angsuran_eksisting: '12000000' }).errors.some((e) => e.includes('lebih kecil dari')), 'angsuran eksisting >= gaji kotor ditolak');
 const nf = kpp({ jenis_pekerjaan: 'KPR Perorangan Wiraswasta', angsuran_usulan: '9000000' });
 ok(!nf.errors.length && nf.turunan.maks_angsuran === undefined && nf.turunan.maks_plafond === undefined, 'Non Fixed Income tidak dihitung/dibatasi RPC');

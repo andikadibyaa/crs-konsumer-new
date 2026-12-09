@@ -357,8 +357,6 @@
     return t;
   }
   function tampilRpc(t) {
-    const warn = $('#rpc_angsuran_usulan');
-    if (warn) warn.textContent = t.maks_angsuran > 0 && nilaiIsian('angsuran_usulan') > t.maks_angsuran ? `Melebihi RPC (maksimal Rp ${fmtAngka(t.maks_angsuran, 0)})` : '';
     // DIR hanya ditampilkan kalau bukan Non Fixed Income
     for (const id of ['dir_persen']) {
       const el = $(`[data-turunan="${id}"]`);
@@ -429,7 +427,7 @@
   }
   function maksIsian(def, t = hitungTurunan()) {
     let maks = def.max_produk?.[selProduk.value] ?? def.max;
-    const tambahan = def.id === 'tenor_bulan' ? maksTenorKpp(t) : def.id === 'angsuran_usulan' && t.maks_angsuran > 0 ? t.maks_angsuran : def.id === 'uang_muka' ? (nilaiIsian('harga_properti') ?? undefined) : undefined;
+    const tambahan = def.id === 'tenor_bulan' ? maksTenorKpp(t) : def.id === 'uang_muka' ? (nilaiIsian('harga_properti') ?? undefined) : undefined;
     if (tambahan !== undefined) maks = maks === undefined ? tambahan : Math.min(maks, tambahan);
     return maks;
   }
@@ -445,8 +443,7 @@
         el._tolak?.remove();
         const pesan = el._tolak = document.createElement('span');
         pesan.className = 'hint bad';
-        const rpc = el._def.id === 'angsuran_usulan' && hitungTurunan().maks_angsuran === maks;
-        pesan.textContent = rpc ? `Melebihi RPC (maksimal ${teksMaks(el._def, maks)})` : `Tidak boleh lebih dari ${teksMaks(el._def, maks)}`;
+        pesan.textContent = `Tidak boleh lebih dari ${teksMaks(el._def, maks)}`;
         el.after(pesan);
         setTimeout(() => pesan.remove(), 3500);
         return;
@@ -529,7 +526,6 @@
       lab.innerHTML = judul(def) + kontrol(def) + (def.id === 'tanggal_lahir' ? '<span class="hint" id="usia_info"></span>' : '')
         + (def.id === 'tenor_bulan' ? '<span class="hint" id="tenor_info"></span>' : '')
         + (def.id === 'plafond' ? '<span class="hint" id="plafond_info"></span>' : '')
-        + (def.id === 'angsuran_usulan' ? `<span class="hint bad" id="rpc_${def.id}"></span>` : '')
         + (def.keterangan ? `<span class="sub" style="display:block;font-size:11px">${esc(def.keterangan)}</span>` : '')
         + (def.catatan_produk ? '<span class="catatan hidden"></span>' : '');
       wadah(def.bagian).appendChild(lab);
@@ -634,8 +630,7 @@
     }
     if (def && el.classList.contains('lewat')) {
       const t = hitungTurunan(), maks = teksMaks(def, maksIsian(def, t));
-      const rpc = def.id === 'angsuran_usulan' && t.maks_angsuran === maksIsian(def, t);
-      return [rpc ? `Melebihi RPC (maksimal ${maks}).` : `Melebihi batas maksimal ${maks}.`, `Isi paling besar ${maks}.`];
+      return [`Melebihi batas maksimal ${maks}.`, `Isi paling besar ${maks}.`];
     }
     if (def?.id === 'angsuran_eksisting' && nilaiIsian('pendapatan_kotor') !== null && nilaiIsian(def.id) >= nilaiIsian('pendapatan_kotor')) {
       return ['Angsuran Eksisting tidak lebih kecil dari Gaji.', 'Periksa angka Gaji dan Angsuran Eksisting.'];
@@ -757,7 +752,6 @@
     if (!selProduk.value) local.push('Produk Pinjaman wajib dipilih.');
     const kosong = Object.entries(isian).filter(([, v]) => v === '').map(([id]) => $(`[data-isian="${id}"]`)._def.label);
     if (kosong.length) local.push('Wajib diisi: ' + kosong.join(', ') + '.');
-    $$('[id^="rpc_"]').forEach((el) => { if (el.textContent) local.push(`${$(`[data-isian="${el.id.slice(4)}"]`)._def.label}: ${el.textContent}.`); });
     if (CONFIG.butuh_kode_akses && !$('#kode_akses').value) local.push('Kode akses wajib diisi.');
     if (local.length) return showErrors(local);
 

@@ -39,7 +39,7 @@
     { "id": "tenor_fix_bulan", "bagian": "kredit", "label": "Jangka Waktu Masa Fixed", "tipe": "bulat", "satuan": "bulan", "min": 1, "max": 360, "produk": ["KPP"] },
     { "id": "bunga_fixed", "bagian": "kredit", "label": "Suku Bunga Fixed Rate", "tipe": "persen", "satuan": "% per tahun", "min": 0.01, "max": 30, "produk": ["KPP"] },
     { "id": "bunga_float", "bagian": "kredit", "label": "Suku Bunga Floating Rate", "tipe": "persen", "satuan": "% per tahun", "min": 0.01, "max": 30, "produk": ["KPP"] },
-    { "id": "angsuran_usulan", "bagian": "kredit", "label": "Angsuran Sesuai Plafond yang Diusulkan", "tipe": "rupiah", "min": 1, "max": 1000000000, "catatan_produk": { "KPP": "Diinput berdasarkan hasil Analisa Plafond sesuai RPC" } },
+    { "id": "angsuran_usulan", "bagian": "kredit", "label": "Angsuran Sesuai Plafond yang Diusulkan", "tipe": "rupiah", "min": 1, "catatan_produk": { "KPP": "Diinput berdasarkan hasil Analisa Plafond sesuai RPC" } },
     { "id": "pendapatan_kotor", "bagian": "kredit", "label": "Gaji", "tipe": "rupiah", "min": 1, "max": 1000000000 },
     { "id": "angsuran_eksisting", "bagian": "kredit", "label": "Angsuran Eksisting", "tipe": "rupiah", "min": 0, "max": 1000000000, "keterangan": "Isi 0 jika tidak ada." },
     { "id": "sumber_utama", "bagian": "kredit", "label": "Sumber Utama", "tipe": "pilihan", "pilihan": ["Gaji", "Hasil Usaha", "Lain-lain"], "produk": ["PURNA"] },
@@ -55,7 +55,7 @@
     ]
   },
   "dir": {
-    "_catatan": "DIR maksimal KPP Fixed Income. x = pendapatan_bersih: x < bawah = persen[0]; bawah <= x <= atas = persen[1]; x > atas = persen[2]. Maks Angsuran = DIR x pendapatan_bersih - angsuran_eksisting. Maks Plafond dibulatkan ke bawah kelipatan pembulatan_plafond. Non Fixed Income tidak dihitung.",
+    "_catatan": "DIR maksimal KPP Fixed Income. x = pendapatan_bersih: x < bawah = persen[0]; bawah <= x <= atas = persen[1]; x > atas = persen[2]. Maks Angsuran = DIR x pendapatan_bersih - angsuran_eksisting (membatasi plafond, bukan isian angsuran_usulan yang tanpa batas atas). Maks Plafond dibulatkan ke bawah kelipatan pembulatan_plafond. Non Fixed Income tidak dihitung.",
     "produk": ["KPP"],
     "pembulatan_plafond": 1000000,
     "aturan": {

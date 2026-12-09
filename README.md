@@ -177,7 +177,7 @@ Isian khusus produk (nilai isian bersama tetap saat RM berganti produk). Nilai b
 - Angsuran masa fixed dan float memakai anuitas; Angsuran Penentu = yang terbesar.
 - Maks Plafond = Maks Angsuran ÷ angsuran per Rp1 (yang terbesar), dibulatkan ke bawah kelipatan `pembulatan_plafond` (Rp1.000.000).
 - Angsuran Penentu di atas Maks Angsuran: "Melebihi Kapasitas", tombol unduh mati, dan server menolak.
-- Angsuran Sesuai Plafond yang Diusulkan tetap diketik RM (dipakai untuk skor) dan tidak boleh di atas Maks Angsuran.
+- Angsuran Sesuai Plafond yang Diusulkan tetap diketik RM (dipakai untuk skor) dan **tanpa batas atas** (tanpa cap).
 
 | Pendapatan bersih | DIR |
 |---|---|
