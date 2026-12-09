@@ -313,3 +313,4 @@ Aplikasi ini memproses **data pribadi** (nama, NIK, nomor HP) sehingga tunduk pa
 | v0.4 | 9 Des 2026 | Pengisian berurutan per bagian, uang muka KPP dalam rupiah (persentase otomatis), DIR di bagian atas parameter, label Usia Pensiun |
 | v0.5 | 9 Des 2026 | KPP: isian dipindah ke Data Debitur/Data Kredit, bunga fixed & floating, modul Penilaian Pendapatan Debitur & Maksimal Plafond |
 | v0.6 | 9 Des 2026 | Nama produk menjadi BRI Multiguna; bagian Parameter Produk dihapus, isiannya masuk Data Debitur atau Data Kredit |
+| v0.7 | 9 Des 2026 | Angsuran Sesuai Plafond yang Diusulkan tanpa batas atas; `npm run buat-single` membuat satu file HTML mandiri (font/uker/angsuran ditanam) yang memanggil API server; API mendukung CORS (`cors()` di `lib/http.js`, env `ALLOW_ORIGIN`) |

@@ -1,7 +1,7 @@
 import { hitungSkor, muatModel, getProduk, modelDummy, tanggalAcuanWIB } from '../lib/model.js';
 import { simpanLog } from '../lib/storage.js';
 import { buatPdf, fmtSkor } from '../lib/pdf.js';
-import { readJson, send } from '../lib/http.js';
+import { readJson, send, cors } from '../lib/http.js';
 
 const s = (v) => String(v ?? '').trim();
 const PESAN_MODEL = 'Konfigurasi model bermasalah, hubungi pengelola.';
@@ -24,6 +24,7 @@ function validasi(pm, db) {
 }
 
 export default async function handler(req, res) {
+  if (cors(req, res)) return;
   if (req.method !== 'POST') return send(res, 405, { ok: false, errors: ['Method not allowed'] });
   let body;
   try { body = await readJson(req); } catch { return send(res, 400, { ok: false, errors: ['Format data tidak valid.'] }); }

@@ -23,6 +23,8 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - Model scoring (RAHASIA) – env `MODEL_JSON` di Vercel; kalau tidak ada, `model/parameter.json` (**DUMMY**, dibuat oleh `npm run buat-template`). Variabel punya `sumber` (id isian/turunan) dan tipe `pilihan` (bin `{pilihan:[...], skor}`, boleh gabung) atau `angka` (bin `min ≤ nilai < max`, `null` = tanpa batas). Ada `skor_dasar` dan tabel `grade`.
 - `model/parameter.template.json` – kerangka model rahasia (semua nilai `null`). Dibuat ulang oleh `npm run buat-template` setiap daftar pilihan berubah.
 - `lib/model.js` – `muatModel()`, `publicConfig()` (TANPA skor), `prosesIsian()` (validasi + turunan), `hitungSkor()`, `cekParameter()`.
+- `npm run buat-single` (`scripts/buat-single.js`) – membuat satu file HTML mandiri dari `public/index.html`: font, `angsuran.js`, `uker.json` ditanam; hitung skor TETAP memanggil API (`API_BASE`, default production). TIDAK memuat model rahasia, aman diberikan ke pihak lain. Output ke scratchpad, tidak di-commit.
+- CORS: `cors()` di `lib/http.js` dipakai `api/config.js` & `api/score.js` supaya file single bisa memanggil API dari luar origin Vercel. Env `ALLOW_ORIGIN` (daftar origin dipisah koma) membatasi; kosong = `*` (semua). Batasi ke origin NDS kalau sudah diketahui.
 - `scripts/cek-model.js` – `npm run cek-model -- "<file di luar repo>"`: cek model asli, simulasi, tulis `.min.txt` untuk `MODEL_JSON`.
 - **Kamu tidak boleh menebak, mengisi, atau meminta** skor bin, batas bin, pengelompokan pilihan, skor_dasar, atau cut-off grade. Pemilik mengisinya sendiri di luar repo.
 - `lib/storage.js` – `STORAGE=memory|supabase`, plus mirror opsional ke Power Automate.

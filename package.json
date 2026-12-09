@@ -9,6 +9,7 @@
     "test": "node scripts/test.js",
     "cek-model": "node scripts/cek-model.js",
     "buat-template": "node scripts/buat-template.js",
+    "buat-single": "node scripts/buat-single.js",
     "buat-uker": "node scripts/buat-uker.js"
   },
   "engines": {
