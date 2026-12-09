@@ -35,7 +35,7 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - `Total Score = skor_dasar + Σ skor bin`, dibulatkan **4 desimal**, tampil format Indonesia (`59,4180`). Skor tinggi = risiko rendah.
 - Grade: `min ≤ total < max`. Field: `grade`, `deskripsi`, `putusan`, `lanjut` (true = hijau, false = merah di PDF).
 - **Perhitungan ke-n** = jumlah perhitungan untuk kunci **NIK + kode produk** (RM siapa pun; diubah pemilik 9 Des 2026). Putusan ditulis **Diterima** / **Ditolak**. Semua percobaan disimpan, tidak ada yang ditimpa.
-- ID perhitungan: `CRS-<PRODUK>-<YYYYMMDD WIB>-<urut 6 digit>`, dicetak di PDF.
+- ID perhitungan: `CRS-<PRODUK>-<YYYYMMDD WIB>-<HHMMSS WIB>-<4 hex acak>`, dicetak di PDF, tanpa NIK (disetujui pemilik 9 Des 2026).
 - Validasi: semua wajib; NIK 16 digit; PN 4–12 digit; HP `08` + 10–13 digit; batas `min`/`max` di `input.json`; tanggal tidak di masa depan; mulai bekerja setelah lahir; angsuran > 0.
 - Turunan (`usia`, `rasio_rpc`, `sisa_masa_produktif`, `lama_bekerja`) dihitung di SERVER dengan tanggal acuan WIB; browser hanya pratinjau.
 - Batas tenor KPP (`batas_tenor` di `input.json`): min(tenor maks, usia pensiun - usia). FI 25 th/65; NFI Professional 20 th/70; NFI Wiraswasta 20 th/65. Kategori Penghasilan otomatis: NFI = Professional & Wiraswasta, selain itu FI.
@@ -58,6 +58,7 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - Flow "CRS Konsumer Log": trigger HTTP (Premium, trial) → Condition `@equals(triggerOutputs()?['headers']?['x-crs-secret'], <rahasia>)` → Excel Online (Business) "Add a row into a table" ke `Log_CRS_Konsumer.xlsx`, tabel `LogCRS`, di site SharePoint "Modelling Team".
 - Kolom tabel `LogCRS` (22, urutannya penting): `id_perhitungan, created_at, kode_produk, nama_rm, pn_rm, hp_rm, unit_kerja, kantor_cabang, kantor_wilayah, nama_debitur, nik, cif, hp_debitur, kode_uker, plafond, perhitungan_ke, total_score, risk_grade, deskripsi_risiko, hasil_putusan, versi_model, detail`.
 - **Kalau menambah atau mengubah field log**, perubahan harus dilakukan di 3 tempat sekaligus: kode, tabel Excel, dan pemetaan kolom di flow. Ingatkan pemilik.
+- Perhitungan ke-n dihitung flow dari isi Excel (List rows by `nik` → Filter array by `kode_produk` → Response `{"perhitungan_ke": n}` → baru Add a row). Aplikasi memakai balasan itu (timeout 8 dtk); tanpa balasan, memakai hitungan memori.
 - Code view flow di designer baru bersifat read-only. Perubahan flow dilakukan pemilik secara manual.
 
 ## Status saat ini (8 Des 2026)

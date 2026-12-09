@@ -156,6 +156,22 @@ eq(KOLOM_LOG.length, 22, 'jumlah kolom log');
   const ke = async (pn_rm, nik, kode_produk) => (await simpanLog({ pn_rm, nik, kode_produk })).perhitungan_ke;
   eq([await ke('111111', 'N-UJI', 'KPP'), await ke('111111', 'N-UJI', 'KPP'), await ke('222222', 'N-UJI', 'KPP'), await ke('111111', 'N-UJI', 'PURNA'), await ke('111111', 'N-LAIN', 'KPP')],
     [1, 2, 3, 1, 1], 'perhitungan ke-n per NIK + produk (RM tidak berpengaruh)');
+
+  const satu = await simpanLog({ pn_rm: '1', nik: 'N-ID', kode_produk: 'KPP' });
+  const dua = await simpanLog({ pn_rm: '1', nik: 'N-ID', kode_produk: 'KPP' });
+  ok(/^CRS-KPP-\d{8}-\d{6}-[0-9A-F]{4}$/.test(satu.id_perhitungan) && !satu.id_perhitungan.includes('N-ID'), 'format ID: tanggal, jam, acak; tanpa NIK');
+
+  // Balasan flow dipakai sebagai perhitungan ke-n; balasan kosong/gagal tidak menghalangi.
+  const asli = globalThis.fetch;
+  process.env.POWER_AUTOMATE_URL = 'https://contoh.invalid';
+  const kirim = async (balas) => { globalThis.fetch = balas; return (await simpanLog({ nik: 'N-FLOW', kode_produk: 'KPP' })).perhitungan_ke; };
+  eq(await kirim(async () => new Response('{"perhitungan_ke":7}', { status: 200 })), 7, 'perhitungan ke-n diambil dari balasan flow');
+  eq(await kirim(async () => new Response(null, { status: 202 })), 2, 'flow lama tanpa balasan: tetap jalan');
+  const log = console.error; console.error = () => {};
+  eq(await kirim(async () => { throw new Error('putus'); }), 3, 'flow gagal: tetap jalan');
+  console.error = log;
+  globalThis.fetch = asli;
+  delete process.env.POWER_AUTOMATE_URL;
   if (url) process.env.POWER_AUTOMATE_URL = url;
 }
 const baris = barisPowerAutomate({ id_perhitungan: 'X', detail: { a: 1 }, ekstra: 'tidak dikirim' });

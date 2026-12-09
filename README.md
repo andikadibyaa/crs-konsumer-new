@@ -195,7 +195,7 @@ Validasi dilakukan di browser dan **diulang di server**:
 
 Isi PDF: header (judul, tanggal & jam WIB, ID), Data Pemrakarsa, Data Debitur, **Data Kredit** (Plafond, Jangka Waktu, Suku Bunga, Angsuran Sesuai Plafond yang Diusulkan), Hasil Perhitungan CRS (Total Score, Risk Grade, Deskripsi Risiko, Hasil Putusan, Perhitungan ke-n), pernyataan RM, dan footer berisi versi model + ID.
 
-Format ID: `CRS-<PRODUK>-<YYYYMMDD>-<urut>`. ID ini dipakai untuk mencocokkan PDF dengan log. Skor per variabel **tidak** dicetak.
+Format ID: `CRS-<PRODUK>-<tanggal YYYYMMDD>-<jam WIB HHMMSS>-<4 karakter acak>`. ID ini dipakai untuk mencocokkan PDF dengan log. Skor per variabel **tidak** dicetak.
 
 ---
 
