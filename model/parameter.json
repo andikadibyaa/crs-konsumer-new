@@ -3,7 +3,7 @@
   "produk": [
     {
       "kode": "PURNA",
-      "nama": "BRIguna Purna",
+      "nama": "BRI Multiguna Purna",
       "versi_model": "DUMMY-v0.5",
       "tanggal_berlaku": "2026-12-08",
       "aktif": true,
@@ -329,7 +329,7 @@
     },
     {
       "kode": "PRAPURNA",
-      "nama": "BRIguna Pra Purna",
+      "nama": "BRI Multiguna Pra Purna",
       "versi_model": "DUMMY-v0.5",
       "tanggal_berlaku": "2026-12-08",
       "aktif": true,
@@ -687,7 +687,7 @@
     },
     {
       "kode": "KARYA",
-      "nama": "BRIguna Karya",
+      "nama": "BRI Multiguna Karya",
       "versi_model": "DUMMY-v0.5",
       "tanggal_berlaku": "2026-12-08",
       "aktif": true,

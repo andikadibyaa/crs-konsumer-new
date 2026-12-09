@@ -105,11 +105,6 @@
   input[type=date]{color-scheme:light}
   input[readonly]{background:linear-gradient(100deg,#EAF3FF,#E6FAF7);border:1.5px dashed var(--langit);color:var(--biru-tua);font-weight:700}
   input[readonly]:focus{box-shadow:none}
-  #isian-produk{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  .row{display:flex;flex-direction:column;justify-content:space-between;gap:9px;padding:14px;border:1px solid #E5EDF9;border-radius:16px;background:linear-gradient(160deg,#fff,#F7FAFF);transition:border-color .2s,box-shadow .2s,transform .2s}
-  .row:hover{border-color:#C3DAF5}
-  .row:focus-within{border-color:var(--langit);box-shadow:0 12px 24px -16px rgba(6,87,195,.5);transform:translateY(-2px)}
-  .row .lbl{font-weight:600;font-size:13px;line-height:1.4}
   .catatan{display:block;margin-top:5px;font-size:11.5px;font-weight:600;color:#9A5B00}
   .analisis{margin-top:20px;border:1.5px solid #D5E3F7;border-radius:18px;padding:18px;background:#F8FBFF}
   .analisis.hijau{border-color:#8FD6B4;background:#F2FBF6}
@@ -125,13 +120,7 @@
   .analisis dd{margin:2px 0 0;font-weight:700;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
   .saran-plafond{margin:0;color:#8E1C22;font-size:13px}
   @media (max-width:560px){ .analisis dl{grid-template-columns:1fr 1fr} }
-  /* Baris produk yang dipindah ke Data Debitur/Kredit tampil seperti isian biasa */
-  .grid > .row{justify-content:flex-start;gap:6px;padding:0;border:0;background:none;box-shadow:none;transform:none}
-  .grid > .row .lbl{color:#31456A;font-size:12.5px}
-  .row .sub{display:block;color:var(--muted);font-size:11.5px;font-weight:400}
-  .row input,.row select{margin-top:0}
   .note{color:var(--muted);font-size:12.5px;margin:0 0 12px}
-  #params-note{border:1.5px dashed #C6D9F2;border-radius:14px;padding:18px;text-align:center;margin:0}
   .tag{display:inline-block;font-size:10px;font-weight:700;letter-spacing:.04em;color:#06655C;background:#DDF8F4;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:middle}
   .hint{display:block;color:var(--biru);font-size:12px;font-weight:500;margin-top:5px;min-height:16px}
   .hint:empty{display:none}
@@ -206,7 +195,7 @@
   }
   .muted{color:#BBD6F8;font-size:12px;margin:12px 0 0;text-align:center}
 
-  @media (max-width:720px){ .grid{grid-template-columns:1fr 1fr} .produk-grid{grid-template-columns:1fr 1fr} #isian-produk{grid-template-columns:1fr} .hiasan.b{display:none}
+  @media (max-width:720px){ .grid{grid-template-columns:1fr 1fr} .produk-grid{grid-template-columns:1fr 1fr} .hiasan.b{display:none}
     .langkah a{padding:3px;gap:0} .langkah a b{display:none} }
   @media (max-width:480px){ .grid{grid-template-columns:1fr} h1{font-size:22px} .card{padding:18px 16px;border-radius:18px} .ikon{width:40px;height:40px;border-radius:13px} .hiasan.a{right:-60px} input,select{font-size:16px} }
   @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} html{scroll-behavior:auto} }
@@ -218,7 +207,7 @@
   <span class="hiasan a" aria-hidden="true"></span><span class="hiasan b" aria-hidden="true"></span><span class="hiasan c" aria-hidden="true"></span>
   <div class="hero-isi">
     <h1>Credit Risk Scoring Produk Konsumer</h1>
-    <p>BRIguna Purna, Pra Purna, Karya, dan Kredit Pemilikan Properti.</p>
+    <p>BRI Multiguna Purna, Pra Purna, Karya, dan Kredit Pemilikan Properti.</p>
   </div>
 </header>
 
@@ -229,8 +218,7 @@
       <li><a href="#s-pemrakarsa"><i><span>2</span></i><b>Pemrakarsa</b></a></li>
       <li><a href="#s-debitur"><i><span>3</span></i><b>Debitur</b></a></li>
       <li><a href="#s-kredit"><i><span>4</span></i><b>Kredit</b></a></li>
-      <li><a href="#s-parameter"><i><span>5</span></i><b>Parameter</b></a></li>
-      <li><a href="#s-hasil"><i><span>6</span></i><b>Hasil</b></a></li>
+      <li><a href="#s-hasil"><i><span>5</span></i><b>Hasil</b></a></li>
     </ol>
     <div class="meter"><span>Progres pengisian</span><div class="jalur"><div class="isi" id="progres_bar"></div></div><span id="progres_teks">0 isian</span></div>
   </div>
@@ -262,7 +250,7 @@
     </section>
 
     <section class="card" id="s-debitur">
-      <header class="kepala"><span class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span><div><h2>Data Debitur</h2><p>Identitas calon debitur</p></div><span class="status"></span></header>
+      <header class="kepala"><span class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/></svg></span><div><h2>Data Debitur</h2><p>Identitas, pekerjaan, dan data pribadi</p></div><span class="status"></span></header>
       <div class="grid" id="isian-debitur">
         <label class="f">Nama Debitur<input name="nama_debitur" data-grp="db"></label>
         <label class="f">NIK Debitur<input name="nik" data-grp="db" inputmode="numeric" maxlength="16" placeholder="Wajib NIK 16 Digit"></label>
@@ -275,12 +263,6 @@
       <header class="kepala"><span class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M19 7V6a2 2 0 0 0-2-2H5.5A2.5 2.5 0 0 0 3 6.5v11A2.5 2.5 0 0 0 5.5 20H19a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2H5.5"/><path d="M17 13.5h.01"/></svg></span><div><h2>Data Kredit</h2><p>Plafond, jangka waktu, dan penghasilan</p></div><span class="status"></span></header>
       <div class="grid" id="isian-kredit"><p class="note">Memuat isian…</p></div>
       <div id="analisis" class="hidden"></div>
-    </section>
-
-    <section class="card" id="s-parameter">
-      <header class="kepala"><span class="ikon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 6h9M19 6h1M4 12h1M11 12h9M4 18h7M17 18h3"/><circle cx="16" cy="6" r="2.5"/><circle cx="8" cy="12" r="2.5"/><circle cx="14" cy="18" r="2.5"/></svg></span><div><h2>Parameter Produk</h2><p>Informasi tambahan sesuai produk</p></div><span class="status"></span></header>
-      <p class="note" id="params-note">Pilih produk pinjaman terlebih dahulu.</p>
-      <div id="isian-produk"></div>
     </section>
 
     <section class="card akhir" id="s-hasil">
@@ -381,7 +363,7 @@
     // DIR hanya ditampilkan kalau bukan Non Fixed Income
     for (const id of ['dir_persen']) {
       const el = $(`[data-turunan="${id}"]`);
-      if (el) el.closest('.row').classList.toggle('hidden', !el._def.produk.includes(selProduk.value) || t.kategori_penghasilan === 'Non Fixed Income');
+      if (el) el.closest('label').classList.toggle('hidden', !el._def.produk.includes(selProduk.value) || t.kategori_penghasilan === 'Non Fixed Income');
     }
   }
   function tampilTurunan() {
@@ -505,7 +487,7 @@
     nik: '16 angka sesuai KTP debitur.',
     cif: 'Nomor CIF debitur di BRI.',
     hp_debitur: 'Nomor HP aktif debitur, diawali 08.',
-    plafond: 'Jumlah pinjaman yang diusulkan, dalam rupiah penuh. BRIguna maksimal Rp 1 miliar.',
+    plafond: 'Jumlah pinjaman yang diusulkan, dalam rupiah penuh. BRI Multiguna maksimal Rp 1 miliar.',
     tenor_bulan: 'Dalam BULAN, bukan tahun. Contoh: 10 tahun diisi 120.',
     suku_bunga: 'Bunga per TAHUN dalam persen. Contoh: 10,5',
     angsuran_usulan: 'Angsuran per BULAN untuk plafond yang diusulkan.',
@@ -525,7 +507,7 @@
   function pasangPetunjuk() {
     for (const el of $$('[data-grp],[data-isian],[data-turunan]')) {
       const teks = PETUNJUK[el.name || el.dataset.isian || el.dataset.turunan];
-      const label = el.closest('label') || el.closest('.row')?.querySelector('label.lbl');
+      const label = el.closest('label');
       if (!teks || !label || $('.tip', label)) continue;
       const tip = document.createElement('span');
       tip.className = 'tip';
@@ -540,46 +522,29 @@
     }
   }
 
-  let BARIS = [];
   function render() {
-    const kred = $('#isian-kredit'), prod = $('#isian-produk'), deb = $('#isian-debitur');
+    const kred = $('#isian-kredit'), deb = $('#isian-debitur');
     kred.innerHTML = '';
+    const wadah = (bagian) => (bagian === 'debitur' ? deb : kred);
     for (const def of CONFIG.isian) {
-      if (def.bagian === 'produk') {
-        const row = document.createElement('div');
-        row.className = 'row';
-        row.dataset.produk = (def.produk || []).join(' ');
-        const sub = [def.satuan, def.keterangan].filter(Boolean).map(esc).join(' · ');
-        row.innerHTML = `<label class="lbl" for="i_${esc(def.id)}">${esc(def.label)}${sub ? `<span class="sub">${sub}</span>` : ''}</label>${kontrol(def)}`;
-        prod.appendChild(row);
-      } else {
-        const lab = document.createElement('label');
-        lab.className = 'f';
-        lab.innerHTML = judul(def) + kontrol(def) + (def.id === 'tanggal_lahir' ? '<span class="hint" id="usia_info"></span>' : '')
-          + (def.id === 'tenor_bulan' ? '<span class="hint" id="tenor_info"></span>' : '')
-          + (def.id === 'plafond' ? '<span class="hint" id="plafond_info"></span>' : '')
-          + (def.id === 'angsuran_usulan' ? `<span class="hint bad" id="rpc_${def.id}"></span>` : '')
-          + (def.keterangan ? `<span class="sub" style="display:block;font-size:11px">${esc(def.keterangan)}</span>` : '')
-          + (def.catatan_produk ? '<span class="catatan hidden"></span>' : '');
-        (def.bagian === 'debitur' ? deb : kred).appendChild(lab);
-      }
+      const lab = document.createElement('label');
+      lab.className = 'f';
+      lab.innerHTML = judul(def) + kontrol(def) + (def.id === 'tanggal_lahir' ? '<span class="hint" id="usia_info"></span>' : '')
+        + (def.id === 'tenor_bulan' ? '<span class="hint" id="tenor_info"></span>' : '')
+        + (def.id === 'plafond' ? '<span class="hint" id="plafond_info"></span>' : '')
+        + (def.id === 'angsuran_usulan' ? `<span class="hint bad" id="rpc_${def.id}"></span>` : '')
+        + (def.keterangan ? `<span class="sub" style="display:block;font-size:11px">${esc(def.keterangan)}</span>` : '')
+        + (def.catatan_produk ? '<span class="catatan hidden"></span>' : '');
+      wadah(def.bagian).appendChild(lab);
       $(`[data-isian="${def.id}"]`)._def = def;
     }
-    for (const def of CONFIG.turunan.filter((t) => t.tampil === 'kredit')) {
+    // Nilai otomatis; "setelah" = diletakkan di bawah isian sumbernya.
+    for (const def of CONFIG.turunan.filter((x) => x.tampil === 'debitur' || x.tampil === 'kredit')) {
       const lab = document.createElement('label');
       lab.className = 'f';
       lab.innerHTML = `${esc(def.label)}<span class="tag">Otomatis</span><input data-turunan="${esc(def.id)}" readonly tabindex="-1" placeholder="–">`;
-      kred.appendChild(lab);
-      $(`[data-turunan="${def.id}"]`)._def = def;
-    }
-    for (const def of CONFIG.turunan.filter((t) => t.tampil === 'produk')) {
-      const row = document.createElement('div');
-      row.className = 'row';
-      row.dataset.produk = (def.tampil_produk || def.produk || []).join(' ');
-      row.innerHTML = `<label class="lbl" for="t_${esc(def.id)}">${esc(def.label)}<span class="tag">Otomatis</span>`
-        + `<span class="sub">Dihitung otomatis dari isian lain</span></label><input id="t_${esc(def.id)}" data-turunan="${esc(def.id)}" readonly tabindex="-1" placeholder="–">`;
-      const acuan = def.setelah && $(`#i_${def.setelah}`)?.closest('.row');
-      if (acuan) acuan.after(row); else prod.appendChild(row);
+      const acuan = def.setelah && $(`#i_${def.setelah}`)?.closest('label');
+      if (acuan) acuan.after(lab); else wadah(def.tampil).appendChild(lab);
       $(`[data-turunan="${def.id}"]`)._def = def;
     }
     $$('[data-isian]').forEach((el) => {
@@ -591,8 +556,6 @@
       el.addEventListener(el.tagName === 'SELECT' || t === 'tanggal' ? 'change' : 'input', tampilTurunan);
       if (t === 'tanggal') el.addEventListener('input', tampilTurunan);
     });
-    // Ingat urutan semua baris isian produk dan definisinya, untuk dipindah per produk.
-    BARIS = $$('#isian-produk .row').map((row) => [row, $('[data-isian],[data-turunan]', row)._def]);
     pasangPetunjuk();
     gantiProduk();
   }
@@ -617,25 +580,13 @@
     });
   }
 
-  // Nilai isian bersama tetap tersimpan saat ganti produk (baris hanya disembunyikan).
+  // Nilai isian bersama tetap tersimpan saat ganti produk (isian hanya disembunyikan).
   function gantiProduk() {
     const kode = selProduk.value;
     $$('[name="produk_kartu"]').forEach((r) => { r.checked = r.value === kode; });
-    let ada = 0;
-    const kredit = $('#isian-kredit'), awalKredit = $('label.f', kredit);
-    for (const [row, def] of BARIS) {
-      const tampil = !!kode && (!row.dataset.produk || row.dataset.produk.split(' ').includes(kode));
-      row.classList.toggle('hidden', !tampil);
-      const bagian = (tampil && def.pindah?.[kode]) || 'produk';
-      if (bagian === 'kredit') kredit.insertBefore(row, awalKredit);
-      else $(`#isian-${bagian}`).appendChild(row);
-      if (tampil && bagian === 'produk') ada++;
-    }
-    $('#params-note').textContent = !kode ? 'Pilih produk pinjaman terlebih dahulu.' : (ada ? '' : 'Tidak ada parameter tambahan untuk produk ini.');
-    $('#params-note').classList.toggle('hidden', !!kode && !!ada);
     resEl.classList.add('hidden');
-    // Isian Data Debitur/Kredit yang khusus produk tertentu.
-    $$('label.f [data-isian]').forEach((el) => {
+    // Isian dan nilai otomatis yang khusus produk tertentu.
+    $$('label.f [data-isian], label.f [data-turunan]').forEach((el) => {
       const { produk, catatan_produk: catatan } = el._def, label = el.closest('label');
       label.classList.toggle('hidden', !!produk && !produk.includes(kode));
       const c = $('.catatan', label);
@@ -693,7 +644,7 @@
   }
   const namaIsian = (el) => el === selProduk ? 'Produk Pinjaman'
     : el._def?.label || (el.closest('label')?.firstChild?.textContent || el.name).trim();
-  const isianAktif = (akar) => $$('#produk,[data-grp],[data-isian]', akar).filter((el) => !el.closest('.row.hidden,label.f.hidden'));
+  const isianAktif = (akar) => $$('#produk,[data-grp],[data-isian]', akar).filter((el) => !el.closest('label.f.hidden'));
   const dialog = $('#peringatan');
   let tujuan = null;
   function peringatkan() {
@@ -732,7 +683,7 @@
 
   // ---------- Progres pengisian & tanda centang per bagian ----------
   function progres() {
-    const aktif = (akar) => $$('#produk,[data-grp],[data-isian]', akar).filter((el) => !el.closest('.row.hidden,label.f.hidden'));
+    const aktif = (akar) => $$('#produk,[data-grp],[data-isian]', akar).filter((el) => !el.closest('label.f.hidden'));
     const terisi = (el) => !!el.value.trim();
     const sah = (el) => !masalah(el);
     const semua = aktif(form), n = semua.filter(terisi).length;
@@ -745,9 +696,7 @@
       const lengkap = isi.length > 0 && k === isi.length;
       card.classList.toggle('lengkap', lengkap);
       const status = $('.status', card);
-      // Parameter Produk belum punya isian sebelum produk dipilih.
-      const kosong = card.id === 's-parameter' && !selProduk.value;
-      if (status) status.textContent = !isi.length || kosong ? '' : lengkap ? 'Lengkap' : card.id === 's-produk' ? 'Pilih satu' : `${k}/${isi.length}`;
+      if (status) status.textContent = !isi.length ? '' : lengkap ? 'Lengkap' : card.id === 's-produk' ? 'Pilih satu' : `${k}/${isi.length}`;
       $(`.langkah a[href="#${card.id}"]`)?.classList.toggle('selesai', lengkap);
       if (card.id === 'aksesCard') return;
       card.classList.toggle('kunci', !terbuka);

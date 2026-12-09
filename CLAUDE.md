@@ -4,7 +4,7 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 
 ## Tentang proyek
 - Aplikasi web **darurat** untuk RM BRI menginput prakarsa kredit dan menghitung **Credit Risk Scoring (CRS)** saat BRISPOT tidak tersedia. Dipakai beberapa hari saja.
-- Produk: `PURNA` (BRIguna Purna), `PRAPURNA` (BRIguna Pra Purna), `KARYA` (BRIguna Karya), `KPP` (Kredit Pemilikan Properti). Setiap produk punya model sendiri.
+- Produk: `PURNA` (BRI Multiguna Purna), `PRAPURNA` (BRI Multiguna Pra Purna), `KARYA` (BRI Multiguna Karya), `KPP` (Kredit Pemilikan Properti). Setiap produk punya model sendiri.
 - Output: PDF yang meniru format "Credit Risk Scoring Produk Mikro" (Kupedes) milik bank. Semua input dan hasil harus tersimpan dan bisa diakses pemilik (log di Excel SharePoint).
 - Pengguna: RM di seluruh Indonesia, dari laptop maupun HP. Harus online.
 - Bahasa UI, pesan error, dan dokumentasi: **Bahasa Indonesia**.
@@ -32,6 +32,7 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - `template/Parameter_Model_CRS.xlsx` – template pengisian parameter oleh pemilik model.
 
 ## Aturan bisnis (sudah disepakati, jangan diubah tanpa konfirmasi)
+- Nama tampilan produk memakai "BRI Multiguna" (diganti pemilik 9 Des 2026), diambil dari `input.json`, bukan dari model. Form hanya punya bagian Debitur dan Kredit untuk isian produk (tidak ada "Parameter Produk").
 - `Total Score = skor_dasar + Σ skor bin`, dibulatkan **4 desimal**, tampil format Indonesia (`59,4180`). Skor tinggi = risiko rendah.
 - Grade: `min ≤ total < max`. Field: `grade`, `deskripsi`, `putusan`, `lanjut` (true = hijau, false = merah di PDF).
 - **Perhitungan ke-n** = jumlah perhitungan untuk kunci **NIK + kode produk** (RM siapa pun; diubah pemilik 9 Des 2026). Putusan ditulis **Diterima** / **Ditolak**. Semua percobaan disimpan, tidak ada yang ditimpa.
@@ -41,9 +42,9 @@ File ini dibaca otomatis oleh Claude Code. Perbarui setiap kali ada keputusan ba
 - Batas tenor KPP (`batas_tenor` di `input.json`): min(tenor maks, usia pensiun - usia). FI 25 th/65; NFI Professional 20 th/70; NFI Wiraswasta 20 th/65. Kategori Penghasilan otomatis: NFI = Professional & Wiraswasta, selain itu FI.
 - `pendapatan_bersih` ("Gaji Bersih") = pendapatan_kotor ("Gaji") - angsuran_eksisting (otomatis, dipakai scoring). Satu isian angsuran (`angsuran_usulan`). Daftar variabel skor per produk: `VARIABEL` di `scripts/buat-template.js` (mengikuti scorecard pemilik).
 - DIR hanya KPP Fixed Income: pendapatan bersih <15 jt 50%, 15-25 jt 55%, >25 jt 60%. Modul "Penilaian Pendapatan Debitur & Maksimal Plafond" (`public/angsuran.js`, dipakai server & browser): maks angsuran = pendapatan bersih x DIR - angsuran eksisting (pemilik memilih Gaji Bersih, 9 Des 2026, walau eksisting jadi terpotong dua kali); anuitas masa fixed & float; maks plafond dibulatkan ke bawah kelipatan 1 jt; angsuran penentu di atas maks = "Melebihi Kapasitas" (ditolak). angsuran_usulan tetap diketik RM (catatan "Diinput berdasarkan hasil Analisa Plafond sesuai RPC") dan tidak boleh di atas maks angsuran. Non Fixed Income tidak dibatasi dan modul tidak ditampilkan.
-- KPP memakai jangka waktu masa fixed (< tenor), suku bunga fixed dan floating; BRIguna memakai satu suku bunga.
+- KPP memakai jangka waktu masa fixed (< tenor), suku bunga fixed dan floating; BRI Multiguna memakai satu suku bunga.
 - Masukan 9 Des 2026: bagian form terkunci berurutan sampai bagian sebelumnya lengkap; rasio RPC terhadap angsuran tidak ditampilkan (tetap dihitung untuk skor); "Repayment Capacity (RPC)" tampil sebagai persen `rpc_persen` = angsuran_usulan / pendapatan_bersih di Data Kredit semua produk (batas rupiah KPP FI tetap berlaku); label `usia_mpp` = "Usia Pensiun"; KPP: RM mengisi nominal `uang_muka`, persentasenya = uang muka / harga properti (turunan).
-- BRIguna (PURNA, PRAPURNA, KARYA): plafond maks Rp 1 miliar, tenor maks 180 bulan (`max_produk` di `input.json`).
+- BRI Multiguna (PURNA, PRAPURNA, KARYA): plafond maks Rp 1 miliar, tenor maks 180 bulan (`max_produk` di `input.json`).
 - `detail` log = `{ tanggal_acuan, input, turunan, skor_dasar, skor: [{kode,label,nilai,bin,skor}] }`. Kolom tingkat atas tetap 22.
 - `MODEL_JSON` rusak → `/api/score` menolak (tanpa fallback dummy). Production (`VERCEL_ENV=production`) menolak model dummy / `versi_model` diawali `DUMMY`.
 - PDF berisi Data Pemrakarsa, Data Debitur (termasuk produk), Data Kredit (plafond, jangka waktu, suku bunga, angsuran), Hasil (Total Score, Risk Grade, Deskripsi, Putusan, Perhitungan ke-n), pernyataan RM, dan footer versi model + ID.

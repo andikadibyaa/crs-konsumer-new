@@ -120,7 +120,7 @@ ok(kpp({ angsuran_usulan: '3000001' }).errors.some((e) => e.includes('melebihi R
 ok(kpp({ angsuran_eksisting: '12000000' }).errors.some((e) => e.includes('lebih kecil dari')), 'angsuran eksisting >= gaji kotor ditolak');
 const nf = kpp({ jenis_pekerjaan: 'KPR Perorangan Wiraswasta', angsuran_usulan: '9000000' });
 ok(!nf.errors.length && nf.turunan.maks_angsuran === undefined && nf.turunan.maks_plafond === undefined, 'Non Fixed Income tidak dihitung/dibatasi RPC');
-ok(!prosesIsian('PURNA', { ...dasar, angsuran_usulan: '9000000' }, '2026-12-08').errors.length, 'cek RPC tidak berlaku di BRIguna');
+ok(!prosesIsian('PURNA', { ...dasar, angsuran_usulan: '9000000' }, '2026-12-08').errors.length, 'cek RPC tidak berlaku di BRI Multiguna');
 
 // Modul penilaian pendapatan & maksimal plafond (kriteria pengujian pemilik)
 {
@@ -145,7 +145,7 @@ for (const p of ['PURNA', 'PRAPURNA', 'KARYA']) {
   const e = (ubah) => prosesIsian(p, { ...dasar, ...ubah }, '2026-12-08').errors;
   ok(!e({ plafond: '1000000000', tenor_bulan: '180' }).length && e({ plafond: '1000000001' }).length === 1 && e({ tenor_bulan: '181' }).length === 1, `${p}: plafond maks 1 miliar, tenor maks 180 bulan`);
 }
-eq(prosesIsian('KPP', { ...dasar, plafond: '2000000000', tenor_bulan: '240' }, '2026-12-08').errors, [], 'batas BRIguna tidak berlaku di KPP');
+eq(prosesIsian('KPP', { ...dasar, plafond: '2000000000', tenor_bulan: '240' }, '2026-12-08').errors, [], 'batas BRI Multiguna tidak berlaku di KPP');
 
 // ---------- 5. Skor tiap produk ----------
 console.log('Skor (dummy)');

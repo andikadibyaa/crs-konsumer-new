@@ -3,7 +3,7 @@
   "produk": [
     {
       "kode": "PURNA",
-      "nama": "BRIguna Purna",
+      "nama": "BRI Multiguna Purna",
       "versi_model": "ISI_VERSI_MODEL",
       "tanggal_berlaku": "ISI_YYYY-MM-DD",
       "aktif": true,
@@ -311,7 +311,7 @@
     },
     {
       "kode": "PRAPURNA",
-      "nama": "BRIguna Pra Purna",
+      "nama": "BRI Multiguna Pra Purna",
       "versi_model": "ISI_VERSI_MODEL",
       "tanggal_berlaku": "ISI_YYYY-MM-DD",
       "aktif": true,
@@ -645,7 +645,7 @@
     },
     {
       "kode": "KARYA",
-      "nama": "BRIguna Karya",
+      "nama": "BRI Multiguna Karya",
       "versi_model": "ISI_VERSI_MODEL",
       "tanggal_berlaku": "ISI_YYYY-MM-DD",
       "aktif": true,

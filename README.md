@@ -11,9 +11,9 @@ Aplikasi web darurat bagi **RM** untuk menginput prakarsa kredit dan menghitung 
 
 | Kode | Produk |
 |---|---|
-| `PURNA` | BRIguna Purna |
-| `PRAPURNA` | BRIguna Pra Purna |
-| `KARYA` | BRIguna Karya |
+| `PURNA` | BRI Multiguna Purna |
+| `PRAPURNA` | BRI Multiguna Pra Purna |
+| `KARYA` | BRI Multiguna Karya |
 | `KPP` | KPP (Kredit Pemilikan Properti) |
 
 Setiap produk punya model, bin, skor, dan cut-off sendiri.
@@ -107,7 +107,7 @@ Sumber model: env `MODEL_JSON` kalau ada; kalau tidak, `model/parameter.json` (d
 3. Salin `model/parameter.template.json` ke folder **di luar repo**, misalnya `C:CRS-rahasiaparameter.asli.json`.
 4. Isi semua `null` dan `ISI_...`:
    ```jsonc
-   { "kode": "KARYA", "nama": "BRIguna Karya", "versi_model": "v1.0", "tanggal_berlaku": "2026-12-10",
+   { "kode": "KARYA", "nama": "BRI Multiguna Karya", "versi_model": "v1.0", "tanggal_berlaku": "2026-12-10",
      "aktif": true, "skor_dasar": 0,
      "variabel": [
        { "kode": "PAYROLL_BRI", "label": "Payroll BRI", "sumber": "payroll_bri", "tipe": "pilihan", "bins": [
@@ -145,25 +145,23 @@ Sumber model: env `MODEL_JSON` kalau ada; kalau tidak, `model/parameter.json` (d
 |---|---|
 | Produk Pinjaman *(paling atas)* | PURNA / PRAPURNA / KARYA / KPP |
 | A. Data Pemrakarsa | Nama RM, PN RM, Nomor HP RM, Nama Unit Kerja, Kantor Cabang, Kantor Wilayah *(diingat di perangkat RM)* |
-| B. Data Debitur | Nama, NIK, CIF, Nomor HP, Kode Uker, Tanggal Lahir (+ "Usia: n tahun" otomatis), Status Perkawinan, Pendidikan Terakhir |
-| C. Data Kredit | Plafond yang Diusulkan, Jangka Waktu (bulan), Suku Bunga (% per tahun, hanya dicatat; BRIguna) atau Jangka Waktu Masa Fixed + Suku Bunga Fixed & Floating Rate (KPP), Angsuran Sesuai Plafond yang Diusulkan, Gaji, Angsuran Eksisting, Gaji Bersih *(Otomatis = Gaji − Angsuran Eksisting)* |
-| D. Parameter Produk | Isian sesuai produk dari `input.json`, plus nilai turunan read-only "Otomatis" |
+| B. Data Debitur | Nama, NIK, CIF, Nomor HP, Tanggal Lahir (+ "Usia: n tahun" otomatis), Status Perkawinan, Pendidikan Terakhir, serta data pribadi dan pekerjaan sesuai produk |
+| C. Data Kredit | Properti dan uang muka (KPP), Plafond yang Diusulkan, Jangka Waktu (bulan), Suku Bunga (% per tahun, hanya dicatat; BRI Multiguna) atau Jangka Waktu Masa Fixed + Suku Bunga Fixed & Floating Rate (KPP), Angsuran Sesuai Plafond yang Diusulkan, Gaji, Angsuran Eksisting, Gaji Bersih *(Otomatis = Gaji − Angsuran Eksisting)*, sumber pembayaran sesuai produk |
 
 **Unit kerja:** Nama Unit Kerja, Kantor Cabang, dan Kantor Wilayah saling terhubung lewat `public/uker.json` (ketik kode atau nama unit, cabang dan wilayah terisi). Isian tetap boleh diketik manual. Untuk memperbarui data: taruh `map uker.csv` (kolom `ket_kanca, ket_kanwil, ket_unit_kerja`) di folder proyek, jalankan `npm run buat-uker`, lalu commit `public/uker.json`.
 
-Isian bersama di bagian E didefinisikan sekali dan nilainya tetap saat RM berganti produk:
+Isian khusus produk (nilai isian bersama tetap saat RM berganti produk). Nilai bertanda *Otomatis* hanya bisa dibaca:
 
-| Isian | Produk |
-|---|---|
-| Segmen Profesi BRIGUNA, Status Karyawan *(hanya dicatat, tidak ikut skor)* | PURNA, PRAPURNA, KARYA |
-| Kepemilikan Tempat Tinggal | PURNA, PRAPURNA, KARYA |
-| Jumlah Anak Tanggungan | KPP, PURNA |
-| Penguasaan Cash Flow | PRAPURNA, KARYA |
-| Usia Masa Persiapan Pensiun | PRAPURNA, KARYA |
-| Jenis Pekerjaan, Tujuan/Jenis Obyek, Harga Properti, Rekening Simpanan BRI, Persentase Uang Muka | KPP |
-| Kategori Penghasilan *(Otomatis dari Jenis Pekerjaan; menentukan batas tenor, tidak ikut skor)* | KPP |
-| Sumber Utama | PURNA |
-| Payroll BRI, Tanggal Mulai Bekerja, Lama Menetap | KARYA |
+| Bagian | Isian | Produk |
+|---|---|---|
+| Debitur | Segmen Profesi BRI Multiguna, Status Karyawan *(hanya dicatat, tidak ikut skor)*, Kepemilikan Tempat Tinggal | PURNA, PRAPURNA, KARYA |
+| Debitur | Jumlah Anak Tanggungan | KPP, PURNA |
+| Debitur | Usia Pensiun | PRAPURNA, KARYA |
+| Debitur | Lama Menetap, Tanggal Mulai Bekerja, Payroll BRI, Lama Bekerja *(Otomatis)*, Sisa Masa Produktif *(Otomatis)* | KARYA |
+| Debitur | Jenis Pekerjaan, Rekening Simpanan BRI, Kategori Penghasilan *(Otomatis; menentukan batas tenor, tidak ikut skor)* | KPP |
+| Kredit | Tujuan/Jenis Obyek, Harga Properti, Uang Muka, Persentase Uang Muka *(Otomatis)*, DIR *(Otomatis, Fixed Income)* | KPP |
+| Kredit | Sumber Utama | PURNA |
+| Kredit | Penguasaan Cash Flow | PRAPURNA, KARYA |
 
 **Batas tenor KPP** (`batas_tenor` di `input.json`): yang lebih dulu tercapai antara tenor maksimal dan (usia pensiun − usia sekarang).
 
@@ -190,7 +188,7 @@ Isian bersama di bagian E didefinisikan sekali dan nilainya tetap saat RM bergan
 Validasi dilakukan di browser dan **diulang di server**:
 - Semua isian yang dipakai produk wajib diisi.
 - NIK 16 digit; PN 4–12 digit; HP diawali `08`, 10–13 digit.
-- BRIguna (Purna, Pra Purna, Karya): plafond maksimal Rp 1 miliar, jangka waktu maksimal 180 bulan.
+- BRI Multiguna (Purna, Pra Purna, Karya): plafond maksimal Rp 1 miliar, jangka waktu maksimal 180 bulan.
 - Batas wajar tiap isian (`min`/`max` di `input.json`), misalnya plafond ≥ Rp 1, angsuran > 0, uang muka 0–100%, usia 18–80 tahun.
 - Tanggal tidak boleh di masa depan; Tanggal Mulai Bekerja harus setelah Tanggal Lahir.
 - Pilihan dropdown harus ada di daftar master.
@@ -310,7 +308,8 @@ Aplikasi ini memproses **data pribadi** (nama, NIK, nomor HP) sehingga tunduk pa
 | Versi | Tanggal | Perubahan |
 |---|---|---|
 | v0.1 | 8 Des 2026 | Build awal: 4 produk dengan parameter dummy, PDF, counter ke-n, storage memory/Supabase/Power Automate |
-| v0.2 | 8 Des 2026 | Form & model dipisah (`input.json` + `MODEL_JSON`); form A–E; Data Kredit; variabel turunan dihitung di server; bin pilihan bisa digabung; `cek-model`, `buat-template`; Production menolak model dummy/rusak; PDF tambah bagian Data Kredit; Power Automate tepat 22 kolom, data baru di `detail`; perbaikan `npm run dev` di Windows; daftar pilihan dropdown diisi; isian Segmen Profesi BRIGUNA & Status Karyawan (tidak diskor); pilihan produk dipindah ke paling atas; Kategori Penghasilan & batas tenor KPP; gaji kotor & angsuran eksisting (gaji bersih otomatis); isian unit kerja/cabang/wilayah saling terhubung; tampilan baru (tema terang biru, font Inter di `public/fonts`, progres pengisian); KPP = Kredit Pemilikan Properti; saran unit kerja buatan sendiri; isian tidak bisa melebihi batas maksimal; variabel skor disesuaikan dengan scorecard (model dummy `DUMMY-v0.5`); DIR & RPC KPP; model dummy `DUMMY-v0.3` |
+| v0.2 | 8 Des 2026 | Form & model dipisah (`input.json` + `MODEL_JSON`); form A–E; Data Kredit; variabel turunan dihitung di server; bin pilihan bisa digabung; `cek-model`, `buat-template`; Production menolak model dummy/rusak; PDF tambah bagian Data Kredit; Power Automate tepat 22 kolom, data baru di `detail`; perbaikan `npm run dev` di Windows; daftar pilihan dropdown diisi; isian Segmen Profesi BRI Multiguna & Status Karyawan (tidak diskor); pilihan produk dipindah ke paling atas; Kategori Penghasilan & batas tenor KPP; gaji kotor & angsuran eksisting (gaji bersih otomatis); isian unit kerja/cabang/wilayah saling terhubung; tampilan baru (tema terang biru, font Inter di `public/fonts`, progres pengisian); KPP = Kredit Pemilikan Properti; saran unit kerja buatan sendiri; isian tidak bisa melebihi batas maksimal; variabel skor disesuaikan dengan scorecard (model dummy `DUMMY-v0.5`); DIR & RPC KPP; model dummy `DUMMY-v0.3` |
 | v0.3 | 8 Des 2026 | Tampilan formulir baru: kartu pilihan produk, penanda langkah, ikon dan status isian per bagian, panel hasil |
 | v0.4 | 9 Des 2026 | Pengisian berurutan per bagian, uang muka KPP dalam rupiah (persentase otomatis), DIR di bagian atas parameter, label Usia Pensiun |
 | v0.5 | 9 Des 2026 | KPP: isian dipindah ke Data Debitur/Data Kredit, bunga fixed & floating, modul Penilaian Pendapatan Debitur & Maksimal Plafond |
+| v0.6 | 9 Des 2026 | Nama produk menjadi BRI Multiguna; bagian Parameter Produk dihapus, isiannya masuk Data Debitur atau Data Kredit |
