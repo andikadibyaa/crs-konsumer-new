@@ -147,6 +147,16 @@
   .card.kunci .status{background:#EEF1F6;color:var(--muted)}
   .card.kunci .kepala p::after{content:" · lengkapi bagian sebelumnya dulu";color:#9A5B00;font-weight:600}
   .card.akhir.kunci .kepala p::after{color:#FFD98A}
+  .card.kunci{cursor:not-allowed}
+  dialog{width:min(440px,calc(100vw - 32px));max-height:80vh;border:0;border-radius:20px;padding:22px;color:var(--text);box-shadow:0 30px 70px rgba(0,22,60,.4)}
+  dialog::backdrop{background:rgba(6,30,70,.45);backdrop-filter:blur(3px)}
+  dialog h3{margin:0 0 14px;font-size:16px;line-height:1.35}
+  dialog ul{list-style:none;margin:0 0 16px;padding:0;max-height:48vh;overflow:auto}
+  dialog li{border-left:4px solid #F0A020;background:#FFF8EC;border-radius:10px;padding:9px 12px;margin-bottom:8px}
+  dialog li b{display:block;font-size:13px}
+  dialog li span{display:block;color:#8E1C22;font-size:12.5px}
+  dialog li small{display:block;color:var(--muted);font-size:12px}
+  dialog button{background:var(--biru);color:#fff}
 
   /* Daftar saran unit kerja / cabang / wilayah */
   label.f.punya-saran{position:relative}
@@ -259,6 +269,12 @@
     </section>
   </form>
 </main>
+
+<dialog id="peringatan" aria-labelledby="peringatan_judul">
+  <h3 id="peringatan_judul"></h3>
+  <ul id="peringatan_isi"></ul>
+  <button type="button" id="peringatan_ok">Perbaiki sekarang</button>
+</dialog>
 
 <script>
 (() => {
@@ -524,12 +540,76 @@
     progres();
   }
 
+  // ---------- Peringatan: apa yang salah dan cara memperbaikinya ----------
+  const FORMAT = {
+    nik: [/^\d{16}$/, 'NIK harus 16 digit.', 'Ketik 16 angka NIK sesuai KTP.'],
+    pn_rm: [/^\d{4,12}$/, 'PN harus 4 sampai 12 digit.', 'Periksa kembali PN Anda.'],
+    hp_rm: [/^08\d{8,11}$/, 'Nomor HP tidak sesuai.', 'Awali dengan 08, total 10 sampai 13 angka.'],
+    hp_debitur: [/^08\d{8,11}$/, 'Nomor HP tidak sesuai.', 'Awali dengan 08, total 10 sampai 13 angka.'],
+  };
+  /** null kalau isian benar, atau [kesalahan, perbaikan]. */
+  function masalah(el) {
+    const v = el.value.trim(), def = el._def;
+    if (el === selProduk) return v ? null : ['Produk belum dipilih.', 'Klik salah satu kartu produk.'];
+    if (!v) return el.tagName === 'SELECT' ? ['Belum dipilih.', 'Pilih salah satu dari daftar.']
+      : el.type === 'date' ? ['Tanggal belum diisi.', 'Isi tanggal, bulan, dan tahun.']
+        : ['Belum diisi.', 'Isi kolom ini.'];
+    const f = FORMAT[el.name];
+    if (f && !f[0].test(v)) return [f[1], f[2]];
+    if (def && el.classList.contains('lewat')) {
+      const t = hitungTurunan(), maks = teksMaks(def, maksIsian(def, t));
+      const rpc = def.id === 'angsuran_usulan' && t.repayment_capacity === maksIsian(def, t);
+      return [rpc ? `Melebihi RPC (maksimal ${maks}).` : `Melebihi batas maksimal ${maks}.`, `Isi paling besar ${maks}.`];
+    }
+    if (def?.id === 'angsuran_eksisting' && nilaiIsian('pendapatan_kotor') !== null && nilaiIsian(def.id) >= nilaiIsian('pendapatan_kotor')) {
+      return ['Angsuran Eksisting tidak lebih kecil dari Gaji.', 'Periksa angka Gaji dan Angsuran Eksisting.'];
+    }
+    return null;
+  }
+  const namaIsian = (el) => el === selProduk ? 'Produk Pinjaman'
+    : el._def?.label || (el.closest('label')?.firstChild?.textContent || el.name).trim();
+  const isianAktif = (akar) => $$('#produk,[data-grp],[data-isian]', akar).filter((el) => !el.closest('.row.hidden'));
+  const dialog = $('#peringatan');
+  let tujuan = null;
+  function peringatkan() {
+    for (const card of $$('.card', form)) {
+      const salah = isianAktif(card).map((el) => [el, masalah(el)]).filter(([, m]) => m);
+      if (!salah.length) continue;
+      tujuan = salah[0][0];
+      $('#peringatan_judul').textContent = `Lengkapi dulu bagian "${$('h2', card)?.textContent}"`;
+      $('#peringatan_isi').innerHTML = salah.map(([el, [apa, cara]]) => `<li><b>${esc(namaIsian(el))}</b><span>${esc(apa)}</span><small>${esc(cara)}</small></li>`).join('');
+      if (!dialog.open) dialog.showModal();
+      return;
+    }
+  }
+  $('#peringatan_ok').addEventListener('click', () => {
+    dialog.close();
+    const el = tujuan === selProduk ? $('[name="produk_kartu"]') : tujuan;
+    el?.closest('.card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    el?.focus({ preventScroll: true });
+  });
+  // Klik di bagian yang terkunci memunculkan peringatan.
+  form.addEventListener('click', (e) => { if (e.target.closest('.card.kunci')) peringatkan(); });
+  $$('.langkah a').forEach((a) => a.addEventListener('click', () => { if ($(a.hash).classList.contains('kunci')) peringatkan(); }));
+  // Format salah langsung diberi tahu saat pindah kolom.
+  form.addEventListener('focusout', (e) => {
+    const el = e.target, f = FORMAT[el.name];
+    if (!f) return;
+    el._pesan?.remove();
+    const salah = el.value.trim() && !f[0].test(el.value.trim());
+    el.classList.toggle('lewat', !!salah);
+    if (!salah) return;
+    el._pesan = document.createElement('span');
+    el._pesan.className = 'hint bad';
+    el._pesan.textContent = `${f[1]} ${f[2]}`;
+    el.after(el._pesan);
+  });
+
   // ---------- Progres pengisian & tanda centang per bagian ----------
   function progres() {
     const aktif = (akar) => $$('#produk,[data-grp],[data-isian]', akar).filter((el) => !el.closest('.row.hidden'));
     const terisi = (el) => !!el.value.trim();
-    // Terisi dan benar: tidak melewati batas, NIK 16 digit.
-    const sah = (el) => terisi(el) && !el.classList.contains('lewat') && (el.name !== 'nik' || el.value.length === 16);
+    const sah = (el) => !masalah(el);
     const semua = aktif(form), n = semua.filter(terisi).length;
     $('#progres_bar').style.width = `${semua.length ? (n / semua.length) * 100 : 0}%`;
     $('#progres_teks').textContent = `${n} dari ${semua.length} isian`;

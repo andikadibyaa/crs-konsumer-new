@@ -5,6 +5,7 @@
 //   - Baris tanpa kode angka pada kanca/unit (baris rekap) dibuang.
 //   - Nama disatukan per kode (data sumber memuat banyak variasi penulisan).
 //   - Baris "kanca = KANWIL" diabaikan kalau unit itu punya kantor cabang sungguhan.
+//   - Permintaan pemilik: wilayah E = "Jakarta 1", I = "Jakarta 2"; wilayah A (Aceh) dibuang seluruhnya.
 //   - Unit yang masih punya lebih dari satu induk dibiarkan; RM yang memilih di form.
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -25,12 +26,19 @@ const tambah = (map, kode, nama) => {
 const nilai = ([nama, n]) => (/^KC /.test(nama) ? 2e6 : 0) + (nama !== nama.toUpperCase() ? 1e6 : 0) + n;
 const terbaik = (m) => [...m].sort((a, b) => nilai(b) - nilai(a))[0][0];
 
+const BUANG_WILAYAH = ['A'];
+const NAMA_WILAYAH = { E: 'Jakarta 1', I: 'Jakarta 2' };
+
 const wil = new Map(), cab = new Map(), unit = new Map(), induk = new Map();
 const [, ...baris] = readFileSync(sumber, 'utf8').replace(/^\uFEFF/, '').split(/\r?\n/);
+// Unit/cabang yang pernah tercatat di wilayah yang dibuang ikut dibuang, walau punya baris lain.
+const terbuang = new Set(baris.filter((b) => b.trim()).map((b) => kolom(b).map(pecah))
+  .filter(([, w]) => BUANG_WILAYAH.includes(w[0])).flatMap(([c, , x]) => [`c${c[0]}`, `u${x[0]}`]));
 for (const b of baris) {
   if (!b.trim()) continue;
   const [c, w, u] = kolom(b).map(pecah);
   if (!/^\d+$/.test(c[0]) || !/^\d+$/.test(u[0])) continue;
+  if (BUANG_WILAYAH.includes(w[0]) || terbuang.has(`c${c[0]}`) || terbuang.has(`u${u[0]}`)) continue;
   tambah(wil, w[0], w[1]);
   tambah(cab, c[0], c[1]);
   tambah(unit, u[0], u[1]);
@@ -41,7 +49,7 @@ const namaCab = Object.fromEntries([...cab].map(([k, m]) => [k, terbaik(m)]));
 const kanwilSbgKanca = (p) => /KANWIL/i.test(namaCab[p.split('|')[0]]);
 
 const hasil = {
-  wilayah: Object.fromEntries([...wil].map(([k, m]) => [k, terbaik(m)]).sort()),
+  wilayah: Object.fromEntries([...wil].map(([k, m]) => [k, NAMA_WILAYAH[k] || terbaik(m)]).sort()),
   cabang: Object.fromEntries(Object.entries(namaCab).sort()),
   unit: Object.fromEntries([...unit].sort().map(([k, m]) => {
     const semua = [...induk.get(k)];
